@@ -224,7 +224,7 @@ Bug ancora aperto: spedizione non va in una cella all'interno dell'area assegnat
 
 #### 
 
-- [ ] **Rivedere le formule di scelta celle per distanze in km**
+- [x] **Rivedere le formule di scelta celle per distanze in km**
 
 - Le logiche di scelta cella (per spedizioni e per futuri comportamenti) devono usare km reali, non pixel.
 
@@ -270,7 +270,7 @@ Lista 1 (Secondo me prioritari prima di MVP2)
 
 4. Possibilità di zoom e di muoversi lungo la mappa
 
-5. Rigenerazione e "fertilità" celle sulla base anche del terreno.
+5. Rigenerazione e "fertilità" celle sulla base anche del terreno e della stagione
 
 6. Countdown per tempo a riposo per le spedizioni a riposo
 
