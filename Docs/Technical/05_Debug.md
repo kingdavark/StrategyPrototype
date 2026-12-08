@@ -12,7 +12,7 @@ Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli 
 
 - `debug-toggle` – pulsante per mostrare/nascondere il pannello.
 - `debug-panel` – div contenitore del pannello.
-- `cfg-<nomeParametro>` – un input numerico per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.".
+- `cfg-<nomeParametro>` – un input numerico per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.". Il testo di ogni etichetta riporta, tra parentesi accanto al nome, l'unità di misura del parametro (in inglese, per esempio "(km/h)", "(walking hours)"). Se un parametro cambia unità o ne viene aggiunto uno, aggiornare l'etichetta in `index.html`. Le righe sono raggruppate in sezioni con un titolo (`<h4>`) e, dentro ogni sezione, ordinate alfabeticamente per testo dell'etichetta: un nuovo parametro va nella sezione che gli compete, al posto giusto in ordine alfabetico.
 - `debug-reset` – pulsante "Reset to Defaults".
 - `debug-apply` – pulsante "Apply & Reload".
 
@@ -129,7 +129,7 @@ Nessuno direttamente. Legge e scrive su `GameConfig` in modo generico, tramite i
   2. Aggiungere un input HTML in `debug-panel` con id `cfg-<nomeParametro>`.
   3. Il resto è automatico: `populateDebugPanel` lo troverà e lo collegherà.
 - Il pannello non gestisce valori non numerici (solo float).
-- I parametri di crescita del settlement (`settlementGrowthPerPerson`, `settlementMinAreaKm2`, `settlementMinVisualRadiusPx`, `hoursWalkingRadius`) sono già presenti nel pannello debug e vengono collegati automaticamente da `populateDebugPanel`.
+- I parametri di crescita del settlement (`settlementGrowthPerPerson`, `settlementMinAreaKm2`, `settlementMinVisualRadiusPx`, `hoursWalkingRadius`) e `areaRadiusHours` sono già presenti nel pannello debug e vengono collegati automaticamente da `populateDebugPanel`.
 - Il pannello non ha un pulsante "Salva preset" o "Carica preset".
 - Se si modifica la logica di assegnazione lavoratori, verificare che `settlement.localGatherers`, `pop.localWorkers` e `cell.assignedWorkers` siano sempre coerenti.
 - Se si aggiunge una nuova funzione chiamata da `main.js`, dichiararla prima dei listener per evitare errori di hoisting.

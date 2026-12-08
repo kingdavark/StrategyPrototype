@@ -22,7 +22,7 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 - `Docs/GameDesign/` – i sistemi di gioco (li aggiorna il Producer-Designer).
 - `Docs/Technical/` – un documento per script (li aggiorna il Programmatore).
 - `Docs/ROADMAP.md` – pianificazione: milestone, batch, backlog, parcheggio, visione.
-- `Docs/Archivio/` – storico dei batch completati, una milestone per file.
+- `Docs/_Archivio/` – storico dei batch completati (`MVP1_Storico.md`, aggiornato a fine batch).
 - `Docs/Revisioni/` – resoconti delle revisioni di milestone.
 - `Docs/Skills/` – istruzioni dei ruoli.
 - `Docs/Links.txt` – link di riferimento.

@@ -57,8 +57,7 @@ Proprietà:
 - `state` – stato attuale (vedi sotto).
 - `maxCapacity` – capacità massima di carico, calcolata come `workerCount * GameConfig.maxCapacityPerWorker`.
 - `inventory` – oggetto con `provisions` (provviste rimanenti) e `food` (cibo raccolto).
-- `areaCenter` – `{ x, y }` centro dell'area di raccolta assegnata.
-- `areaRadius` – raggio dell'area di raccolta in pixel. Inizializzato da `GameConfig.areaRadius`.
+- `areaCenter` – `{ x, y }` centro dell'area di raccolta assegnata (pixel). Il raggio non è salvato nella spedizione: si ricava con `getAreaRadiusKm()`.
 - `settlementRef` – riferimento all'oggetto `settlement`.
 - `cooldownRemaining` – secondi di riposo rimanenti.
 - `lastCellEvaluation` – tempo trascorso dall'ultima valutazione di cambio cella.
@@ -83,9 +82,13 @@ Il gestore del tasto C in `main.js` controlla anche uno stato `idle`, che però 
 
 Restituisce la popolazione totale del settlement: `settlement.unassignedPopulation + somma(pop.totalWorkers)` per tutti i Pop. Include lavoratori locali e in spedizione.
 
-### getEffectiveLocalGatherRadiusPx()
+### getEffectiveLocalGatherRadiusKm()
 
-Restituisce il raggio locale effettivo in pixel: `getSettlementRadiusPx(getSettlementPopulation()) + getLocalGatherRadiusPx()`. Il raggio parte dal bordo del settlement (1.5 ore di cammino).
+Restituisce il raggio locale effettivo in km: `getSettlementRadiusKm(getSettlementPopulation()) + getLocalGatherRadiusKm()`. Il raggio parte dal bordo del settlement (`hoursWalkingRadius` ore di cammino). Ricalcolato a ogni uso.
+
+### isInsideLocalRadius(x, y)
+
+Restituisce `true` se il punto del mondo `(x, y)` (pixel) è dentro il raggio locale effettivo: distanza dal settlement convertita in km con `getDistanceKm` e confrontata con `getEffectiveLocalGatherRadiusKm()` (test circolare). Usata da `Expedition` e da `main.js` per ogni test "dentro il raggio locale".
 
 ### Pop.addWorkers(count)
 
@@ -101,23 +104,37 @@ Sposta `count` lavoratori da `assignedWorkers` a `availableWorkers`. Usato solo 
 
 ### Expedition.cellScore(cx, cy)
 
-Calcola il punteggio di una cella in base a densità e distanza dalla posizione corrente della spedizione. Formula: `density * cellScoreDensityWeight - distanceKm * cellScoreDistanceWeight`, dove `distanceKm = getDistanceKm(distanza in pixel dalla posizione corrente al centro della cella)`. Restituisce `-Infinity` se la densità è 0 o se la cella è totalmente urbanizzata (`urbanizedFraction >= 1`). Usato da `findBetterCell` e `findBestCellInArea`.
+Calcola il punteggio di una cella in base a densità e distanza dalla posizione corrente della spedizione. Formula: `density * cellScoreDensityWeight - distanceKm * cellScoreDistanceWeight`, dove `distanceKm = getDistanceKm(distanza in pixel dalla posizione corrente al centro della cella)`. Restituisce `-Infinity` se la densità è 0, se la cella è totalmente urbanizzata (`urbanizedFraction >= 1`) o se il suo centro è dentro il raggio locale effettivo. Usato per il punteggio della cella corrente nella valutazione periodica.
 
-### Expedition.findBetterCell()
+### Expedition.getAreaRadiusKm()
 
-Cerca la cella con il punteggio migliore attorno alla posizione corrente della spedizione. Esclude la cella del campo. Usata in modalità automatica (`useAssignedArea = false`). Restituisce `{ cx, cy, score }`. Se nessuna cella valida, `cx = -1`.
+Restituisce il raggio dell'area della spedizione in km (`getExpeditionAreaRadiusKm()`), ricalcolato a ogni uso.
 
-Nota: itera su un rettangolo di `±ceil(areaRadius / HEX_VERTICAL_SPACING_PX)` celle senza il test di distanza circolare, quindi non rispetta la convenzione "Ricerca spaziale e raggi" di `00_ArchitetturaGenerale.md`.
+### Expedition.getSearchCircle()
 
-### Expedition.findBestCellInArea(fromX, fromY)
+Restituisce il cerchio di ricerca `{ x, y, radiusKm }` (centro in pixel, raggio in km) in base alla modalità:
 
-Cerca la cella con il punteggio migliore all'interno del cerchio definito da `areaCenter` e `areaRadius`, con la distanza misurata da `(fromX, fromY)`. Testa la distanza dal centro dell'area con `Phaser.Math.Distance.Between`. Salta le celle a densità 0 e quelle totalmente urbanizzate (`urbanizedFraction >= 1`). Non esclude esplicitamente la cella del settlement (in pratica non può rientrare nell'area, perché le aree sono sempre fuori dal raggio locale). Usata in modalità area assegnata (`useAssignedArea = true`). Restituisce `{ cx, cy, score }`.
+- area assegnata (`useAssignedArea = true`): centro `areaCenter`, raggio della spedizione, fisso;
+- automatica in raccolta o in movimento: centro nella posizione della spedizione, raggio della spedizione (il cerchio si sposta con lei);
+- automatica alla partenza dal settlement (stato `resting`): centro nel settlement, raggio = raggio locale effettivo + raggio della spedizione.
+
+Usata anche da `main.js` (`drawPops`) per disegnare l'area.
+
+### Expedition.findBestCell(centerX, centerY, radiusKm, fromX, fromY)
+
+Cerca la cella con il punteggio migliore dentro il cerchio `(centerX, centerY, radiusKm)`, con la distanza del punteggio misurata da `(fromX, fromY)`. Il ciclo scorre un riquadro di celle solo come ottimizzazione; ogni cella è decisa dal test circolare in km. Una cella è candidata se: centro dentro il cerchio, centro fuori dal raggio locale effettivo (`isInsideLocalRadius`), densità maggiore di 0, `urbanizedFraction < 1`. Restituisce `{ cx, cy, score }`; se non c'è nessun candidato `cx = -1`. Sostituisce `findBetterCell` e `findBestCellInArea` (chiude B4).
+
+### Expedition.findTargetCell()
+
+Scorciatoia: `findBestCell` sul cerchio di `getSearchCircle()`, con punteggio misurato dalla posizione della spedizione. È l'unico punto di ricerca usato da `update()` (partenza dal riposo, valutazione periodica, cella esaurita).
 
 ### Expedition.update(delta)
 
 Gestisce il comportamento della spedizione in base allo stato corrente. Consuma provviste, si muove, raccoglie, rientra, riposa e riparte. È il cuore della logica delle spedizioni.
 
-- **Riposo**: al termine del riposo cerca la cella migliore (nell'area assegnata o attorno a sé in modalità automatica), preleva dalle scorte del settlement le provviste per andata e ritorno (`min(fabbisogno, scorte, capacità)`) e riparte con gli stessi lavoratori. Se non trova celle valide, riprova dopo `dayLengthSeconds * restMultiplier`.
+- **Movimento**: la spedizione è arrivata quando la distanza residua dal bersaglio è minore o uguale al passo del frame (`speed * delta`): non ci sono tolleranze in pixel.
+- **Celle locali**: se la cella dove si trova (o dove arriva) ha il centro dentro il raggio locale effettivo, per la raccolta conta come esaurita (densità 0): la spedizione cerca subito un'altra cella con `findTargetCell()` oppure rientra.
+- **Riposo**: al termine del riposo cerca la cella migliore (`findTargetCell()`: nell'area assegnata o, in automatica, attorno al settlement con raggio maggiorato del raggio locale), preleva dalle scorte del settlement le provviste per andata e ritorno (`min(fabbisogno, scorte, capacità)`) e riparte con gli stessi lavoratori. Se non trova celle valide, riprova dopo `dayLengthSeconds * restMultiplier`.
 - **Viaggio** (andata, cambio cella, ritorno): consuma solo le provviste, mai il cibo trasportato. Se le provviste finiscono durante l'andata o un cambio cella, la spedizione non forzata rientra. Se finiscono durante il ritorno, il viaggio prosegue senza ulteriori consumi.
 - **Rientro**: arrivata al campo deposita il cibo nelle scorte, azzera le provviste e passa a `resting` con durata `getRestDuration(durata del viaggio)`. I lavoratori restano nella spedizione; tornano al Pop solo se la spedizione era marcata `toBeDisbanded` (tasto C), nel qual caso viene rimossa dall'elenco.
 - **Provviste a zero**: se le scorte del settlement sono a 0, una spedizione non forzata parte senza provviste e rientra subito, ripetendo il ciclo a ogni riposo.
@@ -129,13 +146,13 @@ Il comportamento progettato per ciascuno stato è descritto nel documento di Gam
 ## Dipendenze in ingresso
 
 - `index.html` – carica lo script dopo `world.js`.
-- `js/main.js` – crea le spedizioni (click destro su mappa), le richiama (R), le scioglie (C), cambia modalità (F, A), le disegna e chiama `exp.update(delta)` ogni frame. Usa `settlement`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusPx`.
+- `js/main.js` – crea le spedizioni (click destro su mappa), le richiama (R), le scioglie (C), cambia modalità (F, A), le disegna e chiama `exp.update(delta)` ogni frame. Usa `settlement`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`. Il costruttore di `Expedition` è `(id, popType, workerCount, startX, startY, areaX, areaY, settlementRef)`: il raggio non si passa più.
 - `js/debug.js` – modifica Pop e settlement tramite l'assegnazione e la rimozione di lavoratori locali.
 - `js/world.js` – legge `settlement.x`/`settlement.y` in `updateUrbanizedFractions`.
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `GameConfig` (tutti i parametri usati dalle spedizioni), `gameTimeSec`, `getExpeditionSpeed()`, `getProvisionsNeeded()`, `getDistanceKm()`, `getRestDuration()`, `getTravelConsumptionPerSec()`, `getGatheringConsumptionPerSec()`, `getSettlementRadiusPx()`, `getLocalGatherRadiusPx()` (per `getEffectiveLocalGatherRadiusPx()`).
+- `js/config.js` – per `GameConfig` (tutti i parametri usati dalle spedizioni), `gameTimeSec`, `getExpeditionSpeed()`, `getProvisionsNeeded()`, `getDistanceKm()`, `getRestDuration()`, `getTravelConsumptionPerSec()`, `getGatheringConsumptionPerSec()`, `getSettlementRadiusKm()`, `getLocalGatherRadiusKm()` (per `getEffectiveLocalGatherRadiusKm()`), `getExpeditionAreaRadiusKm()`.
 - `js/world.js` – per `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `HEX_VERTICAL_SPACING_PX`, `GRID_COLS`, `GRID_ROWS`.
 - `Phaser.Math.Distance.Between` – per il calcolo delle distanze.
 
@@ -145,7 +162,7 @@ Il comportamento progettato per ciascuno stato è descritto nel documento di Gam
 - `startingFoodStock` – cibo iniziale.
 - `startingUnassignedPopulation` – popolazione non assegnata iniziale.
 - `maxCapacityPerWorker` – capacità per lavoratore.
-- `areaRadius` – raggio predefinito dell'area di raccolta.
+- `areaRadiusHours` – raggio dell'area di raccolta, in ore di cammino (indirettamente, via `getExpeditionAreaRadiusKm`).
 - `cellAbandonThreshold` – soglia di densità per abbandonare una cella.
 - `cellSwitchScoreThreshold` – soglia di cambio cella.
 - `cellScoreDensityWeight`, `cellScoreDistanceWeight` – pesi del punteggio cella (`cellScoreDistanceWeight` è in punti/km).
@@ -153,7 +170,7 @@ Il comportamento progettato per ciascuno stato è descritto nel documento di Gam
 - `baseGatherRate`, `densityReductionPerFood` – per la raccolta.
 - `dayLengthSeconds`, `restMultiplier` – direttamente, per l'attesa quando una spedizione a riposo non trova celle valide.
 
-Indirettamente, tramite le funzioni di `config.js`: `dayLengthSeconds`, `walkingSpeedKmh`, `pixelsPerKm`, `hexCenterDistanceKm`, `travelConsumptionMultiplier`, `gatheringConsumptionMultiplier`, `safetyMultiplier`, `restMultiplier`, `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius` (via `getSettlementRadiusPx` e `getLocalGatherRadiusPx`).
+Indirettamente, tramite le funzioni di `config.js`: `dayLengthSeconds`, `walkingSpeedKmh`, `pixelsPerKm`, `hexCenterDistanceKm`, `travelConsumptionMultiplier`, `gatheringConsumptionMultiplier`, `safetyMultiplier`, `restMultiplier`, `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius` (via `getSettlementRadiusKm` e `getLocalGatherRadiusKm`), `areaRadiusHours` (via `getExpeditionAreaRadiusKm`).
 
 ## Stato globale modificato
 

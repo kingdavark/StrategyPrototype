@@ -50,9 +50,13 @@ Restituisce le provviste necessarie per una spedizione con `workerCount` lavorat
 
 Restituisce `tripDurationSec * restMultiplier`, cioè il tempo di riposo dopo una spedizione durata `tripDurationSec` secondi reali.
 
-### getLocalGatherRadiusPx()
+### getLocalGatherRadiusKm()
 
-Restituisce il raggio di cammino locale in pixel, calcolato come `walkingSpeedKmh * hoursWalkingRadius * pixelsPerKm`. Rappresenta `hoursWalkingRadius` ore di cammino, misurate dal bordo del settlement. Il raggio effettivo parte dal bordo del settlement: `getSettlementRadiusPx(population) + getLocalGatherRadiusPx()`.
+Restituisce il raggio di cammino locale in km: `walkingSpeedKmh * hoursWalkingRadius`. Rappresenta `hoursWalkingRadius` ore di cammino, misurate dal bordo del settlement. Non dipende dalla popolazione. Il raggio effettivo parte dal bordo del settlement ed è calcolato in `units.js`: `getEffectiveLocalGatherRadiusKm()` = `getSettlementRadiusKm(population) + getLocalGatherRadiusKm()`. Come tutte le funzioni derivate, si ricalcola a ogni uso (nessuna cache), perché dipende da parametri modificabili dal debug.
+
+### getExpeditionAreaRadiusKm()
+
+Restituisce il raggio dell'area di raccolta delle spedizioni in km: `walkingSpeedKmh * areaRadiusHours`. Calcolato al momento dell'uso, quindi cambiando velocità o `areaRadiusHours` dal debug l'area cambia subito per tutte le spedizioni.
 
 ### getSettlementAreaKm2(population)
 
@@ -92,7 +96,7 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
   Distanza tra i centri di esagoni adiacenti, cioè la dimensione della cella nel mondo di gioco. Richiede il reload della pagina.
 
 - **`pixelsPerKm`** (pixel per km)  
-  Scala visiva: quanti pixel rappresentano un km. Richiede il reload della pagina. Attenzione: `areaRadius` è ancora in pixel, quindi cambiando la scala cambia anche l'area delle spedizioni in km.
+  Scala visiva: quanti pixel rappresentano un km. Richiede il reload della pagina. Tutti i raggi di logica sono in km, quindi cambiare la scala non modifica le aree in km, solo il loro disegno.
 
 ### Movimento
 
@@ -122,8 +126,8 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
 
 ### Area e cambio cella
 
-- **`areaRadius`** (pixel, da migrare a km)  
-  Raggio dell'area di raccolta assegnata a una nuova spedizione.
+- **`areaRadiusHours`** (ore di cammino)  
+  Raggio dell'area di raccolta delle spedizioni (assegnata e automatica): raggio in km = `walkingSpeedKmh * areaRadiusHours` (`getExpeditionAreaRadiusKm`). Sostituisce il vecchio `areaRadius` in pixel; un `areaRadius` salvato in `localStorage` viene ignorato, perché il caricamento legge solo le chiavi presenti in `GameConfig`.
 
 - **`cellAbandonThreshold`** (densità 0..1)  
   Densità minima che deve avere una cella perché la spedizione ci si sposti durante la valutazione periodica di cambio cella. Non fa scattare la ricerca: la valutazione avviene comunque ogni `cellEvaluationInterval`.
@@ -166,7 +170,7 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
   Raggio visivo minimo del cerchio del settlement, usato **solo** per disegno e selezione col click (`drawSettlement` e click sinistro in `main.js`). La logica usa il raggio reale.
 
 - **`hoursWalkingRadius`** (ore di gioco)  
-  Ore di cammino che definiscono il raggio locale di raccolta, misurato dal bordo del settlement: `walkingSpeedKmh * hoursWalkingRadius` km.
+  Ore di cammino che definiscono il raggio locale di raccolta, misurato dal bordo del settlement: `walkingSpeedKmh * hoursWalkingRadius` km (`getLocalGatherRadiusKm`).
 
 ### Mondo
 

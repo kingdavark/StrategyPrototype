@@ -17,7 +17,7 @@ Questo documento descrive come funziona la raccolta di cibo vegetale, sia tramit
 ### Spedizioni di raccolta
 
 - Gruppi mobili di lavoratori che si spostano sulla mappa per raccogliere cibo fuori dal raggio locale.
-- Possono avere un'area di raccolta assegnata o vagare liberamente.
+- Possono avere un'area di raccolta assegnata oppure cercare liberamente entro un raggio mobile; in entrambi i casi non lavorano negli esagoni del raggio locale (vedi `04_Spedizioni.md`).
 - Le spedizioni consumano provviste durante il viaggio e la raccolta, e riportano il cibo al settlement.
 
 ---

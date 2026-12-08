@@ -14,7 +14,7 @@ Chi aggiorna cosa:
 
 Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è in `Docs/STATO.md`.
 
-Alla chiusura di una milestone i suoi batch completati passano in `Docs/Archivio/` (lo storico di MVP1 è in `Archivio/MVP1_Storico.md`). I resoconti delle revisioni sono in `Docs/Revisioni/`.
+A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_Archivio/MVP1_Storico.md` (storico dei batch completati, anche delle milestone successive). I resoconti delle revisioni sono in `Docs/Revisioni/`.
 
 ---
 
@@ -22,17 +22,16 @@ Alla chiusura di una milestone i suoi batch completati passano in `Docs/Archivio
 
 **Domanda da verificare**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
 
-- [ ] **Batch 6.8 – Chiusura migrazione a km** – S
-  - `areaRadius` e le formule rimaste passano da pixel a km; ricerca circolare anche in modalità automatica (B4).
-  - Test: cambiando `pixelsPerKm` l'area delle spedizioni resta uguale in km; verifica di B5.
 - [ ] **Batch 7 – Rigenerazione base del cibo** – M
   - Le celle con `forageDensity` si rigenerano lentamente nel tempo (es. una piccola frazione al giorno).
   - Una zona completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
   - Meccanica: il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo. È una prima forma di gestione sostenibile delle risorse.
   - Versione semplificata e temporanea: niente terreno né stagioni. In futuro sarà legata al tipo di terreno e seguirà una curva di crescita più realistica (rigenerazione più rapida a densità più alte). I valori si bilanciano dal pannello debug.
-  - Test: una cella sfruttata e poi lasciata riposare torna a crescere; il giocatore deve ruotare le aree.
+  - Include B8 (una cella senza lavoratori resta negli avvisi: con la rigenerazione risale sopra soglia e l'avviso deve sparire) e la decisione sulle previsioni della cella ("giorni alla soglia", "cibo rimanente"), che oggi non considerano la rigenerazione: tenerle segnalando che sono senza rigenerazione, oppure includerla nella formula.
+  - Test: una cella sfruttata e poi lasciata riposare torna a crescere; il giocatore deve ruotare le aree; l'avviso di una cella non lavorata sparisce quando risale sopra soglia.
 - [ ] **Batch 8 – Regola minima della fame** – S
   - Se il cibo resta a zero, ogni giorno muore una parte della popolazione; interruttore nel pannello debug. Decisioni su B2 e B3, correzione di B1.
+  - Include B9 (tasti + e - che girano in tondo) e D3 (bilanciamento iniziale di scorte, popolazione e lavoratori locali, per un playtest di 20-30 minuti).
   - Test: senza raccogliere la popolazione cala; con l'interruttore spento il comportamento è quello di oggi.
 - [ ] **Revisione M1**: playtest di Davide (20-30 minuti, con note) e revisione completa (Opus al massimo).
 
@@ -65,8 +64,8 @@ Da confermare alla revisione M1.
 5. **Rigenerazione legata a terreno e stagione** – M – richiede M2. (Lista 1, punto 5)
 6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla revisione M2. (Lista 1, punto 3)
 7. **Banner di notifica e liberazione automatica dei lavoratori** – M – previsti dal Game Design, non implementati.
-8. **Riordino del pannello debug** per categoria e in ordine alfabetico – S. (Lista 1, punto 7)
-9. **Bug minori B6, B8, B9** – S.
+8. **Bug minore B6** – S.
+9. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna alle milestone; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
 
 ---
 

@@ -27,7 +27,7 @@ Ogni decisione deve rendere il prototipo giocabile il prima possibile. Prima di 
 
 ## Flusso di un batch
 
-Ogni passo si chiude con un'approvazione esplicita di Davide.
+Ogni passo si chiude con un'approvazione esplicita di Davide. Si presenta un solo passo per messaggio (Step 0, poi 1.1, 1.2, 1.3, poi Step 2) e non si scrive il successivo finché Davide non ha approvato quello in corso: se il passo in corso cambia, i successivi vanno riscritti e il lavoro è sprecato. Vale anche per i batch piccoli.
 
 ### Step 0 – Controllo di scope (Producer)
 
@@ -40,7 +40,7 @@ Prima di progettare, rispondere in poche righe:
 
 ### Step 1 – Design (Designer)
 
-Il design segue una versione rivista del framework MDA, in tre sottostep. Ognuno si presenta da solo, in linguaggio semplice, e si chiude con l'approvazione di Davide prima di passare al successivo.
+Il design segue una versione rivista del framework MDA, in tre sottostep. Ognuno si presenta in un messaggio separato, in linguaggio semplice, senza anticipare i successivi, e si chiude con l'approvazione di Davide prima di passare al successivo.
 
 #### Step 1.1 – Gameplay
 
@@ -69,11 +69,14 @@ L'estetica dal punto di vista visivo e dell'interazione:
 
 ### Step 2 – Documenti e task
 
+Prima di toccare qualsiasi file, elencare a Davide nel concreto le modifiche che si stanno per fare (file per file, cosa cambia in ciascuno). Se Davide approva l'elenco, eseguire tutto lo Step 2 senza altre richieste di conferma.
+
 1. Aggiornare i documenti di Game Design coinvolti, verificando anche gli altri documenti che citano la stessa meccanica.
 2. Aggiornare `ROADMAP.md` (batch, costo, stato).
 3. Registrare in `DECISIONI.md` solo le decisioni che cambiano una scelta precedente, scartano alternative o riguardano scope e processo.
 4. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello del file. Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze").
-5. Fornire titolo e descrizione del commit per le modifiche ai documenti (formato `docs: <descrizione>`). Davide usa GitHub Desktop: niente comandi git, al massimo l'elenco dei file da eliminare o spostare.
+
+Il commit non si propone in questo step: le modifiche ai documenti restano da committare fino alla chiusura del batch (vedi Step 3).
 
 Davide legge il task e, se va bene, apre una sessione di Claude Code per implementarlo.
 
@@ -81,6 +84,10 @@ Davide legge il task e, se va bene, apre una sessione di Claude Code per impleme
 
 - Raccogliere l'esito dei test di Davide.
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
+- Quando i test sono superati, in quest'ordine:
+  1. Controllo rapido delle cose in sospeso in `STATO.md`: chiudere le righe che il batch doveva risolvere, aggiungere i bug nuovi, verificare che le righe assegnate al batch successivo siano ancora valide.
+  2. Archiviazione: spostare il batch completato da `ROADMAP.md` a `Docs/_Archivio/MVP1_Storico.md` (sezione della milestone), con obiettivo, cosa è stato fatto, deviazioni dal task e bug chiusi o aperti. Poi riportare `TASK_ATTUALE.md` al modello vuoto.
+  3. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>`, partendo da quello proposto da Claude Code a fine batch. Il commit si dà solo dopo i test, mai prima. Davide usa GitHub Desktop: niente comandi git, al massimo l'elenco dei file da eliminare o spostare.
 
 ## Tipi di chat
 
@@ -117,6 +124,7 @@ Controlli:
 - La domanda della milestone ha avuto risposta?
 - Coerenza tra Game Design, Technical e codice; se i documenti Technical non corrispondono al codice, riallinearli.
 - Cosa manca al gioco, cosa è di troppo, debiti tecnici, bilanciamento.
+- Controllo completo di tutta la tabella di `STATO.md`: ogni riga "Da decidere" o "Da osservare" va decisa o assegnata a un batch. Si scelgono anche le priorità del backlog e le voci da scartare.
 
 Esiti (confermare la rotta è un esito valido quanto cambiarla):
 
@@ -124,7 +132,7 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 - Milestone successiva definita: domanda, batch, costi.
 - Decisioni registrate in `DECISIONI.md`.
 - Un breve resoconto in `Docs/Revisioni/M<numero>.md`.
-- I batch completati della milestone spostati da `ROADMAP.md` in `Docs/Archivio/M<numero>_Storico.md`.
+- Archivio dei batch della milestone controllato: i batch si archiviano a fine batch (vedi Step 3), non alla revisione.
 
 ## Formato delle voci di backlog
 

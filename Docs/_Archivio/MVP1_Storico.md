@@ -1,6 +1,6 @@
 # Prototipo 1
 
-*Archivio: batch completati di MVP1, non più modificato. Stato attuale in `Docs/STATO.md`, pianificazione in `Docs/ROADMAP.md`.*
+*Archivio: batch completati, dal MVP1 alle milestone successive; si aggiorna a fine batch. Stato attuale in `Docs/STATO.md`, pianificazione in `Docs/ROADMAP.md`.*
 
 ## Panoramica
 
@@ -233,3 +233,41 @@ Bug ancora aperto: spedizione non va in una cella all'interno dell'area assegnat
 ### Proseguimento
 
 Il Batch 7 (rigenerazione) e le note di fine MVP1 sono passati in `Docs/ROADMAP.md`.
+
+---
+
+## M1 – Loop di sopravvivenza chiuso
+
+### Batch 6.8 – Chiusura migrazione a km e raggio delle spedizioni (completato l'08/12/2026)
+
+Obiettivo: chiudere la migrazione da pixel a km e definire il rapporto tra raggio locale (si torna a casa in giornata) e raggio delle spedizioni (si va oltre).
+
+#### Implementato
+
+- `areaRadius` (pixel) sostituito da `areaRadiusHours` (ore di cammino): raggio in km = `walkingSpeedKmh * areaRadiusHours`, calcolato a ogni uso. Il valore iniziale riproduce il raggio precedente.
+
+- Ricerca delle celle con un solo punto (`findBestCell`) e test circolare in km; il riquadro di celle resta solo come ottimizzazione. Chiude B4.
+
+- Cerchio di ricerca: area assegnata fissa su `areaCenter`; automatica centrata sulla spedizione; automatica alla partenza centrata sul settlement e maggiorata del raggio locale effettivo.
+
+- Le spedizioni non scelgono né raccolgono in celle con il centro dentro il raggio locale effettivo. Se la cella corrente diventa locale, la lasciano; se stavano camminando verso una cella diventata locale, la controllano all'arrivo.
+
+- Il bordo esagonale dell'area esclude gli esagoni locali. Il clic destro dentro l'area locale mostra per circa 3 secondi "Area non valida: è dentro l'area locale" (testo semplice, non ancora un banner).
+
+- Pannello debug: unità di misura in inglese in ogni etichetta, parametri raggruppati in sezioni e in ordine alfabetico.
+
+#### Deviazioni dal task
+
+- Eliminate le tolleranze di arrivo in pixel in `Expedition.update`: la spedizione arriva quando la distanza residua rientra nel passo del frame.
+
+- Il costruttore di `Expedition` non riceve più il raggio; raggio locale e raggio della spedizione sono funzioni derivate, senza cache.
+
+- Sezioni e ordine alfabetico del pannello debug non erano nel task: aggiunti su richiesta di Davide.
+
+#### Bug e osservazioni
+
+- Chiusi: B4 (ricerca circolare), B5 (raccolta fuori dall'area assegnata, verificata).
+- Osservato: con le scorte a 0 (B2) la spedizione non forzata cicla a ogni frame, perché il riposo dura quasi 0. Assegnato al Batch 8.
+- Nuovo D3: le scorte iniziali finiscono in circa un giorno, troppo presto per un playtest di 20-30 minuti. Assegnato al Batch 8.
+
+Decisioni correlate: voci dell'08/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-10 superati.

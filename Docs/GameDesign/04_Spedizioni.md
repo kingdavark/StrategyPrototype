@@ -20,12 +20,12 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 - `maxCapacity`: capacità massima di carico (cibo + provviste)
 - `inventory`: oggetto con `provisions` e `food` trasportati
 - `areaCenter`: centro dell'area di raccolta assegnata
-- `areaRadius`: raggio dell'area di raccolta in pixel (da migrare a km)
+- `areaRadius`: raggio dell'area di raccolta, in km (velocità di cammino per `areaRadiusHours`)
 - `settlementRef`: riferimento al settlement per il ritorno
 - `cooldownRemaining`: secondi di riposo rimanenti
 - `lastCellEvaluation`: tempo trascorso dall'ultima valutazione esagono
 - `isForced`: se true, la spedizione ignora l'esaurimento delle provviste per il ritorno
-- `useAssignedArea`: se true, la spedizione raccoglie solo all'interno dell'area assegnata; se false, vaga liberamente
+- `useAssignedArea`: se true, la spedizione raccoglie solo all'interno dell'area assegnata; se false, cerca liberamente entro un raggio mobile centrato su di sé
 - `toBeDisbanded`: se true, la spedizione verrà sciolta all'arrivo al settlement
 - `tripStartGameTime`: tempo di gioco all'inizio del viaggio (per calcolare il riposo)
 
@@ -64,6 +64,8 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 - Ogni `cellEvaluationInterval` valuta se spostarsi su un esagono migliore, secondo le regole di "Scelta dell'esagono migliore".
 
 - Se l'esagono corrente è esaurito (densità 0), cerca subito un altro esagono; se non ne trova, rientra.
+
+- Se l'esagono corrente entra nel raggio locale (perché il settlement cresce), per la spedizione è come se fosse esaurito: cerca subito un altro esagono candidato e, se non ne trova, rientra. Se stava camminando verso un esagono diventato locale, lo controlla all'arrivo e riparte.
 
 - Se non trova esagoni migliori, resta su quello corrente finché scatta una condizione di ritorno.
 
@@ -135,13 +137,25 @@ Nota sul codice attuale: la spedizione riparte sempre con i propri lavoratori (v
 
 - Il nuovo esagono deve avere densità >= `cellAbandonThreshold`. Questa soglia non fa partire la ricerca: la valutazione avviene comunque a ogni intervallo.
 
-- La ricerca in modalità automatica esclude l'esagono del settlement. In area assegnata non serve, perché le aree sono sempre fuori dal raggio locale.
+- Le spedizioni non lavorano mai negli esagoni del raggio locale (raggio dell'area occupata dal settlement più raggio locale): quell'area è riservata alla raccolta locale. L'esclusione vale in entrambe le modalità e comprende anche l'esagono del settlement.
 
 ### Geometria dell'area di raccolta
 
-L'area di raccolta è definita da un centro (`areaCenter`) e un raggio (`areaRadius`) in pixel. Gli esagoni validi sono quelli il cui **centro** è entro il raggio (distanza euclidea in pixel). Questo vale anche in modalità automatica (`useAssignedArea = false`), dove il raggio è relativo alla posizione corrente della spedizione.
+Il raggio della spedizione si misura in ore di cammino, come il raggio locale: `raggioKm = walkingSpeedKmh * areaRadiusHours`. Rappresenta la capacità del gruppo di perlustrare la zona e trovare occasioni migliori in un tempo ragionevole. Se cambiano la velocità di cammino o `areaRadiusHours` cambia l'area; se cambia `pixelsPerKm` (solo scala visiva) l'area in km resta uguale.
 
-Nota sul codice attuale: in modalità automatica la ricerca usa un riquadro di celle attorno alla spedizione, senza il test di distanza circolare.
+Un esagono è candidato se:
+
+- il suo centro è dentro il cerchio di ricerca (distanza euclidea, test circolare);
+- il suo centro è fuori dal raggio locale effettivo (raggio dell'area occupata dal settlement più raggio locale);
+- ha densità maggiore di 0 e non è del tutto urbanizzato.
+
+Il cerchio di ricerca dipende dal caso:
+
+- **Area assegnata**: centro in `areaCenter`, raggio `raggioKm`, fisso. Vale sia alla partenza sia durante la raccolta.
+- **Modalità automatica, durante la raccolta**: centro nella posizione corrente della spedizione, raggio `raggioKm`. Il cerchio segue la spedizione.
+- **Modalità automatica, alla partenza dal settlement**: centro nel settlement, raggio = raggio locale effettivo + `raggioKm`. Con il raggio normale il cerchio cadrebbe tutto dentro il raggio locale e non ci sarebbero candidati.
+
+Punteggio, soglia di cambio e `cellAbandonThreshold` non cambiano.
 
 ---
 
@@ -149,13 +163,13 @@ Nota sul codice attuale: in modalità automatica la ricerca usa un riquadro di c
 
 ### Area assegnata (`useAssignedArea = true`)
 
-- La spedizione raccoglie solo all'interno del cerchio definito da `areaCenter` e `areaRadius`.
+- La spedizione raccoglie solo all'interno del cerchio definito da `areaCenter` e dal raggio della spedizione, esclusi gli esagoni del raggio locale. Gli esagoni più fertili fuori dall'area non vengono usati, anche se convenienti.
 - La scelta iniziale e i cambi esagono avvengono tramite `findBestCellInArea`.
 
 ### Modalità automatica (`useAssignedArea = false`)
 
-- La spedizione vaga liberamente e sceglie l'esagono migliore attorno alla propria posizione corrente (`findBetterCell`).
-- Non è limitata a un'area prestabilita.
+- La spedizione cerca da sola l'esagono migliore dentro un cerchio centrato sulla propria posizione corrente (`findBetterCell`), fuori dal raggio locale.
+- Non ha un'area prestabilita: il cerchio si sposta con la spedizione. Procede a tappe: sceglie un esagono, ci cammina, raccoglie e da lì ne sceglie un altro entro il raggio. Le tappe si possono concatenare e allontanare la spedizione dal settlement senza un limite geografico; la limitano solo le condizioni di ritorno (vedi B1, B2 e D2 in `STATO.md`).
 - Da non confondere con le "spedizioni automatiche" create con il tasto destro sul campo, rimosse in MVP1.
 
 ### Modalità forzata (`isForced = true`)
@@ -169,7 +183,7 @@ Nota sul codice attuale: in modalità automatica la ricerca usa un riquadro di c
 
 - **Click destro su mappa** (con settlement selezionato o spedizione selezionata), **fuori dal raggio di raccolta locale**: crea una nuova spedizione di raccolta o aggiorna l'area di una esistente.
 
-- **Click destro dentro il raggio di raccolta locale**: non crea spedizioni né aggiorna aree. Quell'area è riservata alla raccolta locale.
+- **Click destro dentro il raggio di raccolta locale**: non crea spedizioni né aggiorna aree, e mostra un messaggio temporaneo ("Area non valida"). Quell'area è riservata alla raccolta locale.
 
 - **Shift + click destro** (fuori dal raggio locale): crea una spedizione forzata.
 
@@ -181,7 +195,7 @@ Nota sul codice attuale: in modalità automatica la ricerca usa un riquadro di c
 
 - **Tasto C**: cancella la spedizione selezionata. Se è al settlement, viene sciolta immediatamente; altrimenti torna al settlement e poi viene rimossa.
 
-- **Click su una spedizione**: la seleziona e mostra le informazioni. Quando una spedizione è selezionata, la sua area di raccolta è visualizzata con lo stesso criterio del raggio locale del settlement: **bordo esterno esagonale** delle celle incluse (quelle il cui centro cade entro `areaRadius`), formando un unico contorno. Nessun lato interno tra due celle incluse viene disegnato.
+- **Click su una spedizione**: la seleziona e mostra le informazioni. Quando una spedizione è selezionata, la sua area di raccolta è visualizzata con lo stesso criterio del raggio locale del settlement: **bordo esterno esagonale** delle celle incluse (quelle il cui centro cade entro il raggio della spedizione e fuori dal raggio locale: gli esagoni del raggio locale non fanno parte dell'area), formando un unico contorno. Nessun lato interno tra due celle incluse viene disegnato.
 
 ---
 

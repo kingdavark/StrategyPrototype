@@ -17,6 +17,7 @@ Variabili di scena (create in `create()`):
 - `settlementText` – riepilogo campo in basso a sinistra. Nota: non è dichiarata con `let`, quindi è una variabile globale implicita.
 - `speedText` – indicatore di velocità in alto a sinistra.
 - `settlementLabel` – etichetta testuale "SETTLEMENT", creata una sola volta (evita accumulo di oggetti ogni frame).
+- `tempMessageText` – testo del messaggio temporaneo a schermo (in alto al centro, depth 400), creato in `create()` e nascosto finché non serve. `tempMessageTimer` – chiamata ritardata che lo nasconde.
 
 Costanti e variabili di modulo:
 
@@ -85,9 +86,9 @@ Attiva i listener di input sulla scena e disattiva il menu contestuale del brows
 **Click destro**:
 
 1. Ignorato se non sono selezionati né il campo né una spedizione.
-2. Ignorato se il punto cliccato è dentro il raggio locale effettivo (riservato alla raccolta locale).
+2. Se il punto cliccato è dentro il raggio locale effettivo (`isInsideLocalRadius`, test in km, riservato alla raccolta locale): non cambia nulla e mostra per circa 3 secondi il messaggio "Area non valida: è dentro l'area locale".
 3. Se c'è una spedizione selezionata: sposta il centro della sua area sul punto cliccato e la rimanda in `travellingToArea` verso quel punto, senza ricalcolare le provviste.
-4. Altrimenti (campo selezionato): crea una nuova spedizione verso il punto cliccato, con `startingExpeditionWorkers` lavoratori prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer). Se nessun lavoratore è disponibile non crea nulla. Con Shift premuto la spedizione è forzata. Riceve dalle scorte `min(getProvisionsNeeded(lavoratori, distanza in km), scorte, capacità)` provviste, anche 0 se le scorte sono vuote. Raggio dell'area: `GameConfig.areaRadius`.
+4. Altrimenti (campo selezionato): crea una nuova spedizione verso il punto cliccato, con `startingExpeditionWorkers` lavoratori prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer). Se nessun lavoratore è disponibile non crea nulla. Con Shift premuto la spedizione è forzata. Riceve dalle scorte `min(getProvisionsNeeded(lavoratori, distanza in km), scorte, capacità)` provviste, anche 0 se le scorte sono vuote. Il raggio dell'area non è passato al costruttore: lo ricava la spedizione da `areaRadiusHours` e dalla velocità di cammino.
 
 **Scorciatoie da tastiera**:
 
@@ -100,6 +101,10 @@ Attiva i listener di input sulla scena e disattiva il menu contestuale del brows
 - `+` / `-` (tastiera e tastierino) – velocità successiva/precedente in modo ciclico: da 8x `+` porta alla pausa, dalla pausa `-` porta a 8x.
 
 Tutti i comandi sono ignorati se un input HTML ha il focus (`isInputFocused()`).
+
+### showTempMessage(text, durationMs)
+
+Mostra `text` nel messaggio temporaneo in alto al centro per `durationMs` millisecondi reali (circa 3 secondi se omesso). Una nuova chiamata sostituisce il messaggio e riavvia il timer. Usata dal clic destro dentro il raggio locale.
 
 ### isInputFocused()
 
@@ -134,7 +139,7 @@ Disegna tutte le spedizioni come cerchi colorati in base allo stato:
 - `resting` – grigio (`0x888888`)
 - altri – bianco (`0xffffff`)
 
-Se `isForced`, disegna un bordo rosso. Se `!useAssignedArea`, un bordo blu semitrasparente. Se selezionata, un bordo giallo e un percorso tratteggiato dal campo alla posizione corrente (modalità automatica) o al centro dell'area (area assegnata). Per ogni spedizione in `travellingToArea` o `returningToSettlement` disegna anche una linea bianca verso il target. Per la spedizione selezionata, l'area di raccolta è mostrata come **bordo esterno esagonale** delle celle incluse (via `computeHexAreaBorder`): attorno alla posizione corrente in auto mode, attorno ad `areaCenter` in manual mode. Viene chiamata ogni frame.
+Se `isForced`, disegna un bordo rosso. Se `!useAssignedArea`, un bordo blu semitrasparente. Se selezionata, un bordo giallo e un percorso tratteggiato dal campo alla posizione corrente (modalità automatica) o al centro dell'area (area assegnata). Per ogni spedizione in `travellingToArea` o `returningToSettlement` disegna anche una linea bianca verso il target. Per la spedizione selezionata, l'area di raccolta è mostrata come **bordo esterno esagonale** delle celle incluse (via `computeHexAreaBorder` con `excludeLocal`, quindi senza gli esagoni del raggio locale), sul cerchio di `exp.getSearchCircle()`: attorno alla posizione corrente in auto mode (attorno al settlement, maggiorato del raggio locale, se la spedizione è a riposo), attorno ad `areaCenter` in manual mode. Viene chiamata ogni frame.
 
 ### drawDashedLine(graphics, x1, y1, x2, y2, dashLength, gapLength)
 
@@ -144,9 +149,9 @@ Utility per disegnare una linea tratteggiata. Usata per il percorso delle spediz
 
 Restituisce una chiave canonica (ordine-indipendente) per un lato di esagono, arrotondando le coordinate per evitare mismatch di floating point tra celle adiacenti che condividono lo stesso lato.
 
-### computeHexAreaBorder(centerX, centerY, radius)
+### computeHexAreaBorder(centerX, centerY, radiusKm, excludeLocal)
 
-Calcola il bordo esterno (solo i lati rivolti verso l'esterno) dell'insieme di celle il cui centro cade entro l'area circolare `(centerX, centerY, radius)`. Costruisce l'insieme delle celle incluse, conta quante celle rivendicano ogni lato (via `hexBoard.getGridPoints`) e restituisce solo i lati con conteggio 1 (esterni). Se nessuna cella è inclusa, restituisce `[]` (culling). Con una sola cella restituisce l'esagono completo. Restituisce un array di segmenti `{ x1, y1, x2, y2 }`.
+Calcola il bordo esterno (solo i lati rivolti verso l'esterno) dell'insieme di celle il cui centro cade entro l'area circolare con centro `(centerX, centerY)` in pixel e raggio `radiusKm` in km (test circolare in km). Con `excludeLocal` vero toglie dall'insieme le celle il cui centro è dentro il raggio locale effettivo. Costruisce l'insieme delle celle incluse, conta quante celle rivendicano ogni lato (via `hexBoard.getGridPoints`) e restituisce solo i lati con conteggio 1 (esterni). Se nessuna cella è inclusa, restituisce `[]` (culling). Con una sola cella restituisce l'esagono completo. Restituisce un array di segmenti `{ x1, y1, x2, y2 }`.
 
 ### drawSettlement()
 
@@ -171,9 +176,8 @@ Gestisce i testi sopra le celle con lavoratori assegnati. Viene chiamata solo qu
 
 Esegue la raccolta locale ogni frame.
 
-1. Calcola il raggio locale effettivo con `getEffectiveLocalGatherRadiusPx()` (1.5h di cammino dal bordo del settlement).
-2. Itera su tutte le celle della griglia.
-3. Per ogni cella con `assignedWorkers > 0` e distanza dal campo <= raggio effettivo:
+1. Itera su tutte le celle della griglia.
+2. Per ogni cella con `assignedWorkers > 0` e centro dentro il raggio locale effettivo (`isInsideLocalRadius`, test in km):
    - Se `urbanizedFraction >= 1`: non raccoglie e logga una volta in console che i lavoratori andrebbero liberati. I lavoratori restano assegnati: la liberazione e il banner di avviso non sono implementati.
    - Se `density > 0`, raccoglie: `gathered = assignedWorkers * baseGatherRate * density * deltaSec` (il raccolto non è scalato per l'area libera). Aggiorna `settlement.foodStock`, `settlement.foodGatheredToday`, `cell.foodGatheredToday`, chiama `reduceCellDensity` con `reduction = gathered * densityReductionPerFood / (1 - urbanizedFraction)`.
    - Controlla la soglia `cellWarningThreshold`: se la densità è sotto soglia aggiunge la cella a `warningCells` (e la prima volta logga un avviso in console); se è sopra la rimuove.
@@ -220,7 +224,7 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 
 - `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering e dalla raccolta), `gameTimeSec`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`.
 - `js/world.js` – per `createGrid`, `initializeForageDensity`, `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `updateUrbanizedFractions`, `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS`.
-- `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusPx`.
+- `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`.
 - `js/time.js` – per `TimeManager` (delta, velocità, pausa).
 - `js/debug.js` – per `updateLocalWorkerPanel`.
 - `Phaser.Math.Distance.Between` – per calcolo distanze.
@@ -231,11 +235,10 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 - `cellWarningThreshold` – per il warning.
 - `dayLengthSeconds` – per il ciclo giorno.
 - `foodConsumptionPerPersonPerDay` – per il consumo.
-- `areaRadius` – per il raggio predefinito dell'area spedizione.
 - `settlementMinVisualRadiusPx` – per il raggio visivo minimo del cerchio del settlement e per la selezione col click.
 - `startingExpeditionWorkers` – lavoratori di una nuova spedizione.
 - `worldWidth`, `worldHeight` – per il culling in `drawGrid`.
-- Indirettamente via `getSettlementRadiusPx`/`getLocalGatherRadiusPx`: `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius`.
+- Indirettamente via `getSettlementRadiusPx`/`getLocalGatherRadiusKm`: `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius`. Via `getExpeditionAreaRadiusKm` (disegno dell'area): `areaRadiusHours`.
 - Altri parametri indirettamente tramite funzioni di `config.js`.
 
 ## Stato globale modificato

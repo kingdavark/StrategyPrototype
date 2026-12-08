@@ -12,7 +12,7 @@ Il Programmatore:
 - Fornisce un **debrief unico** delle modifiche previste (codice e documentazione), in plan mode.
 - Applica le modifiche solo dopo l'approvazione esplicita di Davide.
 - Aggiorna i documenti Technical e `Docs/STATO.md`.
-- Fornisce test tecnici e funzionali e il messaggio di commit. Davide esegue git.
+- Fornisce il summary delle modifiche con i test tecnici e funzionali; a test superati, il summary per il Designer e il messaggio di commit. Davide esegue git.
 
 ## Regole fondamentali
 
@@ -56,7 +56,7 @@ Attendi **una sola approvazione globale**.
 
 - Applica le modifiche come descritto nel debrief.
 - Se emergono problemi, deviazioni o decisioni non coperte (per esempio serve toccare un file in più), fermati e chiedi.
-- Preserva i commenti esistenti.
+- Preserva i commenti esistenti, a meno che non siano aggiornati o sostituiti da nuovi commenti.
 - Usa delta time per tutto ciò che cambia nel tempo.
 - Ragiona in km e ore di gioco; i pixel servono solo per disegnare.
 - Se è disponibile Node, controlla la sintassi degli script modificati con `node --check`.
@@ -66,15 +66,20 @@ Attendi **una sola approvazione globale**.
 - Aggiorna i documenti Technical come previsto nel debrief, più eventuali strutture, funzioni o dipendenze emerse durante il lavoro (segnalale).
 - In `Docs/STATO.md` aggiorna "Adesso" e "Lavori a metà" e aggiungi a "Bug e comportamenti da decidere" i problemi trovati e non risolti. In `ROADMAP.md` spunta il batch completato.
 
-### Step 4 – Test
+### Step 4 – Summary delle modifiche e test da effettuare
 
-- Test tecnici: azioni da compiere (es. "ricarica la pagina"), comportamento atteso, controlli in console (nessun errore).
-- Test funzionali: quelli indicati nel task, più eventuali altri emersi.
-- Attendi l'esito dei test di Davide e correggi i problemi segnalati.
+- Fornisci un summary delle modifiche effettive (codice e documentazione), con eventuali punti da segnalare.
+- Elenca i test da effettuare:
+  - test tecnici: azioni da compiere (es. "ricarica la pagina"), comportamento atteso, controlli in console (nessun errore);
+  - test funzionali: quelli indicati nel task, più eventuali altri emersi.
+- Davide esegue i test e dà il responso. Se emergono bug, si lavora per correggerli e si ripetono i test interessati. Non passare allo step 5 finché non hai l'esito di tutti i test.
 
-### Step 5 – Messaggio di commit
+### Step 5 – Summary per il Designer e messaggio di commit
 
-- Fornisci titolo e descrizione, basati sulle modifiche effettive.
+Solo dopo che **tutti** i test hanno avuto successo:
+
+- Fornisci un summary da proporre al Producer-Designer: cosa è stato implementato, scelte tecniche e deviazioni dal task, bug trovati e non risolti (anche aggiunti a `STATO.md`), incoerenze o decisioni da prendere nella documentazione di Game Design. Scritto per chi non ha seguito la sessione di codice.
+- Fornisci titolo e descrizione del commit, basati sulle modifiche effettive.
 - Formato del titolo: `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`.
 
 ## Binario leggero
@@ -100,6 +105,7 @@ Ogni volta che aggiungi un parametro a `GameConfig` (in `js/config.js`), verific
 - [ ] Parametro aggiunto a `GameConfig` in `js/config.js`.
 - [ ] Input HTML aggiunto in `index.html` (contenitore `debug-panel`) con id `cfg-<nomeParametro>`, seguendo la struttura degli input esistenti.
 - [ ] Tooltip `title` sull'input o sulla sua riga, con una descrizione breve.
+- [ ] Unità di misura tra parentesi accanto al nome del parametro nel pannello debug (per esempio `(km/h)`, `(ore di cammino)`, `(moltiplicatore)`).
 - [ ] Se il parametro richiede reload: il tooltip termina con " Requires Apply & Reload.".
 - [ ] `Docs/Technical/01_Config.md` aggiornato (significato, unità, uso; senza valore).
 - [ ] `Docs/Technical/05_Debug.md` aggiornato se cambia qualcosa negli elementi gestiti.
@@ -114,4 +120,4 @@ Alla fine del batch Davide avrà:
 
 - Modifiche implementate e testate.
 - Documenti Technical e `STATO.md` aggiornati.
-- Messaggio di commit pronto.
+- Summary per il Designer e messaggio di commit pronti.

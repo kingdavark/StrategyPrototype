@@ -28,7 +28,7 @@ const GameConfig = {
     maxCapacityPerWorker: 1,                // inventory slots per worker (food + provisions)
 
     // --- Area & cell switching ---
-    areaRadius: 150,                        // default gathering area radius in pixels
+    areaRadiusHours: 1.25,                  // expedition gathering area radius in walking hours (km = walkingSpeedKmh * hours)
     cellAbandonThreshold: 0.2,
     cellSwitchScoreThreshold: 1.1,
     cellScoreDensityWeight: 100,
@@ -135,9 +135,14 @@ function getRestDuration(tripDurationSec) {
     return tripDurationSec * GameConfig.restMultiplier;
 }
 
-// Local gathering radius in pixels (1.5 hours of walking from the settlement border)
-function getLocalGatherRadiusPx() {
-    return GameConfig.walkingSpeedKmh * GameConfig.hoursWalkingRadius * getPixelsPerKm();
+// Local gathering radius in km (hoursWalkingRadius of walking, measured from the settlement border)
+function getLocalGatherRadiusKm() {
+    return GameConfig.walkingSpeedKmh * GameConfig.hoursWalkingRadius;
+}
+
+// Expedition gathering area radius in km (areaRadiusHours of walking)
+function getExpeditionAreaRadiusKm() {
+    return GameConfig.walkingSpeedKmh * GameConfig.areaRadiusHours;
 }
 
 // Settlement area in km² for a given population

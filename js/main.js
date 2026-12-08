@@ -35,6 +35,19 @@ let warningCells = [];
 let warningGraphics;
 let lastSettlementPopulation = -1;   // cached population, to recompute urbanized fractions only on change
 let settlementLabel = null;          // "SETTLEMENT" text, created once to avoid per-frame accumulation
+let tempMessageText = null;          // temporary on-screen message (created in create(), shown by showTempMessage)
+let tempMessageTimer = null;         // delayed call that hides the temporary message
+
+// Show a temporary message at the top center of the screen for durationMs (real time).
+function showTempMessage(text, durationMs = 3000) {
+    if (!tempMessageText) return;
+    tempMessageText.setText(text).setVisible(true);
+    if (tempMessageTimer) tempMessageTimer.remove(false);
+    tempMessageTimer = gameScene.time.delayedCall(durationMs, () => {
+        tempMessageText.setVisible(false);
+        tempMessageTimer = null;
+    });
+}
 
 // Helper: check if an HTML input is focused (to avoid game hotkeys while typing)
 function isInputFocused() {
@@ -119,12 +132,10 @@ function enableDebugClick(scene) {
 
         // If in settlement state, handle cell selection within local radius
         if (gameState === 'settlement') {
-            const localRadius = getEffectiveLocalGatherRadiusPx();
             const clickedCell = worldToCell(pointer.x, pointer.y);
             if (clickedCell.cx >= 0 && clickedCell.cx < GRID_COLS && clickedCell.cy >= 0 && clickedCell.cy < GRID_ROWS) {
                 const center = cellToWorld(clickedCell.cx, clickedCell.cy);
-                const dist = Phaser.Math.Distance.Between(settlement.x, settlement.y, center.x, center.y);
-                if (dist <= localRadius) {
+                if (isInsideLocalRadius(center.x, center.y)) {
                     // Clicking the already-selected cell deselects it and shows the settlement info again
                     if (selectedLocalCell && selectedLocalCell.cx === clickedCell.cx && selectedLocalCell.cy === clickedCell.cy) {
                         selectedLocalCell = null;
@@ -166,9 +177,9 @@ function enableDebugClick(scene) {
 
         // Ignore right-clicks inside the settlement's local gathering radius:
         // that area is reserved for local gathering, not expeditions
-        const localRadius = getEffectiveLocalGatherRadiusPx();
-        if (Phaser.Math.Distance.Between(pointer.x, pointer.y, settlement.x, settlement.y) <= localRadius) {
+        if (isInsideLocalRadius(pointer.x, pointer.y)) {
             console.log('Right-click inside local gathering area ignored.');
+            showTempMessage('Area non valida: è dentro l\'area locale');
             return;
         }
 
@@ -216,8 +227,7 @@ function enableDebugClick(scene) {
 
         // Create expedition
         const id = 'exp_' + Date.now();
-        const areaRadius = GameConfig.areaRadius;
-        const exp = new Expedition(id, 'gatherer', taken, settlement.x, settlement.y, pointer.x, pointer.y, areaRadius, settlement);
+        const exp = new Expedition(id, 'gatherer', taken, settlement.x, settlement.y, pointer.x, pointer.y, settlement);
         exp.isForced = forced;
 
         // Give provisions from settlement stock, respecting inventory capacity
@@ -422,6 +432,14 @@ function create() {
         padding: { x: 4, y: 2 }
     });
 
+    // Temporary message text (top center), hidden until showTempMessage is called
+    tempMessageText = this.add.text(1280 / 2, 60, '', {
+        fontSize: '16px',
+        fill: '#ffffff',
+        backgroundColor: '#000000cc',
+        padding: { x: 8, y: 4 }
+    }).setOrigin(0.5, 0).setDepth(400).setVisible(false);
+
     // Graphics object for drawing pops (circles)
     popGraphics = this.add.graphics();
     warningGraphics = this.add.graphics().setDepth(300);
@@ -467,7 +485,8 @@ function drawPops() {
                 // Auto mode: draw path from settlement to current position
                 drawDashedLine(popGraphics, settlement.x, settlement.y, exp.x, exp.y, 10, 5);
                 // Draw gathering area as the outer hexagonal border around the expedition
-                const border = computeHexAreaBorder(exp.x, exp.y, exp.areaRadius);
+                const circle = exp.getSearchCircle();
+                const border = computeHexAreaBorder(circle.x, circle.y, circle.radiusKm, true);
                 popGraphics.lineStyle(1, 0xffff00, 0.2);
                 for (const e of border) {
                     popGraphics.lineBetween(e.x1, e.y1, e.x2, e.y2);
@@ -476,7 +495,8 @@ function drawPops() {
                 // Manual mode: draw path from settlement to area center
                 drawDashedLine(popGraphics, settlement.x, settlement.y, exp.areaCenter.x, exp.areaCenter.y, 10, 5);
                 // Draw gathering area as the outer hexagonal border around the area center
-                const border = computeHexAreaBorder(exp.areaCenter.x, exp.areaCenter.y, exp.areaRadius);
+                const circle = exp.getSearchCircle();
+                const border = computeHexAreaBorder(circle.x, circle.y, circle.radiusKm, true);
                 popGraphics.lineStyle(1, 0xffff00, 0.2);
                 for (const e of border) {
                     popGraphics.lineBetween(e.x1, e.y1, e.x2, e.y2);
@@ -533,15 +553,17 @@ function edgeKey(a, b) {
 }
 
 // Compute the outer border (only sides facing "outside") of the set of cells whose
-// center falls within the circular area (centerX, centerY, radius). Returns an array
-// of { x1, y1, x2, y2 } segments forming a single outer hexagonal contour.
-function computeHexAreaBorder(centerX, centerY, radius) {
+// center falls within the circular area (centerX, centerY in pixels, radiusKm in km).
+// With excludeLocal, cells whose center is inside the effective local radius are left out.
+// Returns an array of { x1, y1, x2, y2 } segments forming the outer hexagonal contour.
+function computeHexAreaBorder(centerX, centerY, radiusKm, excludeLocal = false) {
     // Build the set of included cells (center within radius)
     const included = new Set();
     for (let cy = 0; cy < GRID_ROWS; cy++) {
         for (let cx = 0; cx < GRID_COLS; cx++) {
             const center = cellToWorld(cx, cy);
-            if (Phaser.Math.Distance.Between(centerX, centerY, center.x, center.y) <= radius) {
+            if (getDistanceKm(Phaser.Math.Distance.Between(centerX, centerY, center.x, center.y)) <= radiusKm) {
+                if (excludeLocal && isInsideLocalRadius(center.x, center.y)) continue;
                 included.add(cx + ',' + cy);
             }
         }
@@ -594,7 +616,7 @@ function drawSettlement() {
 
         // Local gathering radius (1.5h walk from the settlement border), drawn as
         // the outer hexagonal border of the included cells
-        const border = computeHexAreaBorder(settlement.x, settlement.y, getEffectiveLocalGatherRadiusPx());
+        const border = computeHexAreaBorder(settlement.x, settlement.y, getEffectiveLocalGatherRadiusKm());
         settlementGraphics.lineStyle(1, 0xffff00, 0.3);
         for (const e of border) {
             settlementGraphics.lineBetween(e.x1, e.y1, e.x2, e.y2);
@@ -701,14 +723,12 @@ function updateCellWorkerLabels() {
 }
 
 function updateLocalGathering(deltaSec) {
-    const localRadius = getEffectiveLocalGatherRadiusPx();
     for (let cy = 0; cy < GRID_ROWS; cy++) {
         for (let cx = 0; cx < GRID_COLS; cx++) {
             const cell = getCell(cx, cy);
             if (cell.assignedWorkers > 0) {
                 const center = cellToWorld(cx, cy);
-                const dist = Phaser.Math.Distance.Between(settlement.x, settlement.y, center.x, center.y);
-                if (dist <= localRadius) {
+                if (isInsideLocalRadius(center.x, center.y)) {
                     const urbanized = cell.urbanizedFraction || 0;
                     // Fully urbanized cell: no gathering. Worker freeing (full logic) comes later; log for now.
                     if (urbanized >= 1) {
@@ -846,15 +866,13 @@ function updateInfoText() {
     } else if (settlementSelected && gameState === 'settlement') {
         // Settlement summary
         // Settlement summary
-        const localRadius = getEffectiveLocalGatherRadiusPx();
         let foodTo25Total = 0;
         let foodTo0Total = 0;
         for (let cy = 0; cy < GRID_ROWS; cy++) {
             for (let cx = 0; cx < GRID_COLS; cx++) {
                 const cell = getCell(cx, cy);
                 const center = cellToWorld(cx, cy);
-                const dist = Phaser.Math.Distance.Between(settlement.x, settlement.y, center.x, center.y);
-                if (dist <= localRadius) {
+                if (isInsideLocalRadius(center.x, center.y)) {
                     const d = cell.forageDensity;
                     foodTo25Total += Math.max(0, (d - GameConfig.cellWarningThreshold) / GameConfig.densityReductionPerFood);
                     foodTo0Total += d / GameConfig.densityReductionPerFood;
