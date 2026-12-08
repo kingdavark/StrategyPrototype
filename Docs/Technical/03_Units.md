@@ -17,9 +17,9 @@ Proprietà:
 - `unassignedPopulation` – numero di individui non ancora assegnati a nessun Pop. Inizializzato da `GameConfig.startingUnassignedPopulation`.
 - `pops` – array di oggetti Pop presenti al campo. All'inizio è vuoto.
 - `expeditions` – array di spedizioni attive. Alias globale: `expeditions`.
-- `localGatherers` – numero totale di lavoratori assegnati a celle locali (somma di `assignedWorkers` di tutte le celle).
+- `localGatherers` – numero totale di lavoratori assegnati a celle locali (somma di `assignedWorkers` di tutte le celle). Aggiornato da `debug.js`; i pannelli di `main.js` usano invece `pop.localWorkers`.
 - `foodGatheredToday` – cibo raccolto localmente oggi (accumulato durante il giorno).
-- `foodConsumedToday` – cibo consumato dalla popolazione nell'ultimo giorno completato (valore in tempo reale, ma mostrato solo a fine giornata).
+- `foodConsumedToday` – dichiarato ma non usato da nessuno script.
 - `gatheredDaily` – cibo raccolto localmente nel giorno precedente (aggiornato a fine giornata).
 - `consumedDaily` – cibo consumato dalla popolazione nel giorno precedente (aggiornato a fine giornata).
 - `cell` – cella della griglia occupata dal settlement (`{ cx, cy }`). Inizialmente `null`, valorizzata in `create()` (in `main.js`). È solo informativa: il calcolo di `urbanizedFraction` usa `settlement.x`/`settlement.y` come centro, non `settlement.cell`.
@@ -32,15 +32,15 @@ Proprietà:
 
 - `type` – tipo di Pop (es. `gatherer`).
 - `totalWorkers` – numero totale di individui appartenenti a questo Pop.
-- `availableWorkers` – lavoratori attualmente al campo, pronti per essere assegnati a spedizioni o compiti locali.
-- `assignedWorkers` – lavoratori attualmente in spedizione.
+- `availableWorkers` – gatherer liberi, prelevabili per nuove spedizioni. Nota: l'assegnazione locale (`debug.js`) non li usa, preleva solo dalla popolazione non assegnata.
+- `assignedWorkers` – lavoratori appartenenti a spedizioni, comprese quelle a riposo al campo.
 - `localWorkers` – lavoratori assegnati a celle locali di raccolta attorno al campo.
 
 Metodi:
 
 - `addWorkers(count)` – incrementa `totalWorkers` e `availableWorkers` di `count`. Usato quando si converte popolazione non assegnata in gatherer.
 - `takeWorkers(count)` – preleva fino a `count` lavoratori da `availableWorkers`, li sposta in `assignedWorkers` e restituisce il numero effettivamente prelevato. Se `availableWorkers` è minore di `count`, preleva solo quelli disponibili.
-- `returnWorkers(count)` – sposta `count` lavoratori da `assignedWorkers` a `availableWorkers`. Usato al rientro di una spedizione.
+- `returnWorkers(count)` – sposta `count` lavoratori da `assignedWorkers` a `availableWorkers`. Usato solo quando una spedizione viene sciolta (tasto C).
 
 ### Expedition
 
@@ -69,11 +69,13 @@ Proprietà:
 
 Stati:
 
-- `travellingToArea` – in viaggio verso l'area di raccolta.
-- `movingToCell` – in movimento verso una cella specifica all'interno dell'area.
+- `travellingToArea` – in viaggio verso l'area di raccolta (alla creazione verso il punto cliccato, alla ripartenza verso la cella migliore trovata).
+- `movingToCell` – in movimento verso una cella specifica.
 - `gathering` – sta raccogliendo dalla cella corrente.
 - `returningToSettlement` – sta tornando al campo.
 - `resting` – a riposo al campo prima di ripartire.
+
+Il gestore del tasto C in `main.js` controlla anche uno stato `idle`, che però non viene mai assegnato.
 
 ## Funzioni e metodi principali
 
@@ -95,7 +97,7 @@ Preleva fino a `count` lavoratori da `availableWorkers`, li sposta in `assignedW
 
 ### Pop.returnWorkers(count)
 
-Sposta `count` lavoratori da `assignedWorkers` a `availableWorkers`. Usato al rientro di una spedizione. Non restituisce nulla.
+Sposta `count` lavoratori da `assignedWorkers` a `availableWorkers`. Usato solo allo scioglimento di una spedizione (tasto C): al rientro normale i lavoratori restano nella spedizione. Non restituisce nulla.
 
 ### Expedition.cellScore(cx, cy)
 
@@ -105,27 +107,35 @@ Calcola il punteggio di una cella in base a densità e distanza dalla posizione 
 
 Cerca la cella con il punteggio migliore attorno alla posizione corrente della spedizione. Esclude la cella del campo. Usata in modalità automatica (`useAssignedArea = false`). Restituisce `{ cx, cy, score }`. Se nessuna cella valida, `cx = -1`.
 
+Nota: itera su un rettangolo di `±ceil(areaRadius / HEX_VERTICAL_SPACING_PX)` celle senza il test di distanza circolare, quindi non rispetta la convenzione "Ricerca spaziale e raggi" di `00_ArchitetturaGenerale.md`.
+
 ### Expedition.findBestCellInArea(fromX, fromY)
 
-Cerca la cella con il punteggio migliore all'interno del cerchio definito da `areaCenter` e `areaRadius`. Testa la distanza dal centro dell'area con `Phaser.Math.Distance.Between`. Salta le celle totalmente urbanizzate (`urbanizedFraction >= 1`). Usata in modalità area assegnata (`useAssignedArea = true`). Restituisce `{ cx, cy, score }`.
+Cerca la cella con il punteggio migliore all'interno del cerchio definito da `areaCenter` e `areaRadius`, con la distanza misurata da `(fromX, fromY)`. Testa la distanza dal centro dell'area con `Phaser.Math.Distance.Between`. Salta le celle a densità 0 e quelle totalmente urbanizzate (`urbanizedFraction >= 1`). Non esclude esplicitamente la cella del settlement (in pratica non può rientrare nell'area, perché le aree sono sempre fuori dal raggio locale). Usata in modalità area assegnata (`useAssignedArea = true`). Restituisce `{ cx, cy, score }`.
 
 ### Expedition.update(delta)
 
 Gestisce il comportamento della spedizione in base allo stato corrente. Consuma provviste, si muove, raccoglie, rientra, riposa e riparte. È il cuore della logica delle spedizioni.
 
+- **Riposo**: al termine del riposo cerca la cella migliore (nell'area assegnata o attorno a sé in modalità automatica), preleva dalle scorte del settlement le provviste per andata e ritorno (`min(fabbisogno, scorte, capacità)`) e riparte con gli stessi lavoratori. Se non trova celle valide, riprova dopo `dayLengthSeconds * restMultiplier`.
+- **Viaggio** (andata, cambio cella, ritorno): consuma solo le provviste, mai il cibo trasportato. Se le provviste finiscono durante l'andata o un cambio cella, la spedizione non forzata rientra. Se finiscono durante il ritorno, il viaggio prosegue senza ulteriori consumi.
+- **Rientro**: arrivata al campo deposita il cibo nelle scorte, azzera le provviste e passa a `resting` con durata `getRestDuration(durata del viaggio)`. I lavoratori restano nella spedizione; tornano al Pop solo se la spedizione era marcata `toBeDisbanded` (tasto C), nel qual caso viene rimossa dall'elenco.
+- **Provviste a zero**: se le scorte del settlement sono a 0, una spedizione non forzata parte senza provviste e rientra subito, ripetendo il ciclo a ogni riposo.
+
 Durante la raccolta il consumo usa prima le provviste e, quando queste sono esaurite, il cibo raccolto. La spedizione rientra se una di queste condizioni è vera: (a) inventario pieno (`provisions + food >= maxCapacity`); (b) riserve insufficienti per il viaggio di ritorno (`provisions + food <= sogliaRitorno`, dove `sogliaRitorno = workerCount * travelConsumptionPerSec * (distanza attuale dal settlement / getExpeditionSpeed())`, senza margine di sicurezza); (c) tasso netto non conveniente (`baseGatherRate * density <= getGatheringConsumptionPerSec()`, ricalcolato ogni tick). Se la cella corrente è totalmente urbanizzata (`urbanizedFraction >= 1`) la spedizione non raccoglie e cerca un'altra cella (o rientra); la riduzione della densità è scalata per l'area libera: `densityReduction = gatherRate * densityReductionPerFood / (1 - urbanizedFraction)`.
 
-Il comportamento dettagliato per ciascuno stato è descritto nel documento di Game Design `Docs/GameDesign/04_Spedizioni.md`.
+Il comportamento progettato per ciascuno stato è descritto nel documento di Game Design `Docs/GameDesign/04_Spedizioni.md`. Dove il codice si comporta diversamente, il documento di Game Design lo segnala.
 
 ## Dipendenze in ingresso
 
 - `index.html` – carica lo script dopo `world.js`.
-- `js/main.js` – crea le spedizioni (click destro su mappa), aggiorna Pop (tramite `debug.js`), disegna le spedizioni. Chiama `exp.update(delta)` ogni frame.
+- `js/main.js` – crea le spedizioni (click destro su mappa), le richiama (R), le scioglie (C), cambia modalità (F, A), le disegna e chiama `exp.update(delta)` ogni frame. Usa `settlement`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusPx`.
 - `js/debug.js` – modifica Pop e settlement tramite l'assegnazione e la rimozione di lavoratori locali.
+- `js/world.js` – legge `settlement.x`/`settlement.y` in `updateUrbanizedFractions`.
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `GameConfig` (tutti i parametri usati dalle spedizioni), `getExpeditionSpeed()`, `getProvisionsNeeded()`, `getDistanceKm()`, `getRestDuration()`, `getTravelConsumptionPerSec()`, `getGatheringConsumptionPerSec()`, `getSettlementRadiusPx()`, `getLocalGatherRadiusPx()` (per `getEffectiveLocalGatherRadiusPx()`).
+- `js/config.js` – per `GameConfig` (tutti i parametri usati dalle spedizioni), `gameTimeSec`, `getExpeditionSpeed()`, `getProvisionsNeeded()`, `getDistanceKm()`, `getRestDuration()`, `getTravelConsumptionPerSec()`, `getGatheringConsumptionPerSec()`, `getSettlementRadiusPx()`, `getLocalGatherRadiusPx()` (per `getEffectiveLocalGatherRadiusPx()`).
 - `js/world.js` – per `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `HEX_VERTICAL_SPACING_PX`, `GRID_COLS`, `GRID_ROWS`.
 - `Phaser.Math.Distance.Between` – per il calcolo delle distanze.
 
@@ -141,6 +151,7 @@ Il comportamento dettagliato per ciascuno stato è descritto nel documento di Ga
 - `cellScoreDensityWeight`, `cellScoreDistanceWeight` – pesi del punteggio cella (`cellScoreDistanceWeight` è in punti/km).
 - `cellEvaluationInterval` – intervallo di valutazione cambio cella.
 - `baseGatherRate`, `densityReductionPerFood` – per la raccolta.
+- `dayLengthSeconds`, `restMultiplier` – direttamente, per l'attesa quando una spedizione a riposo non trova celle valide.
 
 Indirettamente, tramite le funzioni di `config.js`: `dayLengthSeconds`, `walkingSpeedKmh`, `pixelsPerKm`, `hexCenterDistanceKm`, `travelConsumptionMultiplier`, `gatheringConsumptionMultiplier`, `safetyMultiplier`, `restMultiplier`, `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius` (via `getSettlementRadiusPx` e `getLocalGatherRadiusPx`).
 
@@ -153,9 +164,9 @@ Indirettamente, tramite le funzioni di `config.js`: `dayLengthSeconds`, `walking
 ## Note per modifiche
 
 - Il Pop `gatherer` viene creato la prima volta che serve (assegnazione locale o creazione spedizione) e poi riutilizzato. Non ci sono più Pop con lo stesso `type`.
-- Quando un lavoratore viene assegnato a una cella locale, incrementa `localWorkers` e `totalWorkers` del Pop (se non era già nel Pop), e decrementa `unassignedPopulation`.
-- Solo un'azione esplicita del giocatore (non ancora implementata) potrebbe riconvertire un gatherer in popolazione non assegnata.
+- Quando un lavoratore viene assegnato a una cella locale, incrementa `localWorkers` e `totalWorkers` del Pop e decrementa `unassignedPopulation`. Viene sempre preso dalla popolazione non assegnata.
+- Togliendo un lavoratore da una cella locale (pulsante `-` in `debug.js`) il gatherer torna popolazione non assegnata. I gatherer delle spedizioni sciolte restano invece nel Pop come `availableWorkers`.
 - La riduzione della densità durante la raccolta avviene **solo** sulla cella esatta tramite `reduceCellDensity`.
 - Se si modifica la firma di un metodo pubblico di `Pop` o `Expedition`, aggiornare i documenti Technical degli script che li usano (`04_Main.md`, `05_Debug.md`).
 - Se si aggiunge una nuova proprietà a `Expedition` o `Pop`, aggiornare le sezioni "Stato globale modificato" e "Parametri GameConfig usati" dei documenti Technical collegati.
-- I bug noti delle spedizioni sono descritti in `Docs/GameDesign/04_Spedizioni.md`.
+- I bug aperti sono elencati in `Docs/STATO.md`.

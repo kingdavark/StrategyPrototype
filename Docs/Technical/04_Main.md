@@ -14,9 +14,14 @@ Variabili di scena (create in `create()`):
 - `settlementGraphics` – graphics per il campo e il raggio locale.
 - `warningGraphics` – graphics per i triangoli di warning (depth 300).
 - `infoText` – pannello info in alto a destra (`Phaser.Text`).
-- `settlementText` – riepilogo campo in basso a sinistra.
+- `settlementText` – riepilogo campo in basso a sinistra. Nota: non è dichiarata con `let`, quindi è una variabile globale implicita.
 - `speedText` – indicatore di velocità in alto a sinistra.
 - `settlementLabel` – etichetta testuale "SETTLEMENT", creata una sola volta (evita accumulo di oggetti ogni frame).
+
+Costanti e variabili di modulo:
+
+- `config` – configurazione dell'istanza Phaser (canvas fisso 1280x720, non legato a `worldWidth`/`worldHeight`).
+- `game` – istanza `Phaser.Game`.
 
 Variabili di stato globali:
 
@@ -42,14 +47,13 @@ Carica il plugin rexBoard (griglia esagonale) via `this.load.scenePlugin(...)` d
 Inizializza la scena:
 
 1. Chiama `createGrid(this)` (che inizializza la board esagonale rexBoard). Ancora il settlement alla cella che lo contiene: calcola la cella con `worldToCell(settlement.x, settlement.y)`, ne ricava il centro con `cellToWorld`, assegna `settlement.x/y` al centro e imposta `settlement.cell = { cx, cy }`. Poi chiama `initializeForageDensity()`, inizializza `lastSettlementPopulation` e calcola una prima volta `updateUrbanizedFractions(population)`.
-2. Crea i graphics objects: `gridGraphics`, `settlementGraphics`, `popGraphics`, `warningGraphics`.
-3. Disegna la griglia esagonale iniziale chiamando `drawGrid()`.
-4. Aggiunge il testo di debug in alto a sinistra.
-5. Chiama `enableDebugClick(this)` per attivare i listener di input.
-6. Salva `gameScene = this`.
-7. Crea i testi UI: `infoText`, `settlementText`, `speedText`.
+2. Crea `gridGraphics` e `settlementGraphics`.
+3. Aggiunge il testo di debug in alto a sinistra.
+4. Chiama `enableDebugClick(this)` per attivare i listener di input.
+5. Salva `gameScene = this`.
+6. Crea i testi UI: `infoText`, `settlementText` (e lo aggiorna con `updateSettlementText()`), `speedText`.
+7. Crea `popGraphics` e `warningGraphics` (depth 300).
 8. Chiama `drawGrid()`, `drawPops()` e `drawSettlement()`.
-9. Crea `warningGraphics` con depth 300.
 
 ### update(time, delta)
 
@@ -61,17 +65,17 @@ Chiamata ogni frame da Phaser. È il game loop.
 4. Ricalcola le frazioni urbanizzate se la popolazione è cambiata: confronta `getSettlementPopulation()` con `lastSettlementPopulation` e, se diversa, chiama `updateUrbanizedFractions(population)`.
 5. Aggiorna tutte le spedizioni: `for (const exp of expeditions) exp.update(deltaSec)`.
 6. Chiama `updateLocalGathering(deltaSec)`.
-7. Gestisce il ciclo giorno: quando `dayAccumulator >= dayLengthSeconds`, incrementa `gameDay`, calcola il consumo, aggiorna `gatheredDaily` e `consumedDaily`, azzera i contatori giornalieri (settlement e celle).
+7. Gestisce il ciclo giorno: quando `dayAccumulator >= dayLengthSeconds`, incrementa `gameDay` e sottrae dalle scorte `popolazione totale * foodConsumptionPerPersonPerDay`. La popolazione totale comprende anche i lavoratori in spedizione, che nel frattempo consumano le proprie provviste. Le scorte vengono bloccate a 0, senza altre conseguenze né avvisi. Poi aggiorna `gatheredDaily` e `consumedDaily` e azzera i contatori giornalieri (settlement e celle).
 8. Aggiorna i pannelli: `updateInfoText()`, `updateSpeedText()`, `updateSettlementText()`, `updateLocalWorkerPanel()`.
 9. Ridisegna: `drawGrid()`, `drawSelectedCell()`, `drawPops()`, `drawSettlement()`, `updateWarningIndicators()`.
 
 ### enableDebugClick(scene)
 
-Attiva i listener di input sulla scena. Gestisce click sinistro (selezione) e click destro (creazione/modifica spedizioni, futuro), oltre alle scorciatoie da tastiera.
+Attiva i listener di input sulla scena e disattiva il menu contestuale del browser. Gestisce click sinistro (selezione) e click destro (creazione/modifica spedizioni), oltre alle scorciatoie da tastiera.
 
 **Click sinistro** (in ordine di priorità):
 
-1. Se Shift premuto: ispezione cella (tooltip temporaneo con densità e coordinate).
+1. Se Shift premuto: ispezione cella (tooltip di 2 secondi con coordinate e densità, più log in console).
 2. Se clicca su una spedizione: la seleziona, entra in `gameState = 'map'`.
 3. Se clicca sul campo (entro un raggio di tolleranza pari al raggio visivo del settlement `max(getSettlementRadiusPx(population), settlementMinVisualRadiusPx)`): toggle tra `gameState = 'map'` e `gameState = 'settlement'`.
 4. Se in `gameState === 'settlement'` e clicca su una cella entro il raggio locale: la seleziona. Se clicca sulla cella già selezionata, la deseleziona e mostra di nuovo l'info del settlement.
@@ -80,18 +84,20 @@ Attiva i listener di input sulla scena. Gestisce click sinistro (selezione) e cl
 
 **Click destro**:
 
-1. Se c'è una spedizione selezionata: aggiorna la sua area di raccolta e la fa ripartire.
-2. Altrimenti (con campo o spedizione selezionata): crea una nuova spedizione manuale verso il punto cliccato. I lavoratori vengono prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer).
+1. Ignorato se non sono selezionati né il campo né una spedizione.
+2. Ignorato se il punto cliccato è dentro il raggio locale effettivo (riservato alla raccolta locale).
+3. Se c'è una spedizione selezionata: sposta il centro della sua area sul punto cliccato e la rimanda in `travellingToArea` verso quel punto, senza ricalcolare le provviste.
+4. Altrimenti (campo selezionato): crea una nuova spedizione verso il punto cliccato, con `startingExpeditionWorkers` lavoratori prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer). Se nessun lavoratore è disponibile non crea nulla. Con Shift premuto la spedizione è forzata. Riceve dalle scorte `min(getProvisionsNeeded(lavoratori, distanza in km), scorte, capacità)` provviste, anche 0 se le scorte sono vuote. Raggio dell'area: `GameConfig.areaRadius`.
 
 **Scorciatoie da tastiera**:
 
-- `R` – richiama la spedizione selezionata.
+- `R` – richiama la spedizione selezionata (se non è già in rientro o a riposo).
 - `F` – toggle modalità forzata.
-- `A` – toggle modalità automatica.
-- `C` – cancella spedizione selezionata.
-- `Spazio` – pausa/play.
-- `0-4` – imposta velocità.
-- `+` / `-` – aumenta/diminuisce velocità.
+- `A` – toggle modalità automatica (`useAssignedArea`).
+- `C` – scioglie la spedizione selezionata: subito se è a riposo, altrimenti la fa rientrare e la scioglie all'arrivo.
+- `Spazio` – pausa/ripresa all'ultima velocità usata.
+- `0` = 0.5x, `1` = 1x, `2` = 2x, `3` = 4x, `4` = 8x.
+- `+` / `-` (tastiera e tastierino) – velocità successiva/precedente in modo ciclico: da 8x `+` porta alla pausa, dalla pausa `-` porta a 8x.
 
 Tutti i comandi sono ignorati se un input HTML ha il focus (`isInputFocused()`).
 
@@ -113,7 +119,7 @@ Per ogni cella, sceglie un colore con scala a 7 intervalli:
 - `> 0.00` – rosso (`0x8b1a0a`)
 - `0.00` – nessun colore (sfondo)
 
-Ogni esagono è disegnato con `hexBoard.getGridPoints(cx, cy)` (6 vertici) e `fillPoints(points, true)`. Applica culling: disegna solo le celle il cui centro è entro la finestra visibile (con un margine pari alle dimensioni dell'esagono). La mappa attuale è limitata a `1280x720` pixel, con esagoni di raggio ≈ 11.5 px.
+Ogni esagono è disegnato con `hexBoard.getGridPoints(cx, cy)` (6 vertici) e `fillPoints(points, true)`. Applica culling: disegna solo le celle il cui centro è entro `worldWidth` x `worldHeight` (con un margine pari alle dimensioni dell'esagono).
 
 ### drawSelectedCell()
 
@@ -128,7 +134,7 @@ Disegna tutte le spedizioni come cerchi colorati in base allo stato:
 - `resting` – grigio (`0x888888`)
 - altri – bianco (`0xffffff`)
 
-Se `isForced`, disegna un bordo rosso. Se `!useAssignedArea`, un bordo blu semitrasparente. Se selezionata, un bordo giallo e il percorso tratteggiato (dal campo al target). Per la spedizione selezionata, l'area di raccolta è mostrata come **bordo esterno esagonale** delle celle incluse (via `computeHexAreaBorder`): attorno alla posizione corrente in auto mode, attorno ad `areaCenter` in manual mode. Viene chiamata ogni frame.
+Se `isForced`, disegna un bordo rosso. Se `!useAssignedArea`, un bordo blu semitrasparente. Se selezionata, un bordo giallo e un percorso tratteggiato dal campo alla posizione corrente (modalità automatica) o al centro dell'area (area assegnata). Per ogni spedizione in `travellingToArea` o `returningToSettlement` disegna anche una linea bianca verso il target. Per la spedizione selezionata, l'area di raccolta è mostrata come **bordo esterno esagonale** delle celle incluse (via `computeHexAreaBorder`): attorno alla posizione corrente in auto mode, attorno ad `areaCenter` in manual mode. Viene chiamata ogni frame.
 
 ### drawDashedLine(graphics, x1, y1, x2, y2, dashLength, gapLength)
 
@@ -148,14 +154,14 @@ Disegna il campo come cerchio marrone pieno (raggio `max(getSettlementRadiusPx(p
 
 ### updateWarningIndicators()
 
-Disegna i triangoli rossi persistenti per le celle sotto soglia. Viene chiamata ogni frame dopo `drawPops()` e `drawSettlement()`.
+Disegna i triangoli rossi persistenti per le celle sotto soglia. Viene chiamata ogni frame alla fine di `drawPops()` e di nuovo alla fine di `update()`.
 
 - In `gameState === 'settlement'`: triangolo sopra ogni cella in `warningCells`.
 - In `gameState === 'map'`: triangolo sopra il campo (posizionato su `settlement.x`/`settlement.y`) se `warningCells.length > 0`.
 
 ### updateCellWorkerLabels()
 
-Gestisce i testi sopra le celle con lavoratori assegnati. Viene chiamata solo quando cambia l'assegnazione (in `debug.js` e all'avvio), non ogni frame.
+Gestisce i testi sopra le celle con lavoratori assegnati. Viene chiamata solo quando cambia l'assegnazione (dai pulsanti `+` e `-` in `debug.js`), non ogni frame.
 
 - Per ogni cella con `assignedWorkers > 0`, crea o aggiorna un `Phaser.Text` con il numero.
 - Se `assignedWorkers` diventa 0, distrugge il testo.
@@ -168,9 +174,10 @@ Esegue la raccolta locale ogni frame.
 1. Calcola il raggio locale effettivo con `getEffectiveLocalGatherRadiusPx()` (1.5h di cammino dal bordo del settlement).
 2. Itera su tutte le celle della griglia.
 3. Per ogni cella con `assignedWorkers > 0` e distanza dal campo <= raggio effettivo:
-   - Se `urbanizedFraction >= 1`: non raccoglie e logga una volta in console che i lavoratori andrebbero liberati (la logica completa di liberazione è rimandata).
-   - Se `density > 0`, raccoglie: `gathered = assignedWorkers * baseGatherRate * density * deltaSec`. Aggiorna `settlement.foodStock`, `settlement.foodGatheredToday`, `cell.foodGatheredToday`, chiama `reduceCellDensity` con `reduction = gathered * densityReductionPerFood / (1 - urbanizedFraction)`.
-   - Controlla la soglia `cellWarningThreshold`: se scende sotto e `warningShown` è `false`, aggiunge la cella a `warningCells` e mostra un avviso in console. Se risale sopra, rimuove la cella da `warningCells`.
+   - Se `urbanizedFraction >= 1`: non raccoglie e logga una volta in console che i lavoratori andrebbero liberati. I lavoratori restano assegnati: la liberazione e il banner di avviso non sono implementati.
+   - Se `density > 0`, raccoglie: `gathered = assignedWorkers * baseGatherRate * density * deltaSec` (il raccolto non è scalato per l'area libera). Aggiorna `settlement.foodStock`, `settlement.foodGatheredToday`, `cell.foodGatheredToday`, chiama `reduceCellDensity` con `reduction = gathered * densityReductionPerFood / (1 - urbanizedFraction)`.
+   - Controlla la soglia `cellWarningThreshold`: se la densità è sotto soglia aggiunge la cella a `warningCells` (e la prima volta logga un avviso in console); se è sopra la rimuove.
+4. Le celle con lavoratori ma fuori dal raggio effettivo (per esempio dopo un cambio di `walkingSpeedKmh` o `hoursWalkingRadius`) vengono ignorate: non raccolgono e i lavoratori restano assegnati. Anche le celle a cui vengono tolti tutti i lavoratori non vengono più controllate, quindi restano in `warningCells`.
 
 La riduzione avviene **solo sulla cella esatta**, non sulle celle vicine.
 
@@ -187,8 +194,14 @@ Aggiorna il testo in alto a sinistra con la velocità corrente, letta da `TimeMa
 Aggiorna il pannello info in alto a destra. Contenuto in base alla selezione:
 
 - **Spedizione selezionata** – id, workerCount, stato, provviste, cibo, capacità, flag `[FORCED]` e `[AUTO]`.
-- **Cella locale selezionata (in modalità settlement)** – coordinate, densità, lavoratori, frazione urbanizzata (`Urbanized: XX.X%`), cibo raccolto daily, cibo totale rimanente (scalato per l'area libera `1 - urbanizedFraction`), cibo rimanente alla soglia 25%, giorni alla soglia 25%, incremento con un lavoratore in più, giorni ridotti alla soglia 25%.
-- **Campo selezionato (in modalità settlement)** – cibo, non assegnati, `gatheredDaily`, `consumedDaily`, cibo rimanente nell'area locale (to 25% e to 0%), statistiche dei gatherer (locali, spedizioni, disponibili).
+- **Cella locale selezionata (in modalità settlement)** – coordinate, densità, lavoratori, frazione urbanizzata (`Urbanized: XX.X%`), cibo raccolto nel giorno precedente, più le previsioni:
+  - cibo totale rimanente: `density / densityReductionPerFood * (1 - urbanizedFraction)`;
+  - cibo rimanente alla soglia: `max(0, (density - cellWarningThreshold) / densityReductionPerFood)`;
+  - giorni alla soglia (decadimento esponenziale): `-ln(cellWarningThreshold / density) / k / dayLengthSeconds`, con `k = workers * baseGatherRate * densityReductionPerFood`;
+  - cibo al giorno di un lavoratore in più: `baseGatherRate * density * dayLengthSeconds`;
+  - giorni risparmiati con un lavoratore in più: differenza tra i giorni alla soglia con `workers` e con `workers + 1`.
+  Solo il cibo totale tiene conto di `urbanizedFraction`.
+- **Campo selezionato (in modalità settlement)** – cibo, non assegnati, `gatheredDaily`, `consumedDaily`, cibo rimanente nelle celle entro il raggio locale (fino alla soglia e fino a 0, senza tenere conto di `urbanizedFraction`), statistiche dei gatherer (locali = `pop.localWorkers`, spedizioni = `pop.assignedWorkers`, disponibili = `pop.availableWorkers`).
 - **Altrimenti** – stringa vuota.
 
 Alla fine chiama `updateLocalWorkerPanel()` per aggiornare la visibilità del pannello lavoratori locali.
@@ -201,10 +214,11 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 
 - `index.html` – carica lo script dopo `time.js`.
 - Phaser – chiama `preload`, `create`, `update`.
+- `js/debug.js` – chiama `updateInfoText`, `updateSettlementText`, `updateCellWorkerLabels` e legge `gameState`, `selectedLocalCell`.
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering e dalla raccolta), `getLocalGatherRadiusPx()`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`, `getBaseConsumptionPerSec()` (indirettamente via `updateLocalGathering`), `getSecondsPerGameHour()` (indirettamente).
+- `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering e dalla raccolta), `gameTimeSec`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`.
 - `js/world.js` – per `createGrid`, `initializeForageDensity`, `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `updateUrbanizedFractions`, `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS`.
 - `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusPx`.
 - `js/time.js` – per `TimeManager` (delta, velocità, pausa).
@@ -217,10 +231,10 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 - `cellWarningThreshold` – per il warning.
 - `dayLengthSeconds` – per il ciclo giorno.
 - `foodConsumptionPerPersonPerDay` – per il consumo.
-- `settlementX`, `settlementY` – per la posizione del campo.
 - `areaRadius` – per il raggio predefinito dell'area spedizione.
-- `settlementMinVisualRadiusPx` – per il raggio visivo minimo del cerchio del settlement.
-- `cellEvaluationInterval` – indirettamente via `units.js`.
+- `settlementMinVisualRadiusPx` – per il raggio visivo minimo del cerchio del settlement e per la selezione col click.
+- `startingExpeditionWorkers` – lavoratori di una nuova spedizione.
+- `worldWidth`, `worldHeight` – per il culling in `drawGrid`.
 - Indirettamente via `getSettlementRadiusPx`/`getLocalGatherRadiusPx`: `settlementGrowthPerPerson`, `settlementMinAreaKm2`, `hoursWalkingRadius`.
 - Altri parametri indirettamente tramite funzioni di `config.js`.
 

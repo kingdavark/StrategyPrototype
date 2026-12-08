@@ -1,5 +1,7 @@
 # Prototipo 1
 
+*Archivio: batch completati di MVP1, non più modificato. Stato attuale in `Docs/STATO.md`, pianificazione in `Docs/ROADMAP.md`.*
+
 ## Panoramica
 
 Il Prototipo 1 copre l'Era 0 (Nomadismo) e getta le basi tecniche per le ere successive. L'obiettivo è validare il loop di sopravvivenza: esplorare, raccogliere, tornare al campo, sopravvivere.
@@ -206,7 +208,7 @@ Bug ancora aperto: spedizione non va in una cella all'interno dell'area assegnat
   
   - Giorni in meno che ci vorranno per raggiungere la soglia 0.25 e 0 se aggiungo un lavoratore (rinominati "Days reduced to X if +1 worker").
 
-### DA IMPLEMENTARE
+### Completati dopo il Batch 6.7
 
 - [x] **Campo proporzionale a popolazione e scala**
 
@@ -214,15 +216,11 @@ Bug ancora aperto: spedizione non va in una cella all'interno dell'area assegnat
 
 - Formula da definire, ma basata su radice quadrata della popolazione.
 
-#### 
-
 - [x] **Rimozione spedizioni automatiche**
 
 - Il tasto destro sul campo non crea più spedizioni automatiche.
 
 - Restano solo spedizioni manuali verso aree fuori dal raggio locale.
-
-#### 
 
 - [x] **Rivedere le formule di scelta celle per distanze in km**
 
@@ -232,82 +230,6 @@ Bug ancora aperto: spedizione non va in una cella all'interno dell'area assegnat
 
 - Il punteggio cella deve considerare densità, distanza in km e costo del viaggio.
 
-- [ ] **Batch 7 – Rigenerazione base del cibo**
+### Proseguimento
 
-- Le celle con forageDensity si rigenerano lentamente nel tempo (es. una piccola frazione al giorno).
-
-- Una zona completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
-
-- Meccanica: il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo. Questo introduce una prima forma di gestione sostenibile delle risorse.
-
-- Nota: la rigenerazione qui implementata sarà una versione semplificata e temporanea. In futuro sarà legata alla tipologia di terreno e seguirà una curva di crescita più realistica (rigenerazione più rapida a densità più alte). I valori attuali andranno poi bilanciati tramite il pannello di debug (Batch 6).
-
-### Dopo il Batch 7
-
-Al termine di MVP1 avremo un loop di sopravvivenza funzionante:
-
-- Il giocatore sposta i raccoglitori sulla mappa.
-
-- Raccoglie cibo in zone a densità variabile.
-
-- Le zone si impoveriscono e si rigenerano.
-
-- Le scorte vengono consumate nel tempo.
-
-- Il tempo può essere controllato con pausa, play e velocità.
-
-### NOTE FINE MVP1
-
-Da riorganizzare e rip rioritizzare in base a quello che ha senso e non è troppo complicato:
-
-Lista 1 (Secondo me prioritari prima di MVP2)
-
-1. Non abbiamo minimamente lavorato sulla tipologia del terreno (montagna, acqua, acqua profonda, collina, pianura) e le caratteristiche di esso (foresta, erba ecc.). Questo perché sulla base del tipo di terreno poi dipende il cibo (la pesca è solo nelle acque, le aree di pianura con erba vicino ai fiumi hanno più cibo ecc.). Implementiamo già diversi layer di visualizzazione (terreno, cibo, risorse varie ecc.)? Non esiste che ci siano celle vuote...
-
-2. Tool per disegnare la mappa (apporre foreste, pesci, gathering food ecc. con dei pennelli) [è forse troppo presto].
-
-3. Creazione di algoritmo per creazione foreste e cibo (fertilità) in base a tipologia terreno delle celle [anche questo forse da vedere più avanti] e di quelle confinanti (corsi d'acqua ecc.).
-
-4. Possibilità di zoom e di muoversi lungo la mappa
-
-5. Rigenerazione e "fertilità" celle sulla base anche del terreno e della stagione
-
-6. Countdown per tempo a riposo per le spedizioni a riposo
-
-7. Riordinare variabili config in menu debug, suddividendoli per categoria e mettendoli in ordine alfabetico
-
-8. Giocatore seleziona manualmente il numero di pop da mandare in spedizione (con anche tasti rapidi di scelta).
-
-9. Aggiungere crescita demografica: più cibo c'è, più la popolazione cresce. Se cibo scarseggia, aumenta il tasso di morte. Se spedizione finisce scorte, iniziano a morire o a consumare cibo raccolto.
-
-10. Poter rimuovere pops già assegnati (da gatherers in spedizione poterli o togliere dal pops gatherers spedizioni per altro o almeno per usarli a livello local)
-
-Lista 2 (Magari da introdurre dopo MVP 4 [cioè più fonti di cibo e risorse da usare])
-
-1. Moltiplicatore provisions (dare + o – provisions alle spedizioni).
-
-2. Consumo di cibo, provisions, velocità ed efficacia spedizione in base a chi la compone (uomini, donne ecc.).
-
-3. Calcolo stanchezza e felicità per spedizioni (che non si annulli quando sono eliminate).
-
-4. Campo base che si sposta fisicamente sulla mappa durante le migrazioni o il nomadismo, e conseguente aggiornamento del punto di ritorno per le spedizioni attive.
-
-5. Ragionare sull'acqua come risorsa necessarie per la sopravvivenza come il cibo
-
-Lista 3 (A lungo termine)
-
-1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie).
-
-2. Alternanza notte giorno (le spedizioni si fermano di notte)?
-
-3. Spedizioni multi-pop con dinamiche di coesione interna (es. conflitti o collaborazioni tra individui di etnie/religioni diverse nello stesso gruppo).
-
-4. Meccaniche di frizione/resistenza al cambio di pop della popolazione (o che si evolve nel tempo e inizialmente la basiamo solo sul sesso, tipo uomini giovani infelici se assegnati a gathering perché disonorevole). Da capire come fare distinzione popolazione per sesso ma soprattutto per età senza dover monitorare ogni singolo abitante.
-
-5. Icone diverse per tipologia di pop con di fianco barre informative (tipo provviste o che).
-
-6. Basare lo sviluppo su: tecnologie cavemen 2 to cosmos con edifici e unità e meccaniche intorno e link di timeline del progresso (wiki e altri link se funzionano).
-
-7. Aggiungere caricamento JSON da Excel per impostare i valori in config.
-
-8. Creare script per simulazioni montecarlo. Da simulare in montecarlo il cambio cella e la quantità di provviste da prendere, ma magari non deve sempre essere perfetto ma dipendere dall'esperienza (dei singoli, della civiltà/città/comunità, del livello tecnologico?).
+Il Batch 7 (rigenerazione) e le note di fine MVP1 sono passati in `Docs/ROADMAP.md`.

@@ -8,7 +8,7 @@ Questo documento descrive la struttura della mappa, la griglia esagonale, i laye
 
 ## Griglia esagonale
 
-La mappa è composta da una griglia di **esagoni point-top** (vertice in alto). Ogni esagono è un'unità spaziale con coordinate assiali `(q, r)`.
+La mappa è composta da una griglia di **esagoni point-top** (vertice in alto). Ogni esagono è un'unità spaziale identificata dalle sue coordinate nella griglia (colonna, riga).
 
 Misure di un esagono:
 
@@ -18,9 +18,9 @@ Misure di un esagono:
 - **Area**: ~0.866 km²
 - **Distanza tra centri di esagoni adiacenti**: 1 km, uniforme in tutte le 6 direzioni (nessun bias diagonale)
 
-La conversione tra pixel e km dipende da `pixelsPerKm`. Attualmente è 20, quindi l'esagono ha raggio ~11.5 px.
+La conversione tra pixel e km dipende da `pixelsPerKm` (valore in `config.js`).
 
-La mappa del prototipo è limitata a una finestra di 1280×720 pixel, che corrisponde a circa 2.300 km². Non c'è wrap-around: i bordi della mappa sono netti.
+La mappa del prototipo è limitata alla finestra di gioco; la sua superficie in km² dipende da `pixelsPerKm`. Non c'è wrap-around: i bordi della mappa sono netti.
 
 ---
 
@@ -38,8 +38,7 @@ La scelta della griglia esagonale deriva da tre motivi:
 
 Ogni esagono è un oggetto con le seguenti proprietà:
 
-- `q`, `r`: coordinate assiali nella griglia esagonale
-- `cx`, `cy`: coordinate del centro in pixel (derivate)
+- `cx`, `cy`: coordinate dell'esagono nella griglia (colonna, riga); il centro in pixel si ricava da queste
 - `entities`: array di entità mobili attualmente in questo esagono
 - `forageDensity`: densità di vegetazione raccoglibile (0..1)
 - `forestDensity`: densità di alberi (0..1). Futuro.
@@ -64,6 +63,8 @@ Ogni esagono è un oggetto con le seguenti proprietà:
 | Pesci                    | `fishDensity`      | Disponibile solo in esagoni d'acqua. Ridotto dalla pesca.               |
 | Fertilità                | `fertility`        | Per uso futuro (agricoltura).                                           |
 
+Nel prototipo attuale è implementato solo `forageDensity`, senza rigenerazione.
+
 ---
 
 ## Biomi e risorse naturali
@@ -86,11 +87,13 @@ Ogni esagono è un oggetto con le seguenti proprietà:
 
 ## Risorse naturali (prototipo)
 
+Nel codice attuale è implementata solo la vegetazione raccoglibile; le altre risorse di questa sezione sono da implementare.
+
 ### Vegetazione raccoglibile (bacche, erbe, radici)
 
 - **Layer:** `forageDensity`
 - **Sfruttamento:** raccolta manuale, riduce la densità solo dell'esagono esatto in cui lavorano i lavoratori.
-- **Rigenerazione:** stagionale o continua lenta (semplificata per MVP).
+- **Rigenerazione:** stagionale o continua lenta (semplificata per MVP). *Da implementare (Batch 7).*
 - **Risorsa prodotta:** cibo vegetale.
 - **Sviluppo futuro:** propedeutico all'agricoltura.
 
@@ -157,10 +160,10 @@ Il settlement cresce in base alla popolazione totale (popolazione non assegnata 
 
 `settlementAreaKm2 = max(settlementMinAreaKm2, popolazione * settlementGrowthPerPerson)`
 
-dove:
+dove (valori in `config.js`):
 
-- `settlementGrowthPerPerson` = 0.001 km²/persona
-- `settlementMinAreaKm2` = 0.01 km² (garantisce una dimensione minima visibile)
+- `settlementGrowthPerPerson`: km² di area per persona
+- `settlementMinAreaKm2`: area minima, che garantisce una dimensione minima visibile
 
 La forma è per ora un cerchio centrato sulla posizione del settlement:
 
@@ -184,14 +187,16 @@ dove `d` è la distanza tra il centro dell'esagono e il centro del settlement.
 ### Effetti
 
 - `urbanizedFraction = 0`: esagono completamente libero, raccolta al 100%.
-- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile. I lavoratori eventualmente assegnati vengono liberati con un avviso.
-- Valori intermedi: la raccolta è scalata proporzionalmente all'area libera.
+- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile. I lavoratori eventualmente assegnati vengono liberati con un avviso. *Da implementare: oggi i lavoratori restano assegnati e compare solo un messaggio in console.*
+- Valori intermedi: il cibo totale disponibile è proporzionale all'area libera; a parità di cibo raccolto, la densità cala più rapidamente (vedi le formule di riduzione sopra).
 
 Il valore va ricalcolato solo quando cambia la popolazione del settlement, non ogni frame.
 
 ---
 
 ## Rigenerazione base delle risorse
+
+*Da implementare (Batch 7).*
 
 - Gli esagoni con `forageDensity` si rigenerano lentamente nel tempo.
 - Un'area completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
@@ -233,11 +238,9 @@ La scelta della scala per il prototipo è **fissa a 1 km²**. La scala variabile
   - 0.50-0.74: verde chiaro
   - 0.25-0.49: giallo
   - 0.05-0.24: arancione
-  - 0.01-0.04: rosso
+  - sopra 0 e sotto 0.05: rosso
   - 0.00: nessun colore (sfondo)
 - Il raggio locale del settlement è mostrato come **poligono esagonale giallo**: vengono evidenziati solo i lati esterni delle celle incluse (quelle il cui centro cade entro il raggio locale), formando un unico contorno che racchiude esattamente le celle sfruttabili. Nessun lato interno tra due celle incluse viene disegnato.
 - L'area occupata dal settlement resta un **cerchio marrone** e non assume forma esagonale. Le celle che contengono il settlement non ricevono alcun bordo marrone: la loro appartenenza al settlement è comunicata solo dal cerchio visivo.
 - I numeri sopra gli esagoni indicano i lavoratori assegnati.
 - I triangoli rossi persistenti indicano esagoni sotto soglia.
-
-- 

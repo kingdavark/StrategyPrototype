@@ -8,6 +8,8 @@ Definisce `GameConfig`, l'oggetto centralizzato che contiene tutti i parametri d
 
 Tutte le funzioni derivano il loro valore da `GameConfig`, così che modificando un parametro base si aggiornino automaticamente tutti i calcoli dipendenti.
 
+Nota: in questo documento «secondo» indica il secondo di tempo simulato, che a velocità 1x coincide con il secondo reale (il `TimeManager` scala il delta in base alla velocità).
+
 ### getSecondsPerGameHour()
 
 Restituisce `dayLengthSeconds / 24`, cioè quanti secondi reali corrispondono a un'ora di gioco. Usata internamente da `getExpeditionSpeed()`.
@@ -30,7 +32,7 @@ Restituisce `(hexCenterDistanceKm / √3) * pixelsPerKm`, cioè il raggio dell'e
 
 ### getExpeditionSpeed()
 
-Restituisce la velocità di spedizione in pixel per secondo reale. Formula: `(walkingSpeedKmh * pixelsPerKm) / (secondsPerGameHour * 3600)`. Viene ricalcolata ogni volta perché dipende da parametri modificabili a runtime.
+Restituisce la velocità di spedizione in pixel al secondo. Formula: `(walkingSpeedKmh * pixelsPerKm) / getSecondsPerGameHour()`. Viene ricalcolata ogni volta perché dipende da parametri modificabili a runtime.
 
 ### getTravelConsumptionPerSec()
 
@@ -50,7 +52,7 @@ Restituisce `tripDurationSec * restMultiplier`, cioè il tempo di riposo dopo un
 
 ### getLocalGatherRadiusPx()
 
-Restituisce il raggio di cammino locale in pixel, calcolato come `walkingSpeedKmh * hoursWalkingRadius * pixelsPerKm`. Rappresenta 1.5 ore di cammino dal bordo del settlement. Il raggio effettivo parte dal bordo del settlement: `getSettlementRadiusPx(population) + getLocalGatherRadiusPx()`.
+Restituisce il raggio di cammino locale in pixel, calcolato come `walkingSpeedKmh * hoursWalkingRadius * pixelsPerKm`. Rappresenta `hoursWalkingRadius` ore di cammino, misurate dal bordo del settlement. Il raggio effettivo parte dal bordo del settlement: `getSettlementRadiusPx(population) + getLocalGatherRadiusPx()`.
 
 ### getSettlementAreaKm2(population)
 
@@ -66,118 +68,115 @@ Restituisce il raggio del settlement in pixel: `getSettlementRadiusKm(population
 
 ## Parametri base in GameConfig
 
-Ogni parametro è modificabile a runtime tramite la console o il pannello di debug. I valori di default sono quelli attuali del prototipo.
+Ogni parametro è modificabile a runtime tramite la console o il pannello di debug. I valori stanno solo in `config.js`: questo documento non li riporta, per evitare che diventino obsoleti. Per ogni parametro sono indicati unità di misura e uso.
 
 ### Ciclo giorno
 
-- **`dayLengthSeconds`** (default `10`)  
-  Durata reale in secondi di un giorno di gioco. Influisce sul consumo della popolazione al campo (che avviene a fine giornata) e sul calcolo del raggio locale. Diminuendola, i giorni passano più velocemente e i consumi sono più frequenti.
+- **`dayLengthSeconds`** (secondi reali)  
+  Durata reale di un giorno di gioco. Determina ogni quanto la popolazione consuma cibo (a fine giornata), la durata di un'ora di gioco (`getSecondsPerGameHour`) e quindi la velocità delle spedizioni in pixel al secondo.
 
-- **`foodConsumptionPerPersonPerDay`** (default `0.01`)  
-  Consumo base di cibo per persona al giorno. Usato per calcolare il consumo giornaliero della popolazione al campo e come base per i consumi delle spedizioni.
+- **`foodConsumptionPerPersonPerDay`** (unità di cibo per persona al giorno)  
+  Consumo base di cibo. Usato per il consumo giornaliero della popolazione e come base per i consumi delle spedizioni.
 
 ### Raccolta
 
-- **`baseGatherRate`** (default `0.2`)  
-  Cibo raccolto per secondo per lavoratore a densità 1.0. A densità più basse, il tasso è proporzionalmente ridotto. Parametro chiave per bilanciare la velocità della raccolta.
+- **`baseGatherRate`** (cibo al secondo per lavoratore, a densità 1.0)  
+  A densità più basse il tasso è proporzionalmente ridotto. Parametro chiave per bilanciare la velocità della raccolta.
 
-- **`densityReductionPerFood`** (default `0.001`)  
-  Quantità di densità rimossa per ogni unità di cibo raccolta. Determina quanto velocemente le celle si esauriscono quando vengono lavorate.
+- **`densityReductionPerFood`** (densità rimossa per unità di cibo raccolta)  
+  Determina quanto velocemente le celle si esauriscono. L'inverso è il cibo totale contenuto in una cella a densità 1.0.
 
 ### Geometria griglia (esagonale)
 
-- **`hexCenterDistanceKm`** (default `1`)  
-  Distanza in km tra i centri di esagoni adiacenti. Definisce la dimensione della cella nel mondo di gioco. Modificarlo richiede il reload della pagina.
+- **`hexCenterDistanceKm`** (km)  
+  Distanza tra i centri di esagoni adiacenti, cioè la dimensione della cella nel mondo di gioco. Richiede il reload della pagina.
 
-- **`pixelsPerKm`** (default `20`)  
-  Pixel per chilometro. Definisce la dimensione visiva della cella sullo schermo. Modificarlo richiede il reload della pagina.
+- **`pixelsPerKm`** (pixel per km)  
+  Scala visiva: quanti pixel rappresentano un km. Richiede il reload della pagina. Attenzione: `areaRadius` è ancora in pixel, quindi cambiando la scala cambia anche l'area delle spedizioni in km.
 
 ### Movimento
 
-- **`walkingSpeedKmh`** (default `4`)  
-  Velocità di spostamento a piedi in km per ora di gioco. Determina la velocità delle spedizioni e il raggio locale. Modificarlo influisce su quanto lontano può arrivare una spedizione in un giorno.
+- **`walkingSpeedKmh`** (km per ora di gioco)  
+  Velocità di spostamento a piedi. Determina la velocità delle spedizioni e il raggio locale.
 
 ### Consumo spedizioni
 
-- **`travelConsumptionMultiplier`** (default `2.0`)  
-  Moltiplicatore del consumo durante il viaggio rispetto al consumo base. Il valore 2.0 indica che camminare consuma il doppio rispetto allo stare fermi.
+- **`travelConsumptionMultiplier`** (moltiplicatore del consumo base)  
+  Consumo durante il viaggio rispetto al consumo base.
 
-- **`gatheringConsumptionMultiplier`** (default `2.5`)  
-  Moltiplicatore del consumo durante la raccolta. Il valore 2.5 indica che la raccolta consuma più del viaggio perché lo sforzo fisico è superiore.
+- **`gatheringConsumptionMultiplier`** (moltiplicatore del consumo base)  
+  Consumo durante la raccolta rispetto al consumo base.
 
 ### Provviste e riposo
 
-- **`safetyMultiplier`** (default `1.25`)  
-  Margine di sicurezza per il calcolo delle provviste. Un valore di 1.25 aggiunge il 25% alle provviste calcolate, per coprire imprevisti e tempo di raccolta.
+- **`safetyMultiplier`** (moltiplicatore)  
+  Margine applicato alle provviste calcolate per andata e ritorno.
 
-- **`restMultiplier`** (default `0.5`)  
-  Percentuale di riposo rispetto alla durata della spedizione precedente. Con 0.5, una spedizione durata 10 secondi impone 5 secondi di riposo prima di ripartire.
+- **`restMultiplier`** (frazione della durata del viaggio)  
+  Durata del riposo dopo un viaggio, in proporzione alla durata del viaggio stesso. Usato anche per il tempo di attesa quando una spedizione a riposo non trova celle valide (`dayLengthSeconds * restMultiplier`).
 
 ### Capacità
 
-- **`maxCapacityPerWorker`** (default `1`)  
-  Slot di inventario per lavoratore. La capacità massima di una spedizione è `workerCount * maxCapacityPerWorker`. Include sia cibo che provviste.
+- **`maxCapacityPerWorker`** (slot di inventario per lavoratore)  
+  La capacità massima di una spedizione è `workerCount * maxCapacityPerWorker` e comprende sia cibo sia provviste.
 
 ### Area e cambio cella
 
-- **`areaRadius`** (default `150`)  
-  Raggio predefinito dell'area di raccolta di una spedizione, in pixel. Una spedizione con area assegnata raccoglie solo all'interno di questo cerchio.
+- **`areaRadius`** (pixel, da migrare a km)  
+  Raggio dell'area di raccolta assegnata a una nuova spedizione.
 
-- **`cellAbandonThreshold`** (default `0.2`)  
-  Soglia di densità sotto la quale la spedizione cerca un'altra cella. Se la densità della cella corrente scende sotto questa soglia, la spedizione valuta se spostarsi.
+- **`cellAbandonThreshold`** (densità 0..1)  
+  Densità minima che deve avere una cella perché la spedizione ci si sposti durante la valutazione periodica di cambio cella. Non fa scattare la ricerca: la valutazione avviene comunque ogni `cellEvaluationInterval`.
 
-- **`cellSwitchScoreThreshold`** (default `1.1`)  
-  Moltiplicatore del punteggio corrente necessario per cambiare cella. La nuova cella deve avere un punteggio superiore a `punteggio_corrente * cellSwitchScoreThreshold`.
+- **`cellSwitchScoreThreshold`** (moltiplicatore)  
+  La nuova cella deve avere un punteggio superiore a `punteggio_corrente * cellSwitchScoreThreshold`.
 
-- **`cellScoreDensityWeight`** (default `100`)  
-  Peso della densità nel calcolo del punteggio di una cella. Un valore più alto rende la densità dominante rispetto alla distanza.
+- **`cellScoreDensityWeight`** (punti per unità di densità)  
+  Peso della densità nel punteggio di una cella.
 
-- **`cellScoreDistanceWeight`** (default `4`)  
-  Peso della distanza nel calcolo del punteggio di una cella, espresso in **punti per km** (non per pixel). Un valore più alto rende la vicinanza più importante.
+- **`cellScoreDistanceWeight`** (punti per km)  
+  Peso della distanza nel punteggio di una cella. La distanza è espressa in km, non in pixel.
 
-- **`cellEvaluationInterval`** (default `1.0`)  
-  Intervallo in secondi tra le valutazioni di cambio cella durante la raccolta. Un valore più basso rende le spedizioni più reattive a cambiare cella, ma consuma più calcoli.
+- **`cellEvaluationInterval`** (secondi)  
+  Intervallo tra le valutazioni di cambio cella durante la raccolta.
 
 ### Valori di partenza
 
-- **`startingFoodStock`** (default `10`)  
-  Cibo iniziale disponibile nel campo.
+- **`startingFoodStock`** (unità di cibo)  
+  Cibo iniziale nelle scorte del settlement.
 
-- **`startingUnassignedPopulation`** (default `10`)  
-  Popolazione non assegnata iniziale. Da questa pool vengono prelevati i lavoratori per le spedizioni e per la raccolta locale.
+- **`startingUnassignedPopulation`** (persone)  
+  Popolazione non assegnata iniziale, da cui vengono prelevati i lavoratori per spedizioni e raccolta locale.
 
-- **`startingExpeditionWorkers`** (default `5`)  
-  Numero di lavoratori prelevati automaticamente quando si crea una nuova spedizione.
+- **`startingExpeditionWorkers`** (persone)  
+  Lavoratori prelevati quando si crea una nuova spedizione: prima dai gatherer disponibili, poi dalla popolazione non assegnata.
 
-- **`settlementX`**, **`settlementY`** (default `100`, `100`)  
-  Posizione iniziale del campo sulla mappa, in pixel.
+- **`settlementX`**, **`settlementY`** (pixel)  
+  Posizione iniziale del settlement. All'avvio viene spostata al centro della cella che la contiene.
 
 ### Crescita settlement
 
-- **`settlementGrowthPerPerson`** (default `0.001`)  
-  Area del settlement in km² per ogni persona. Con 30 persone il settlement è ~0.03 km², con 1000 ~1 km², con 4000 ~4 km².
+- **`settlementGrowthPerPerson`** (km² per persona)  
+  Area del settlement per ogni persona.
 
-- **`settlementMinAreaKm2`** (default `0.01`)  
-  Area minima del settlement in km², usata con popolazioni molto piccole.
+- **`settlementMinAreaKm2`** (km²)  
+  Area minima del settlement, usata con popolazioni piccole.
 
-- **`settlementMinVisualRadiusPx`** (default `8`)  
-  Raggio visivo minimo in pixel del cerchio del settlement, usato **solo** nel rendering (`drawSettlement` in `main.js`). La logica resta basata sul raggio reale.
+- **`settlementMinVisualRadiusPx`** (pixel)  
+  Raggio visivo minimo del cerchio del settlement, usato **solo** per disegno e selezione col click (`drawSettlement` e click sinistro in `main.js`). La logica usa il raggio reale.
 
-- **`hoursWalkingRadius`** (default `1.5`)  
-  Ore di cammino che definiscono il raggio locale di raccolta. Il raggio locale è `walkingSpeedKmh * hoursWalkingRadius` km.
+- **`hoursWalkingRadius`** (ore di gioco)  
+  Ore di cammino che definiscono il raggio locale di raccolta, misurato dal bordo del settlement: `walkingSpeedKmh * hoursWalkingRadius` km.
 
 ### Mondo
 
-- **`worldWidth`** (default `1280`)  
-  Larghezza del mondo in pixel. Modificarla richiede il reload della pagina.
-
-- **`worldHeight`** (default `720`)  
-  Altezza del mondo in pixel. Modificarla richiede il reload della pagina.
+- **`worldWidth`**, **`worldHeight`** (pixel)  
+  Dimensioni del mondo, usate per calcolare il numero di celle della griglia. Richiedono il reload della pagina. Nota: il canvas di Phaser in `main.js` è fisso a 1280x720 e non legge questi parametri.
 
 ### Gestione informazioni
 
-- **`cellWarningThreshold`** (default `0.25`)  
-  Soglia sotto la quale una cella viene considerata "in esaurimento". Quando la densità di una cella con lavoratori scende sotto questa soglia, viene mostrato un avviso persistente.
+- **`cellWarningThreshold`** (densità 0..1)  
+  Soglia sotto la quale una cella con lavoratori locali è considerata "in esaurimento" e riceve l'avviso persistente. È anche la soglia usata dalle previsioni "to 25%" nei pannelli informativi.
 
 ## Dipendenze in ingresso
 

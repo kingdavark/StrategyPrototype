@@ -20,7 +20,7 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 - `maxCapacity`: capacità massima di carico (cibo + provviste)
 - `inventory`: oggetto con `provisions` e `food` trasportati
 - `areaCenter`: centro dell'area di raccolta assegnata
-- `areaRadius`: raggio dell'area di raccolta in pixel
+- `areaRadius`: raggio dell'area di raccolta in pixel (da migrare a km)
 - `settlementRef`: riferimento al settlement per il ritorno
 - `cooldownRemaining`: secondi di riposo rimanenti
 - `lastCellEvaluation`: tempo trascorso dall'ultima valutazione esagono
@@ -59,15 +59,13 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 
 ### Raccolta
 
-- Arrivata all'area, la spedizione individua l'esagono con `forageDensity` più alta entro il raggio dell'area.
+- Arrivata a destinazione, la spedizione inizia a raccogliere dall'esagono in cui si trova: alla creazione è quello del punto cliccato, alle ripartenze è l'esagono migliore dell'area.
 
-- Inizia a raccogliere da quell'esagono.
+- Ogni `cellEvaluationInterval` valuta se spostarsi su un esagono migliore, secondo le regole di "Scelta dell'esagono migliore".
 
-- Quando la densità dell'esagono corrente scende sotto la soglia di abbandono (`cellAbandonThreshold`), la spedizione cerca un altro esagono migliore.
+- Se l'esagono corrente è esaurito (densità 0), cerca subito un altro esagono; se non ne trova, rientra.
 
-- Se trova un esagono con densità superiore alla soglia e con un punteggio migliore oltre una certa soglia di switch, si sposta.
-
-- Se nessun esagono supera la soglia, continua su quello corrente fino a esaurimento o fino a quando le provviste lo permettono.
+- Se non trova esagoni migliori, resta su quello corrente finché scatta una condizione di ritorno.
 
 - Durante la raccolta consuma riserve. La priorità di consumo è:
   
@@ -81,7 +79,7 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 
 - Se l'esagono ha `urbanizedFraction = 1`, la spedizione non può raccogliere lì e cerca un altro esagono.
 
-###### Ritorno
+### Ritorno
 
 La spedizione torna al settlement quando UNA di queste condizioni è vera:
 
@@ -101,9 +99,7 @@ La spedizione torna al settlement quando UNA di queste condizioni è vera:
 
 Il budget iniziale di provviste (`getProvisionsNeeded`) resta calcolato come in `03_RaccoltaCibo.md`, con `safetyMultiplier`: il margine di sicurezza serve al momento della partenza per coprire imprevisti, non sulla soglia di ritorno.
 
-### Scarico e riposo
-
-(invariata, la lascio come è)
+Nota sul codice attuale: durante i viaggi viene consumato solo il contenuto delle provviste. Quando sono finite, il viaggio di ritorno non consuma il cibo trasportato e risulta gratuito, anche se la soglia di ritorno (condizione 2) ne conta il costo. Da correggere o decidere.
 
 ### Scarico e riposo
 
@@ -112,10 +108,15 @@ Il budget iniziale di provviste (`getProvisionsNeeded`) resta calcolato come in 
 - La spedizione entra in stato `resting` con durata proporzionale alla durata del viaggio appena concluso.
 - Se la spedizione era marcata per lo scioglimento (`toBeDisbanded`), viene rimossa.
 
+Nota sul codice attuale: i lavoratori non rientrano nel Pop al ritorno. Restano nella spedizione, che riparte sempre con gli stessi; tornano al Pop (`availableWorkers`) solo sciogliendola (tasto C). Comportamento da decidere.
+
 ### Ripartenza
 
 - Terminato il riposo, se ci sono ancora lavoratori disponibili nel Pop e l'area non è stata disattivata, la spedizione riparte automaticamente.
 - Le provviste vengono ricalcolate come alla partenza iniziale.
+- Se non trova esagoni validi, riprova dopo un intervallo (`dayLengthSeconds * restMultiplier`).
+
+Nota sul codice attuale: la spedizione riparte sempre con i propri lavoratori (vedi nota sopra) e il concetto di "area disattivata" non esiste.
 
 ---
 
@@ -126,19 +127,21 @@ Il budget iniziale di provviste (`getProvisionsNeeded`) resta calcolato come in 
 
 `score = density * cellScoreDensityWeight - distance_km * cellScoreDistanceWeight`
 
--     `distance_km` è la distanza tra la posizione attuale della spedizione e il centro dell'esagono, espressa in chilometri reali
-  
-  - Il peso `cellScoreDistanceWeight` è calibrato in punti per km (default 4), non in punti per pixel: il comportamento della spedizione resta invariato al variare di `pixelsPerKm`.
+- `distance_km` è la distanza tra la posizione attuale della spedizione e il centro dell'esagono, espressa in chilometri reali.
+
+- Il peso `cellScoreDistanceWeight` è calibrato in punti per km, non in punti per pixel: il comportamento della spedizione resta invariato al variare di `pixelsPerKm`.
 
 - Si passa a un nuovo esagono se il punteggio è maggiore del punteggio corrente moltiplicato per `cellSwitchScoreThreshold`.
 
-- Il nuovo esagono deve avere densità >= `cellAbandonThreshold`.
+- Il nuovo esagono deve avere densità >= `cellAbandonThreshold`. Questa soglia non fa partire la ricerca: la valutazione avviene comunque a ogni intervallo.
 
-- Le funzioni di ricerca esagoni escludono sempre l'esagono del settlement.
+- La ricerca in modalità automatica esclude l'esagono del settlement. In area assegnata non serve, perché le aree sono sempre fuori dal raggio locale.
 
 ### Geometria dell'area di raccolta
 
 L'area di raccolta è definita da un centro (`areaCenter`) e un raggio (`areaRadius`) in pixel. Gli esagoni validi sono quelli il cui **centro** è entro il raggio (distanza euclidea in pixel). Questo vale anche in modalità automatica (`useAssignedArea = false`), dove il raggio è relativo alla posizione corrente della spedizione.
+
+Nota sul codice attuale: in modalità automatica la ricerca usa un riquadro di celle attorno alla spedizione, senza il test di distanza circolare.
 
 ---
 
@@ -153,11 +156,12 @@ L'area di raccolta è definita da un centro (`areaCenter`) e un raggio (`areaRad
 
 - La spedizione vaga liberamente e sceglie l'esagono migliore attorno alla propria posizione corrente (`findBetterCell`).
 - Non è limitata a un'area prestabilita.
+- Da non confondere con le "spedizioni automatiche" create con il tasto destro sul campo, rimosse in MVP1.
 
 ### Modalità forzata (`isForced = true`)
 
 - La spedizione non torna al settlement per esaurimento provviste.
-- Continua a raccogliere finché l'inventario non è pieno o il giocatore ordina il ritorno.
+- Continua a raccogliere finché l'inventario non è pieno, il tasso netto di raccolta non diventa sconveniente o il giocatore ordina il ritorno.
 
 ---
 
@@ -217,5 +221,5 @@ Le formule per consumo, provviste e riposo sono descritte in `03_RaccoltaCibo.md
 
 - Consumo viaggio: `workers * travelConsumptionPerSec * deltaSec`
 - Consumo raccolta: `workers * gatheringConsumptionPerSec * deltaSec`
-- Provviste necessarie: `workerCount * travelConsumptionPerSec * (distance / expeditionSpeed * 2) * safetyMultiplier`
+- Provviste necessarie: vedi `03_RaccoltaCibo.md`
 - Riposo: `tripDuration * restMultiplier`

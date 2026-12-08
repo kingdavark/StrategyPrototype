@@ -8,7 +8,7 @@ Questo documento descrive lo stack tecnologico, la struttura dei file, le conven
 
 - Linguaggio: JavaScript (ES6+)
 - Motore di rendering 2D: Phaser 3 (caricato da CDN)
-- Plugin rexBoard (griglia esagonale) caricato da CDN
+- Plugin rexBoard (griglia esagonale) caricato da CDN nella `preload()` di `main.js`
 - Gestione moduli: inizialmente script globali concatenati; possibile migrazione a moduli ES6 con Vite in futuro
 
 ## Struttura file
@@ -65,13 +65,16 @@ Il prototipo è organizzato in moduli con responsabilità separate:
 
 ## Ciclo di aggiornamento (game loop)
 
-Phaser chiama `update(time, delta)` a ogni frame. La logica di gioco è disaccoppiata dal rendering per garantire coerenza temporale.
+Phaser chiama `update(time, delta)` in `main.js` a ogni frame. Tutta la logica usa il tempo di gioco (delta scalato dalla velocità), non il numero di frame. Il dettaglio è in `04_Main.md`.
 
-1. **TimeManager** calcola il tempo di gioco effettivo (`gameDelta = delta * speedMultiplier`). Se in pausa, `gameDelta = 0`.
-2. **Movimento**: tutte le unità con stato `moving` vengono spostate verso il target in base a `speed` e `gameDelta`.
-3. **Azioni**: all'arrivo a destinazione, l'unità inizia il lavoro (raccolta, caccia, pesca). Il lavoro ha una durata in giorni/ore del mondo di gioco che corrispondono a un tot di secondi reali.
-4. **Consumo risorse**: a intervalli regolari di tempo di gioco (ogni `dayLength` secondi) tutti i pop consumano cibo dalle scorte dell'accampamento. Le spedizioni attive consumano provviste in modo continuo durante l'aggiornamento, usando i valori derivati da GameConfig. Il consumo della popolazione al campo è applicato a fine giornata.
-5. **Rigenerazione risorse**: a intervalli regolari, le celle della griglia rigenerano una frazione di densità per ogni layer.
+1. **Tempo**: `TimeManager` calcola il delta di gioco (`delta reale * velocità`, 0 in pausa) e il tempo cumulativo `gameTimeSec`.
+2. **Urbanizzazione**: se la popolazione del settlement è cambiata, vengono ricalcolate le frazioni urbanizzate delle celle.
+3. **Spedizioni**: ogni spedizione aggiorna la propria macchina a stati (viaggio, raccolta, rientro, riposo). La raccolta è continua: non ha una durata fissa, prosegue finché scatta una condizione di rientro. Dettagli in `03_Units.md`.
+4. **Raccolta locale**: le celle con lavoratori assegnati entro il raggio locale producono cibo in modo continuo.
+5. **Ciclo giorno**: ogni `dayLengthSeconds` di tempo di gioco la popolazione consuma cibo dalle scorte del settlement e vengono aggiornati i contatori giornalieri. Le scorte non scendono sotto 0 e, allo stato attuale, restare senza cibo non ha conseguenze.
+6. **Interfaccia e disegno**: pannelli e mappa vengono aggiornati e ridisegnati.
+
+La rigenerazione delle risorse non è ancora implementata (prevista nel Batch 7).
 
 ## Convenzioni di codice
 
@@ -81,7 +84,8 @@ Phaser chiama `update(time, delta)` a ogni frame. La logica di gioco è disaccop
 - **Delta time**: tutte le funzioni di update che modificano posizioni, timer o valori nel tempo devono utilizzare il delta time. Non si devono usare valori fissi per frame.
 - **Ricerca spaziale e raggi**: quando si definisce un raggio (es. `areaRadius`, `localGatherRadius`), la selezione delle celle deve essere sempre limitata da una distanza circolare dal centro, non da un riquadro rettangolare. Il loop può iterare su un rettangolo di celle, ma ogni cella deve essere testata con `Phaser.Math.Distance.Between(...) <= raggio`.
 - **Game state**: le modalità di gioco devono essere separate. Esempio: la selezione del campo attiva lo stato "gestione campo", in cui i click sulla mappa hanno significato diverso. Non si devono mischiare input di stati diversi.
-- **Configurazione**: ogni nuovo parametro di gioco deve essere aggiunto a `GameConfig`, esposto nel pannello di debug e usato dinamicamente nel codice, evitando costanti locali derivate.
+- **Configurazione**: ogni nuovo parametro di gioco deve essere aggiunto a `GameConfig`, esposto nel pannello di debug e usato dinamicamente nel codice, evitando costanti locali derivate. Unica eccezione attuale: le costanti geometriche della griglia in `world.js`, calcolate all'avvio (per cambiarle serve ricaricare la pagina).
+- **Unità di misura**: le logiche di gioco ragionano in km e ore di gioco; i pixel servono solo per il disegno. La migrazione non è completa: `areaRadius` è ancora espresso in pixel.
 - **Raccolta puntuale**: la raccolta riduce la densità solo della cella esatta, non delle celle vicine.
 
 ## Documentazione tecnica per script
@@ -100,7 +104,7 @@ Questo permette di capire l'impatto di una modifica senza dover leggere tutto il
 
 ## Repository
 
-Il codice è ospitato su un repository Git (GitHub). La chat è usata per discutere, scrivere snippet e aggiornare la documentazione, non come deposito principale del codice. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
+Il codice è ospitato su un repository Git (GitHub). Ruoli e flusso di lavoro sono descritti in `CLAUDE.md` e in `Docs/Skills/`: il Producer-Designer lavora in chat sui documenti, il Programmatore in Claude Code sul codice, Davide esegue commit e push. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
 
 ## Riferimenti incrociati
 

@@ -1,0 +1,206 @@
+# Roadmap
+
+## Come si usa
+
+- **Milestone**: un traguardo giocabile con una domanda da verificare. Si chiude con il playtest di Davide e una revisione completa del progetto (retrospettiva).
+- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code, descritta in `Docs/TASK_ATTUALE.md`, testata da Davide e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
+- **Backlog**: voci già ordinate per priorità, non ancora assegnate a una milestone.
+- **Parcheggio**: idee non ancora valutate né ordinate.
+
+Chi aggiorna cosa:
+
+- Producer-Designer (chat): tutto il documento.
+- Programmatore (Claude Code): solo la spunta del batch completato.
+
+Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è in `Docs/STATO.md`.
+
+Alla chiusura di una milestone i suoi batch completati passano in `Docs/Archivio/` (lo storico di MVP1 è in `Archivio/MVP1_Storico.md`). I resoconti delle revisioni sono in `Docs/Revisioni/`.
+
+---
+
+## M1 – Loop di sopravvivenza chiuso (in corso)
+
+**Domanda da verificare**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
+
+- [ ] **Batch 6.8 – Chiusura migrazione a km** – S
+  - `areaRadius` e le formule rimaste passano da pixel a km; ricerca circolare anche in modalità automatica (B4).
+  - Test: cambiando `pixelsPerKm` l'area delle spedizioni resta uguale in km; verifica di B5.
+- [ ] **Batch 7 – Rigenerazione base del cibo** – M
+  - Le celle con `forageDensity` si rigenerano lentamente nel tempo (es. una piccola frazione al giorno).
+  - Una zona completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
+  - Meccanica: il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo. È una prima forma di gestione sostenibile delle risorse.
+  - Versione semplificata e temporanea: niente terreno né stagioni. In futuro sarà legata al tipo di terreno e seguirà una curva di crescita più realistica (rigenerazione più rapida a densità più alte). I valori si bilanciano dal pannello debug.
+  - Test: una cella sfruttata e poi lasciata riposare torna a crescere; il giocatore deve ruotare le aree.
+- [ ] **Batch 8 – Regola minima della fame** – S
+  - Se il cibo resta a zero, ogni giorno muore una parte della popolazione; interruttore nel pannello debug. Decisioni su B2 e B3, correzione di B1.
+  - Test: senza raccogliere la popolazione cala; con l'interruttore spento il comportamento è quello di oggi.
+- [ ] **Revisione M1**: playtest di Davide (20-30 minuti, con note) e revisione completa (Opus al massimo).
+
+---
+
+## M2 – Terreno come base di level design (pianificata)
+
+Da confermare alla revisione M1.
+
+**Domanda da verificare**: con terreni e mappe disegnate la scelta di dove raccogliere diventa più interessante, e preparare una mappa di test richiede pochi minuti?
+
+- [ ] **Batch 9 – Tipi di terreno e caratteristiche** – M
+  - Pianura, collina, montagna, acqua, acqua profonda; caratteristiche foresta ed erba. Livelli di visualizzazione (terreno, cibo).
+- [ ] **Batch 10 – Cibo ricavato dal terreno** – S
+  - Densità di cibo da una tabella dei terreni; niente generazione procedurale.
+- [ ] **Batch 11 – Pennello di mappa con salvataggio** – M
+  - Si dipinge il terreno sulle celle dentro il gioco; "Esporta mappa" salva un file che va nella cartella del progetto ed è caricato all'avvio.
+- [ ] **Batch 12 – Zoom e spostamento della mappa** – S
+  - Solo se la mappa disegnata supera lo schermo.
+- [ ] **Revisione M2**: playtest e revisione. Si decide se servono generazione procedurale ed editor più evoluto, oppure se si passa a popolazione e MVP2.
+
+---
+
+## Backlog (in ordine di priorità)
+
+1. **Crescita e morte della popolazione** – M – prima candidata per M3: dà al giocatore un obiettivo oltre a non morire. (Lista 1, punto 9)
+2. **Riassegnare i lavoratori delle spedizioni** (toglierli dal Pop o usarli per la raccolta locale) – S – dipende dalla decisione su B3. (Lista 1, punto 10)
+3. **Scegliere quanti lavoratori mandare in spedizione**, anche con tasti rapidi – S. (Lista 1, punto 8)
+4. **Countdown del riposo delle spedizioni** – S. (Lista 1, punto 6)
+5. **Rigenerazione legata a terreno e stagione** – M – richiede M2. (Lista 1, punto 5)
+6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla revisione M2. (Lista 1, punto 3)
+7. **Banner di notifica e liberazione automatica dei lavoratori** – M – previsti dal Game Design, non implementati.
+8. **Riordino del pannello debug** per categoria e in ordine alfabetico – S. (Lista 1, punto 7)
+9. **Bug minori B6, B8, B9** – S.
+
+---
+
+## Parcheggio (idee non ancora valutate)
+
+Riportate testuali dalle note di fine MVP1.
+
+Lista 2 (Magari da introdurre dopo MVP 4 [cioè più fonti di cibo e risorse da usare])
+
+1. Moltiplicatore provisions (dare + o – provisions alle spedizioni).
+
+2. Consumo di cibo, provisions, velocità ed efficacia spedizione in base a chi la compone (uomini, donne ecc.).
+
+3. Calcolo stanchezza e felicità per spedizioni (che non si annulli quando sono eliminate).
+
+4. Campo base che si sposta fisicamente sulla mappa durante le migrazioni o il nomadismo, e conseguente aggiornamento del punto di ritorno per le spedizioni attive.
+
+5. Ragionare sull'acqua come risorsa necessarie per la sopravvivenza come il cibo
+
+Lista 3 (A lungo termine)
+
+1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie). **Domanda di visione: da discutere alla revisione M1.**
+
+2. Alternanza notte giorno (le spedizioni si fermano di notte)?
+
+3. Spedizioni multi-pop con dinamiche di coesione interna (es. conflitti o collaborazioni tra individui di etnie/religioni diverse nello stesso gruppo).
+
+4. Meccaniche di frizione/resistenza al cambio di pop della popolazione (o che si evolve nel tempo e inizialmente la basiamo solo sul sesso, tipo uomini giovani infelici se assegnati a gathering perché disonorevole). Da capire come fare distinzione popolazione per sesso ma soprattutto per età senza dover monitorare ogni singolo abitante.
+
+5. Icone diverse per tipologia di pop con di fianco barre informative (tipo provviste o che).
+
+6. Basare lo sviluppo su: tecnologie cavemen 2 to cosmos con edifici e unità e meccaniche intorno e link di timeline del progresso (wiki e altri link se funzionano).
+
+7. Aggiungere caricamento JSON da Excel per impostare i valori in config.
+
+8. Creare script per simulazioni montecarlo. Da simulare in montecarlo il cambio cella e la quantità di provviste da prendere, ma magari non deve sempre essere perfetto ma dipendere dall'esperienza (dei singoli, della civiltà/città/comunità, del livello tecnologico?).
+
+---
+
+## Visione a lungo termine
+
+Direzioni non ancora pianificate, da rivedere a ogni revisione di milestone. Quando una direzione viene pianificata, diventa una milestone con i suoi batch. La visione complessiva è in `Docs/GameDesign/00_Visione_Pilastri.md`.
+
+### MVP2 – Diversificazione delle fonti di cibo (caccia e pesca)
+
+MVP2 introduce i branchi mobili (grandi animali) e la pesca in acque interne. Il giocatore impara a diversificare le fonti di cibo oltre alla raccolta vegetale. La caccia richiede movimento attivo (inseguire il branco), mentre la pesca è stanziale ma limitata alle celle d'acqua.
+
+#### Nuova definizione
+
+- Branchi di grandi animali appaiono sulla mappa come entità mobili. Ogni branco ha una specie, un numero di capi, un habitat preferito e un tasso di riproduzione.
+
+- Il giocatore può assegnare un pop alla caccia: deve avvicinarsi al branco, e ogni ciclo di caccia riduce i capi e produce carne e pelli. Se il branco scende sotto una soglia, si estingue localmente.
+
+- Nelle celle che intersecano fiumi o laghi, il layer fishDensity permette la pesca. Funziona come la raccolta vegetale (riduce densità, si rigenera), ma solo in acqua.
+
+- L'interfaccia mostra le nuove risorse (carne, pesce) accanto al cibo vegetale. Per ora tutte valgono come "cibo", ma vengono registrate separatamente per usi futuri.
+
+- Meccanica: la caccia è più redditizia ma richiede inseguimento ed è pericolosa e può esaurire i branchi. La pesca è stabile ma limitata geograficamente. Il giocatore deve decidere come allocare i pop tra raccolta, caccia e pesca.
+
+- Ogni tipo di spedizione ha quindi un certo livello di rischio e può causare la morte di qualcuno
+
+### MVP3 – Raccolta legna, lavorazione e strumenti
+
+MVP3 introduce il layer forestDensity e la raccolta di legna. Poi la lavorazione (legna → tool) per migliorare la caccia e la raccolta di cibo in generale. L'ordine logico è: risorsa grezza, lavorazione, tool.
+
+#### Da verificare
+
+Controllare e confermare che gli strumenti in legna vennero prima di quelli in pietra.
+
+#### Nuova definizione
+
+- Attivazione del layer forestDensity sulla griglia. Le foreste sono visivamente distinguibili (verde scuro). La raccolta di legna riduce la densità localmente, come per il forage.
+
+- Il giocatore può assegnare pop alla raccolta di legna. La legna grezza viene trasportata all'accampamento.
+
+- Introduzione della lavorazione: la legna grezza può essere trasformata in tool (azione "lavora legna" al campo).
+
+- Costruzione dei tool: consuma legna. I tool possono essere armi per la caccia, la pesca o bastoni/ceste per migliorare la raccolta delle bacche (aumenta efficienza, inventario e riduce rischio).
+
+- Meccanica: la legna diventa la prima risorsa non commestibile. La lavorazione introduce il concetto di catena produttiva. Si gettano le basi per la specializzazione dei pop (raccoglitori, taglialegna, artigiani).
+
+### MVP4 – Informazione imperfetta e report
+
+Le meccaniche di visibilità (certo, proiettato, da report) e di stima delle scorte sono indipendenti dal tipo di risorsa. Quando le implementeremo, applicheremo l'incertezza a tutte le risorse (cibo vegetale, carne, pesce, legna, assi).
+
+#### Meccaniche previste
+
+- Il campo base ha una "riserva di cibo" che non conosci esattamente: vedi una stima arrotondata.
+
+- Per sapere quanta legna hai realmente, devi inviare qualcuno a controllare o aspettare il report di chi torna.
+
+- Raggio visivo del giocatore: dove hai uomini, vedi; il resto è buio o sfocato.
+
+- I report possono essere ritardati o imprecisi in base alla distanza.
+
+#### UI prevista
+
+- Barra del tempo (velocità 1x, 2x, pausa).
+
+- Indicatore di posizione:
+  
+  - Certa (colore pieno) se nel raggio visivo.
+  
+  - Proiettata (desaturata con interpolazione) se fuori dal raggio.
+  
+  - Da report (lampeggiante o con indicatore "R") quando arriva un messaggio.
+
+- Tooltip base per risorse e pop.
+
+### MVP5 – Seconda tribù e territorio
+
+La competizione per le risorse funziona con qualsiasi tipo di layer o branco.
+
+#### Meccaniche previste
+
+- Una seconda tribù vicina condivide la stessa foresta e le stesse zone di cibo.
+
+- Se entrambe raccolgono o cacciano, le risorse si esauriscono prima.
+
+- Possibile scontro se i gruppi si incrociano (combattimento basilare).
+
+- Inizio del concetto di "territorio d'uso": la risorsa è di chi la sta usando.
+
+#### Concetti da recuperare poi
+
+- Deterioramento risorse.
+
+
+### Oltre MVP5
+
+Le iterazioni successive del prototipo seguiranno la progressione storica (Era 1: stanzialità, agricoltura, prime strutture; Era 2: metalli, scrittura, amministrazione; ecc.), sbloccando funzionalità corrispondenti man mano che le fondamenta tecniche lo permettono. La priorità sarà sempre validare il loop di base prima di aggiungere complessità.
+
+Prima però procederemo a raffinare il loop cacciatore/raccoglitore con lo sviluppo tecnologico della pietra, dei primi edifici e delle prime strutture sociali e progressi culturali.
+
+#### Concetti da recuperare
+
+- Deterioramento risorse.

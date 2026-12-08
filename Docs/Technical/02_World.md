@@ -12,13 +12,9 @@ Il mondo è suddiviso in una griglia di esagoni point-top (vertice in alto), con
 
 Ogni cella è un oggetto con le seguenti proprietà:
 
-- `cx`, `cy` – coordinate assiali della cella nella griglia esagonale (`cx` = colonna q, `cy` = riga r).
+- `cx`, `cy` – coordinate tile della cella restituite da rexBoard (`cx` = colonna, `cy` = riga). Da verificare: con il layout sfalsato (`staggerindex 'odd'`) sono probabilmente coordinate offset e non assiali (q, r) come indicato nei commenti del codice.
 - `entities` – array di entità mobili (pop, branchi) attualmente in questa cella. Attualmente sempre vuoto.
 - `forageDensity` – densità di vegetazione raccoglibile (0..1).
-- `forestDensity` – densità di alberi (0..1). Futuro.
-- `smallGameDensity` – densità di piccola fauna terrestre (0..1). Futuro.
-- `fishDensity` – densità di pesci (0..1, solo celle d'acqua). Futuro.
-- `fertility` – fertilità del suolo (0..1, default medio). Futuro.
 - `assignedWorkers` – numero di lavoratori locali assegnati alla cella.
 - `foodGatheredToday` – cibo raccolto da lavoratori locali oggi (accumulato durante il giorno).
 - `gatheredDaily` – cibo raccolto da lavoratori locali nel giorno precedente.
@@ -26,15 +22,17 @@ Ogni cella è un oggetto con le seguenti proprietà:
 - `urbanizedFraction` – frazione della cella coperta da un settlement (0..1).
 - `urbanizationWarningShown` – flag per evitare avvisi ripetuti in console quando una cella totalmente urbanizzata ha lavoratori assegnati.
 
-La griglia è memorizzata in un array 2D (`grid`), indicizzato con le coordinate tile `grid[cy][cx]` (la tile `(cx, cy)` è il q/r dell'esagono). Le chiavi stringa `"cx,cy"` (equivalente `"q,r"`) restano usate da `main.js` e `debug.js` per i testi e i warning.
+I layer previsti dal Game Design (`forestDensity`, `smallGameDensity`, `fishDensity`, `fertility`) non esistono ancora nella struttura della cella: vedi "Layer di densità" più sotto.
+
+La griglia è memorizzata in un array 2D (`grid`), indicizzato con le coordinate tile `grid[cy][cx]`. Le chiavi stringa `"cx,cy"` sono usate da `main.js` per i testi dei lavoratori e i warning.
 
 ## Costanti derivate
 
 Queste costanti sono definite all'avvio dello script e non cambiano durante la sessione. Per applicare modifiche a `hexCenterDistanceKm`, `pixelsPerKm`, `worldWidth` o `worldHeight` è necessario ricaricare la pagina.
 
-- `HEX_RADIUS_PX = getHexRadiusPx()` (vertice-centro ≈ 11.55 px)
-- `HEX_WIDTH_PX = hexCenterDistanceKm * pixelsPerKm` (lato-a-lato = 1 km)
-- `HEX_HEIGHT_PX = 2 * HEX_RADIUS_PX` (vertice-a-vertice = 2/√3 km)
+- `HEX_RADIUS_PX = getHexRadiusPx()` (distanza vertice-centro)
+- `HEX_WIDTH_PX = hexCenterDistanceKm * pixelsPerKm` (lato-a-lato, pari a `hexCenterDistanceKm`)
+- `HEX_HEIGHT_PX = 2 * HEX_RADIUS_PX` (vertice-a-vertice)
 - `HEX_VERTICAL_SPACING_PX = HEX_HEIGHT_PX * 0.75` (spaziatura tra righe per point-top)
 - `GRID_COLS = Math.ceil(worldWidth / HEX_WIDTH_PX) + 1`
 - `GRID_ROWS = Math.ceil(worldHeight / HEX_VERTICAL_SPACING_PX) + 1`
@@ -47,7 +45,7 @@ Crea la griglia e la board esagonale rexBoard (`scene.rexBoard.add.hexagonGrid(.
 
 ### worldToCell(worldX, worldY)
 
-Wrapper sopra `hexBoard.worldXYToTileXY`. Converte coordinate mondo (pixel) in coordinate tile esagonali. Restituisce un oggetto `{ cx, cy }` (con `cx` = q, `cy` = r).
+Wrapper sopra `hexBoard.worldXYToTileXY`. Converte coordinate mondo (pixel) in coordinate tile esagonali. Restituisce un oggetto `{ cx, cy }` (colonna, riga).
 
 ### cellToWorld(cx, cy)
 
@@ -63,13 +61,11 @@ Chiama `initHexBoard(scene)` e poi popola tutte le celle della griglia chiamando
 
 ### initializeForageDensity()
 
-Popola i valori iniziali di `forageDensity` creando alcune patch circolari con densità decrescente dal centro verso il bordo. Usa una funzione interna `setPatch(centerCX, centerCY, radiusCells, peakDensity)` che applica un falloff lineare; la distanza è misurata in pixel tra i centri degli esagoni (via `cellToWorld`). Viene chiamata in fase di `create()`.
-
-I valori di default definiscono cinque patch di densità diverse, per avere un ambiente iniziale vario.
+Popola i valori iniziali di `forageDensity` creando alcune patch circolari con densità decrescente dal centro verso il bordo. Usa una funzione interna `setPatch(centerCX, centerCY, radiusCells, peakDensity)` che applica un falloff lineare; la distanza è misurata in pixel tra i centri degli esagoni (via `cellToWorld`). Le patch sono definite direttamente nel codice, con centro in coordinate cella. Le celle fuori dalle patch restano a densità 0. Viene chiamata in fase di `create()`, dopo l'ancoraggio del settlement.
 
 ### getEntitiesInRadius(worldX, worldY, radius)
 
-Restituisce le entità mobili entro un raggio da una posizione. Attualmente restituisce sempre un array vuoto: sarà implementata quando ci saranno entità che occupano celle (branchi, pop locali con posizione).
+Restituisce le entità mobili entro un raggio da una posizione. Attualmente è uno stub che restituisce sempre un array vuoto e non è chiamata da nessuno script: sarà implementata quando ci saranno entità che occupano celle (branchi, pop locali con posizione).
 
 ### reduceCellDensity(cell, amount)
 
@@ -97,13 +93,18 @@ Ricalcola `urbanizedFraction` per ogni cella della griglia in base al cerchio de
 
 **Funzione attualmente commentata nel codice.** Modifica la densità del layer indicato nelle celle intorno alla posizione, con decadimento radiale lineare. È riservata a futuri effetti ad area (incendi, disboscamento diffuso, fertilizzanti). Non è usata dalla raccolta.
 
-## Layer di densità attuali
+## Layer di densità
 
-- **Foresta** (`forestDensity`) – densità di alberi. Ridotta dal taglio, rigenerazione lenta. Non ancora implementata.
-- **Vegetazione raccoglibile** (`forageDensity`) – bacche, erbe, radici. Ridotta dalla raccolta, rigenerazione stagionale. È il layer attivo nel prototipo.
-- **Piccola fauna terrestre** (`smallGameDensity`) – conigli, uccelli. Ridotta dalla caccia, rigenerazione continua. Non ancora implementata.
-- **Pesci** (`fishDensity`) – disponibile solo in celle d'acqua. Ridotto dalla pesca. Non ancora implementato.
-- **Fertilità** (`fertility`) – per uso futuro (agricoltura). Definito ma non utilizzato.
+Implementato:
+
+- **Vegetazione raccoglibile** (`forageDensity`) – bacche, erbe, radici. Ridotta dalla raccolta. La rigenerazione non è ancora implementata (Batch 7).
+
+Previsti dal Game Design, non presenti nel codice:
+
+- **Foresta** (`forestDensity`) – densità di alberi.
+- **Piccola fauna terrestre** (`smallGameDensity`).
+- **Pesci** (`fishDensity`) – solo celle d'acqua.
+- **Fertilità** (`fertility`) – per l'agricoltura.
 
 ## Parametri GameConfig usati
 
@@ -118,20 +119,21 @@ Il resto dei parametri di raccolta (`baseGatherRate`, `densityReductionPerFood`)
 ## Stato globale modificato
 
 - `grid`: array 2D di celle.
-- Le celle hanno proprietà `forageDensity`, `assignedWorkers`, `foodGatheredToday`, `gatheredDaily`, `warningShown` che vengono modificate da questo script e da altri.
+- `hexGrid`, `hexBoard`: riferimenti rexBoard, assegnati da `initHexBoard`.
+- Costanti globali: `HEX_RADIUS_PX`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `HEX_VERTICAL_SPACING_PX`, `GRID_COLS`, `GRID_ROWS`.
+- Proprietà delle celle: `forageDensity` (anche da `units.js` e `main.js` tramite `reduceCellDensity`), `urbanizedFraction` (da `updateUrbanizedFractions`); `assignedWorkers`, `foodGatheredToday`, `gatheredDaily`, `warningShown`, `urbanizationWarningShown` sono modificate da `main.js` e `debug.js`.
 
 ## Dipendenze in ingresso
 
-- `js/config.js` – per `GameConfig.hexCenterDistanceKm`, `pixelsPerKm`, `worldWidth`, `worldHeight` e `getHexRadiusPx()`.
-- Plugin rexBoard (caricato da `main.js`) – fornisce `hexagonGrid`, `board`, e le conversioni `worldXYToTileXY` / `tileXYToWorldXY`.
-- `js/units.js` – usa `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity` per la raccolta delle spedizioni.
-- `js/main.js` – usa `getCell`, `cellToWorld`, `worldToCell`, `hexBoard` per il rendering della griglia, la raccolta locale e le previsioni. Chiama `createGrid(scene)` e `initializeForageDensity()` in fase di `create()`.
+- `index.html` – carica lo script dopo `config.js`.
+- `js/units.js` – usa `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `HEX_VERTICAL_SPACING_PX`, `GRID_COLS`, `GRID_ROWS` per la raccolta e la ricerca celle delle spedizioni.
+- `js/main.js` – usa `getCell`, `cellToWorld`, `worldToCell`, `reduceCellDensity`, `updateUrbanizedFractions`, `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS` per il rendering, la raccolta locale e le previsioni. Chiama `createGrid(scene)`, `initializeForageDensity()` e `updateUrbanizedFractions()`.
 - `js/debug.js` – usa `getCell` per l'assegnazione e rimozione dei lavoratori locali.
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `getHexRadiusPx()` (usata all'avvio per `HEX_RADIUS_PX`) e `getSettlementRadiusKm()` (in `updateUrbanizedFractions`).
-- Plugin rexBoard – per la costruzione di griglia/board e le conversioni di coordinate.
+- `js/config.js` – per `GameConfig` (`hexCenterDistanceKm`, `pixelsPerKm`, `worldWidth`, `worldHeight`), `getHexRadiusPx()` (usata all'avvio per `HEX_RADIUS_PX`) e `getSettlementRadiusKm()` (in `updateUrbanizedFractions`).
+- Plugin rexBoard (caricato da `main.js` nella `preload()`) – per la costruzione di griglia/board e le conversioni di coordinate.
 - `Math` nativo.
 
 Nota: `updateUrbanizedFractions` legge la posizione del settlement dalla globale `settlement.x`/`settlement.y` (dato definito in `units.js`), senza chiamare funzioni di `units.js` (la popolazione è passata come parametro), per evitare una dipendenza circolare.

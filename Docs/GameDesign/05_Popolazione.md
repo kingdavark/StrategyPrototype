@@ -12,8 +12,8 @@ Ogni Pop ha:
 
 - `type`: tipo di Pop (es. `gatherer`)
 - `totalWorkers`: numero totale di individui appartenenti al Pop
-- `availableWorkers`: lavoratori attualmente al campo, pronti per essere assegnati a spedizioni o compiti locali
-- `assignedWorkers`: lavoratori attualmente in spedizione
+- `availableWorkers`: lavoratori disponibili al settlement, pronti per essere assegnati a nuove spedizioni
+- `assignedWorkers`: lavoratori che fanno parte di una spedizione, anche mentre questa riposa al settlement
 - `localWorkers`: lavoratori assegnati alla raccolta locale nelle celle attorno al campo
 
 ---
@@ -45,7 +45,7 @@ Il cibo è l'unica risorsa vitale nel prototipo. Il consumo si divide in base al
 
 dove `totalPopulation` include sia la popolazione non assegnata sia tutti i lavoratori dei Pop, compresi quelli in spedizione.
 
-Se le scorte arrivano a zero, per ora viene mostrato solo un avviso. In futuro comporterà la morte dei pop.
+Se le scorte arrivano a zero, nel codice attuale non succede nulla: le scorte restano a 0 e non compare nessun avviso. In futuro comporterà la morte dei pop (regola minima prevista nella milestone M1).
 
 ---
 
@@ -57,7 +57,7 @@ Quando viene creata una spedizione, i lavoratori vengono presi in questo ordine:
 
 1. Dai lavoratori disponibili del Pop `gatherer` (`availableWorkers`).
 
-2. Dalla popolazione non assegnata (`camp.unassignedPopulation`), che viene prima convertita nel Pop `gatherer` e poi assegnata alla spedizione.
+2. Dalla popolazione non assegnata (`settlement.unassignedPopulation`), che viene prima convertita nel Pop `gatherer` e poi assegnata alla spedizione.
 
 Se non ci sono lavoratori disponibili in nessuno dei due pool, la spedizione non viene creata.
 
@@ -69,17 +69,19 @@ Se non ci sono lavoratori disponibili in nessuno dei due pool, la spedizione non
 
 - Quando un lavoratore viene assegnato a una cella locale, diventa membro del Pop `gatherer` e incrementa sia `pop.localWorkers` sia `cell.assignedWorkers`.
 
+- Il lavoratore assegnato viene sempre preso dalla popolazione non assegnata, non dai gatherer disponibili. Togliendolo dalla cella (pulsante `-`) torna popolazione non assegnata.
+
 ---
 
 ## Riposo dei lavoratori
 
 Dopo una spedizione, i lavoratori devono riposare. Il tempo di riposo è proporzionale alla durata della spedizione appena conclusa:
 
-text
-
-restDuration = tripDurationSec * restMultiplier
+`restDuration = tripDurationSec * restMultiplier`
 
 Il riposo si applica alla spedizione, non ai singoli lavoratori. Terminato il riposo, la spedizione può ripartire se ci sono ancora lavoratori disponibili nel Pop.
+
+Nota sul codice attuale: la spedizione riparte sempre con i propri lavoratori, che restano nella spedizione e tornano al Pop solo sciogliendola (tasto C). Comportamento da decidere.
 
 ---
 

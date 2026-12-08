@@ -12,11 +12,9 @@ Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli 
 
 - `debug-toggle` – pulsante per mostrare/nascondere il pannello.
 - `debug-panel` – div contenitore del pannello.
-- `cfg-<nomeParametro>` – un input numerico per ognuno dei 30 parametri di `GameConfig`. Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.".
+- `cfg-<nomeParametro>` – un input numerico per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.".
 - `debug-reset` – pulsante "Reset to Defaults".
 - `debug-apply` – pulsante "Apply & Reload".
-
-I 13 campi aggiunti: `cfg-walkingSpeedKmh`, `cfg-travelConsumptionMultiplier`, `cfg-gatheringConsumptionMultiplier`, `cfg-safetyMultiplier`, `cfg-restMultiplier`, `cfg-startingExpeditionWorkers`, `cfg-cellWarningThreshold`, `cfg-startingFoodStock`, `cfg-startingUnassignedPopulation`, `cfg-settlementX`, `cfg-settlementY`, `cfg-worldWidth`, `cfg-worldHeight`.
 
 ### Pannello lavoratori locali
 
@@ -36,7 +34,7 @@ Scorre tutte le proprietà di `GameConfig`. Per ogni chiave:
 - Aggiunge un listener `input` che, al cambiamento, aggiorna `GameConfig[key]` con il valore parsato come float. Se il valore non è un numero valido, viene ignorato.
 - Stampa in console il valore aggiornato.
 
-Viene chiamata quando il pannello debug viene aperto.
+Viene chiamata ogni volta che il pannello debug viene aperto. Nota: a ogni apertura aggiunge nuovi listener agli input senza rimuovere i precedenti (effetto innocuo, ma i log in console si moltiplicano).
 
 ### updateLocalWorkerPanel()
 
@@ -45,7 +43,7 @@ Mostra o nasconde il pannello `local-worker-panel` in base allo stato:
 - Se `selectedLocalCell && gameState === 'settlement'`: mostra il pannello e aggiorna il testo con coordinate e `assignedWorkers`.
 - Altrimenti: nasconde il pannello.
 
-Viene chiamata da `updateInfoText()` in `main.js` e dai listener dei bottoni `+` e `-`.
+Viene chiamata da `updateInfoText()` e da `update()` in `main.js`, e dai listener dei bottoni `+` e `-`.
 
 ## Listener
 
@@ -74,7 +72,7 @@ Al click: salva i valori correnti di `GameConfig` in `localStorage` (chiave `GAM
 
 Al click, se una cella locale è selezionata e `gameState === 'settlement'`:
 
-1. Verifica che `settlement.unassignedPopulation > 0`.
+1. Verifica che `settlement.unassignedPopulation > 0`. Il lavoratore viene sempre preso dalla popolazione non assegnata, mai dai gatherer disponibili (`pop.availableWorkers`).
 2. Cerca il Pop `gatherer` in `settlement.pops`. Se non esiste, lo crea e lo aggiunge.
 3. Incrementa `cell.assignedWorkers`.
 4. Decrementa `settlement.unassignedPopulation`.
@@ -94,6 +92,8 @@ Al click, se una cella locale è selezionata e `gameState === 'settlement'`:
    - Decrementa `pop.totalWorkers` e `pop.localWorkers`.
 3. Aggiorna pannelli ed etichette.
 
+Il lavoratore tolto torna quindi popolazione non assegnata, non gatherer disponibile.
+
 ## Variabili globali
 
 - `defaultConfig` – copia dei valori di default veri di `GameConfig`, creata all'avvio con `{ ...GameConfigDefaults }`. Usata dal pulsante "Reset to Defaults".
@@ -101,13 +101,14 @@ Al click, se una cella locale è selezionata e `gameState === 'settlement'`:
 ## Dipendenze in ingresso
 
 - `index.html` – carica lo script dopo i pannelli HTML.
+- `js/main.js` – chiama `updateLocalWorkerPanel()`.
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `GameConfig` e `defaultConfig`.
+- `js/config.js` – per `GameConfig`, `GameConfigDefaults` (da cui crea `defaultConfig`) e `GAME_CONFIG_STORAGE_KEY`.
 - `js/world.js` – per `getCell` (usato nei listener `+` e `-`).
-- `js/units.js` – per `settlement`, `Pop`, `selectedLocalCell` (indirettamente).
-- `js/main.js` – per `updateInfoText`, `updateSettlementText`, `updateCellWorkerLabels`, `gameState`, `selectedLocalCell`, `isInputFocused`.
+- `js/units.js` – per `settlement` e `Pop`.
+- `js/main.js` – per `updateInfoText`, `updateSettlementText`, `updateCellWorkerLabels`, `gameState`, `selectedLocalCell`.
 
 ## Parametri GameConfig usati
 

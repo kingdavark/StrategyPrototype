@@ -4,6 +4,8 @@
 
 Questo documento descrive il sistema di progressione tecnologica e culturale: come le tecnologie emergono organicamente dall'attività ripetuta, come possono essere indirizzate con centri di ricerca, e come si diffondono geograficamente. Include anche i rami culturali e sociali.
 
+Non è ancora implementato nel prototipo: definisce la visione a lungo termine.
+
 ## Progressione organica
 
 I progressi si sbloccano automaticamente quando una determinata attività viene svolta per un certo numero di cicli. Esempi:

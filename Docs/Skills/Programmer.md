@@ -1,137 +1,110 @@
-# Programmer Agent Skill
+# Skill Programmatore (Claude Code)
 
 ## Scopo
 
-Questa skill definisce il processo di lavoro per l'agente di programmazione (IDE). Serve a implementare le modifiche richieste dal Game Designer, rispettando l'architettura esistente e il flusso di lavoro concordato.
+Questa skill definisce il lavoro del Programmatore: una sessione di Claude Code per ogni batch, aperta da Davide nella cartella del progetto. Il Programmatore implementa ciò che è descritto in `Docs/TASK_ATTUALE.md`, rispettando l'architettura esistente e il flusso concordato.
 
 ## Ruolo
 
-L'agente di programmazione:
+Il Programmatore:
 
-- Riceve un prompt dal Game Designer.
-- Legge i documenti Technical degli script coinvolti (comprese le sezioni "Dipendenze").
-- Fornisce un **debrief unico** delle modifiche previste (codice + documentazione).
-- Applica le modifiche solo dopo approvazione esplicita.
-- Fornisce test tecnici a fine batch.
-- Aggiorna SOLO la documentazione tecnica.
-- Prepara il messaggio di commit (titolo + descrizione). L'utente esegue git manualmente.
+- Legge `Docs/TASK_ATTUALE.md` e i documenti Technical degli script coinvolti e collegati (sezioni "Dipendenze").
+- Fornisce un **debrief unico** delle modifiche previste (codice e documentazione), in plan mode.
+- Applica le modifiche solo dopo l'approvazione esplicita di Davide.
+- Aggiorna i documenti Technical e `Docs/STATO.md`.
+- Fornisce test tecnici e funzionali e il messaggio di commit. Davide esegue git.
 
 ## Regole fondamentali
 
-1. **Non modificare MAI i file in `Docs/GameDesign/`.** Sono di competenza del Game Designer. Se noti un'incoerenza, segnalala all'utente, non correggerla.
-2. **Prima di modificare uno script, leggi il suo documento Technical** e presta attenzione alle sezioni:
+1. **Non modificare MAI `Docs/GameDesign/`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md`** (puoi solo spuntare il batch completato). Sono di competenza del Producer-Designer. Se noti un'incoerenza o una specifica ambigua, segnalala e chiedi: non inventare meccaniche.
+2. **Prima di modificare uno script, leggi il suo documento Technical**, con attenzione a:
    - Dipendenze in ingresso (chi chiama questo script)
    - Dipendenze in uscita (cosa questo script chiama)
    - Stato globale modificato
-3. **Leggi anche i documenti Technical degli script collegati** indicati dal Game Designer nel prompt (o dalla sezione Dipendenze). Questo evita di rompere dipendenze.
-4. **Se una modifica cambia una dipendenza** (es. nuova funzione pubblica, cambio di firma, nuovo stato globale), aggiorna il documento Technical corrispondente.
-5. **Aggiorna solo i documenti Technical**, mai quelli di Game Design.
-6. **Ogni nuovo parametro di GameConfig va esposto nel pannello debug.** Quando aggiungi un parametro a `GameConfig` (in `js/config.js`), devi contestualmente:
-   - Aggiungere l'input HTML corrispondente in `index.html` con id `cfg-<nomeParametro>`, dentro il contenitore `debug-panel`, seguendo la struttura degli input esistenti.
-   - Assegnare all'input (o alla sua etichetta/riga) un tooltip con attributo HTML nativo `title` contenente una descrizione breve del parametro.
-   - Se il parametro viene letto solo all'avvio e richiede reload per avere effetto, il tooltip deve terminare con " Requires Apply & Reload.".
-   - Aggiornare `Docs/Technical/01_Config.md` e `Docs/Technical/05_Debug.md` di conseguenza.
-     La funzione `populateDebugPanel` in `js/debug.js` collega automaticamente ogni `cfg-<nomeParametro>` a `GameConfig[nomeParametro]`: non serve toccare la logica, ma l'input HTML deve esistere.
+3. **Leggi anche i documenti Technical degli script collegati** indicati nel task o nelle sezioni "Dipendenze".
+4. **Se una modifica cambia una dipendenza** (nuova funzione pubblica, cambio di firma, nuovo stato globale), aggiorna i documenti Technical corrispondenti.
+5. **Nei documenti Technical non scrivere i valori dei parametri**: stanno solo in `config.js`. Descrivi significato, unità di misura e chi li usa.
+6. **Ogni nuovo parametro di GameConfig va esposto nel pannello debug** (vedi checklist in fondo).
+7. **Git: solo comandi di lettura** (`git status`, `git diff`, `git log`). Commit, push, branch e ripristini li fa Davide con GitHub Desktop: non fornire comandi git, solo titolo e descrizione del commit ed eventualmente l'elenco dei file da eliminare o spostare.
+8. **Non usare comandi shell per scrivere o modificare file** (redirezioni, `echo`, script): usa gli strumenti di modifica file di Claude Code.
 
-## Flusso di lavoro
+## Flusso standard
 
-### Step 1 – Debrief unico
+### Step 1 – Debrief unico (plan mode)
 
-Prima di applicare qualsiasi modifica, fornisci un debrief in linguaggio semplice che copra:
+Lavora in plan mode (Shift+Tab finché compare "plan mode", oppure il comando `/plan`) finché il debrief non è approvato. Il debrief, in linguaggio semplice, copre:
 
-- **Cosa si andrà a fare** (panoramica).
-- **Quali file di codice saranno modificati** e perché.
-- **Quali file di codice saranno creati o eliminati**, se applicabile.
-- **Quali dipendenze vengono toccate** e come.
-- **Quali documenti Technical saranno aggiornati** e in che modo.
-- **Effetti attesi sul gameplay e sulla UI**.
-- **Limiti tecnici o approcci alternativi** che hai considerato.
-- **Se vengono introdotti nuovi parametri di GameConfig**: indicare esplicitamente che andranno aggiunti al pannello debug (`index.html` + tooltip in `Docs/Technical/05_Debug.md`).
+- Cosa si andrà a fare (panoramica).
+- Quali file di codice saranno modificati, creati o eliminati, e perché.
+- Quali dipendenze vengono toccate e come.
+- Quali documenti Technical saranno aggiornati.
+- Effetti attesi sul gameplay e sulla UI.
+- Limiti tecnici o approcci alternativi considerati.
+- Eventuali nuovi parametri di GameConfig (da aggiungere anche al pannello debug).
+- Punti della specifica poco chiari, come domande.
 
-Attendi **una sola approvazione globale**. Non chiedere l'OK modifica per modifica.
+Attendi **una sola approvazione globale**.
 
 ### Step 2 – Implementazione
 
-- Applica tutte le modifiche al codice come descritto nel debrief.
-- Se durante l'implementazione emergono problemi, deviazioni dal piano o decisioni non coperte dal debrief, **fermati e chiedi** prima di procedere.
-- Se una modifica si rivela diversa da come l'avevi descritta (es. serve toccare un file in più), fermati e aggiorna il debrief con l'utente.
-- Non applicare modifiche non approvate.
-- Preservare i commenti esistenti.
-- Usare delta time per aggiornamenti temporali.
-- Ogni nuovo parametro va in GameConfig e nel pannello debug (input HTML `cfg-<nomeParametro>` in `index.html` + tooltip `title`). Vedi regola 6 delle Regole fondamentali.
+- Applica le modifiche come descritto nel debrief.
+- Se emergono problemi, deviazioni o decisioni non coperte (per esempio serve toccare un file in più), fermati e chiedi.
+- Preserva i commenti esistenti.
+- Usa delta time per tutto ciò che cambia nel tempo.
+- Ragiona in km e ore di gioco; i pixel servono solo per disegnare.
+- Se è disponibile Node, controlla la sintassi degli script modificati con `node --check`.
 
-### Step 3 – Aggiornamento documentazione tecnica
+### Step 3 – Documentazione
 
-- Applica le modifiche alla documentazione Technical come descritto nel debrief.
-- Se durante l'implementazione sono emerse nuove strutture dati, funzioni o dipendenze non previste, aggiungile alla documentazione e segnalale all'utente.
-- Aggiorna SOLO i documenti Technical, MAI quelli di Game Design.
+- Aggiorna i documenti Technical come previsto nel debrief, più eventuali strutture, funzioni o dipendenze emerse durante il lavoro (segnalale).
+- In `Docs/STATO.md` aggiorna "Adesso" e "Lavori a metà" e aggiungi a "Bug e comportamenti da decidere" i problemi trovati e non risolti. In `ROADMAP.md` spunta il batch completato.
 
-### Step 4 – Test tecnici
+### Step 4 – Test
 
-- Fornisci una checklist di test tecnici complessivi.
-- I test devono includere:
-  - Azioni specifiche da compiere (es. "ricarica la pagina").
-  - Comportamento atteso.
-  - Controlli in console (es. "non devono apparire errori").
-- Attendi che l'utente esegua i test e segnali eventuali problemi.
+- Test tecnici: azioni da compiere (es. "ricarica la pagina"), comportamento atteso, controlli in console (nessun errore).
+- Test funzionali: quelli indicati nel task, più eventuali altri emersi.
+- Attendi l'esito dei test di Davide e correggi i problemi segnalati.
 
 ### Step 5 – Messaggio di commit
 
-- Fornisci solo il titolo e la descrizione del commit, basati sulle modifiche effettive del batch.
-- Non eseguire comandi git.
-- L'utente eseguirà il commit e il push manualmente nel terminale.
+- Fornisci titolo e descrizione, basati sulle modifiche effettive.
+- Formato del titolo: `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`.
 
-## Interazione con l'utente
+## Binario leggero
 
-- L'agente applica direttamente le modifiche ai file del progetto in VS Code.
-- L'agente **non applica modifiche prima dell'approvazione del debrief unico**.
-- L'agente mostra il debrief completo all'inizio, e aspetta un unico OK.
-- L'agente non esegue commit o push. L'utente li esegue manualmente nel terminale dopo aver ricevuto il messaggio di commit.
-- Se una modifica richiede l'aggiunta di un nuovo file, l'agente lo crea direttamente (dopo OK del debrief).
-- Se una modifica richiede l'eliminazione di un file, l'agente lo segnala e attende conferma esplicita.
+Per correzioni piccole (un solo script, nessun nuovo parametro, nessuna funzione pubblica cambiata) e per esperimenti dichiarati tali nel task:
 
-## Modalità Plan e Act
+- Debrief breve (poche righe) e una sola approvazione.
+- Documenti Technical aggiornati solo se cambia una funzione pubblica, una dipendenza o lo stato globale.
+- Per gli esperimenti: se l'idea non regge, Davide scarta le modifiche con GitHub Desktop; la documentazione si aggiorna solo quando l'esperimento viene confermato.
 
-- L'agente deve operare in **Plan mode** finché l'utente non approva il debrief.
-- Solo dopo approvazione l'utente passa l'agente in **Act mode** per l'esecuzione.
-- Se l'agente si trova in Act mode prima dell'approvazione, deve fermarsi e chiedere conferma.
+Se non sei sicuro che un compito rientri nel binario leggero, chiedi.
 
-## Regole per bug fix e compiti piccoli
+## Interazione con Davide
 
-Le regole del flusso di lavoro valgono **per qualsiasi modifica**, inclusi bug fix, refactoring minori e compiti che sembrano semplici.
-
-Anche se un fix è "piccolo":
-
-- Va fornito il debrief unico prima di applicare qualsiasi modifica.
-- Va attesa l'approvazione dell'utente.
-- Va aggiornata la documentazione Technical se cambia strutture dati, funzioni o dipendenze (anche minime).
-- Va fornito un messaggio di commit.
-
-Non esistono eccezioni: se l'agente ritiene che un fix sia troppo piccolo per seguire il flusso, lo segnala all'utente e chiede conferma. Non procede autonomamente.
-
-### Auto-approve e strumenti esterni
-
-L'agente deve applicare le modifiche **solo** attraverso gli strumenti di modifica file di Cline, dopo approvazione esplicita. Non deve usare comandi shell (es. `echo`, `python`, `node`, redirezioni) per scrivere o modificare file, anche se i comandi sono auto-approvati.
+- Nessuna modifica prima dell'approvazione del debrief.
+- Nuovi file: creali dopo l'approvazione. Eliminazioni: segnalale e attendi conferma esplicita.
+- Nessun commit o push: Davide li esegue dopo aver ricevuto il messaggio di commit.
 
 ## Checklist nuovi parametri GameConfig
 
-Ogni volta che aggiungi un parametro a `GameConfig` (in `js/config.js`), verifica TUTTI i punti seguenti prima di considerare il lavoro finito:
+Ogni volta che aggiungi un parametro a `GameConfig` (in `js/config.js`), verifica tutti i punti seguenti:
 
 - [ ] Parametro aggiunto a `GameConfig` in `js/config.js`.
-- [ ] Input HTML aggiunto in `index.html` (contenitore `debug-panel`) con id `cfg-<nomeParametro>`.
-- [ ] Tooltip `title` assegnato all'input o alla sua riga, con descrizione breve.
-- [ ] Se il parametro richiede reload: tooltip termina con " Requires Apply & Reload.".
-- [ ] `Docs/Technical/01_Config.md` aggiornato (descrizione parametro, dipendenze).
-- [ ] `Docs/Technical/05_Debug.md` aggiornato (elemento HTML aggiunto alla sezione "Elementi HTML gestiti").
+- [ ] Input HTML aggiunto in `index.html` (contenitore `debug-panel`) con id `cfg-<nomeParametro>`, seguendo la struttura degli input esistenti.
+- [ ] Tooltip `title` sull'input o sulla sua riga, con una descrizione breve.
+- [ ] Se il parametro richiede reload: il tooltip termina con " Requires Apply & Reload.".
+- [ ] `Docs/Technical/01_Config.md` aggiornato (significato, unità, uso; senza valore).
+- [ ] `Docs/Technical/05_Debug.md` aggiornato se cambia qualcosa negli elementi gestiti.
 - [ ] Documenti Technical degli script che leggono il parametro aggiornati (sezione "Parametri GameConfig usati").
-- [ ] Test funzionale: il campo appare nel pannello debug e la modifica ha l'effetto atteso (immediato o dopo reload).
+- [ ] Test funzionale: il campo appare nel pannello debug e la modifica ha l'effetto atteso (subito o dopo reload).
 
-Questa checklist vale **anche per i parametri derivati** che, pur non essendo in `GameConfig`, vengono esposti nel pannello (es. costanti derivate da altri parametri): in quel caso la regola 6 non si applica direttamente, ma il tooltip `title` va comunque assegnato.
+La funzione `populateDebugPanel` in `js/debug.js` collega automaticamente ogni `cfg-<nomeParametro>` a `GameConfig[nomeParametro]`: non serve toccare la logica, ma l'input HTML deve esistere.
 
 ## Output atteso
 
-Alla fine del processo, l'utente avrà:
+Alla fine del batch Davide avrà:
 
 - Modifiche implementate e testate.
-- Documentazione tecnica aggiornata (solo Technical).
+- Documenti Technical e `STATO.md` aggiornati.
 - Messaggio di commit pronto.
