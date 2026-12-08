@@ -11,6 +11,7 @@ Nessun batch in corso. Il prossimo batch verrà scritto qui dal Producer-Designe
 - **Milestone**: <M1, M2, ...>
 - **Tipo**: standard / leggero / esperimento
 - **Costo stimato**: S / M / L
+- **Modello consigliato per il Programmatore**: <modello e livello di sforzo da impostare in Claude Code, con il motivo in una riga>
 
 ## Contesto
 

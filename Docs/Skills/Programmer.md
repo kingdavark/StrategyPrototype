@@ -30,6 +30,13 @@ Il Programmatore:
 
 ## Flusso standard
 
+### Step 0 – Promemoria del modello
+
+Appena letto `Docs/TASK_ATTUALE.md`, e prima del debrief, ricorda a Davide in una riga quale modello e quale livello di sforzo impostare in Claude Code per questo batch, prendendoli dal campo "Modello consigliato per il Programmatore" del task. Davide può non aver letto il task con attenzione, quindi il promemoria va dato sempre.
+
+- Se il modello in uso è diverso da quello consigliato, dillo e attendi che Davide lo cambi o confermi di proseguire.
+- Se il campo è vuoto o ancora il segnaposto del modello, segnalalo e proponi tu modello e sforzo in base a costo e tipo del batch, ricordando a Davide di farlo confermare al Producer-Designer.
+
 ### Step 1 – Debrief unico (plan mode)
 
 Lavora in plan mode (Shift+Tab finché compare "plan mode", oppure il comando `/plan`) finché il debrief non è approvato. Il debrief, in linguaggio semplice, copre:

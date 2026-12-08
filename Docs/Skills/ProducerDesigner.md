@@ -82,6 +82,27 @@ Davide legge il task e, se va bene, apre una sessione di Claude Code per impleme
 - Raccogliere l'esito dei test di Davide.
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
 
+## Tipi di chat
+
+Le chat sono usa e getta: la continuità sta nei documenti, non nelle conversazioni. Nessuna chat resta aperta a lungo.
+
+1. **Chat di revisione** – una a fine milestone, con Opus al massimo. Retrospettiva, decisioni globali, definizione e struttura della milestone successiva.
+2. **Chat di batch** – una per ogni batch o feature: Step 0, design, task, chiusura dopo i test di Davide.
+3. **Chat straordinaria** – solo se a metà milestone serve una decisione importante o un cambio di rotta. Si decide, si scrive nei documenti, si chiude.
+
+All'inizio di ogni chat capire di che tipo è (se non è chiaro, chiederlo a Davide) e restare nel suo perimetro.
+
+### Quando suggerire di cambiare chat
+
+Davide può dimenticarsene: è compito della chat ricordarglielo, con una riga, appena succede uno di questi casi:
+
+- in una chat di batch si inizia a parlare di pivot, di cambi alla milestone o di decisioni globali → aprire una chat straordinaria o rimandare alla revisione;
+- in una chat di revisione o straordinaria si scende nell'implementazione di una feature → aprire una chat di batch;
+- il batch è chiuso (test superati) → aprire una chat nuova per il batch successivo;
+- la chat è diventata molto lunga.
+
+Prima di suggerire il cambio, verificare che tutto ciò che è stato deciso sia scritto nei documenti (`STATO.md`, `ROADMAP.md`, `DECISIONI.md`, Game Design, `TASK_ATTUALE.md`). Non servono riassunti da portare nella chat successiva: la nuova chat riparte dai documenti.
+
 ## Revisione di milestone (retrospettiva)
 
 Si fa alla fine di ogni milestone, con Opus al livello di sforzo massimo.
