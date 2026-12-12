@@ -130,6 +130,9 @@ Nessuno direttamente. Legge e scrive su `GameConfig` in modo generico, tramite i
   3. Il resto è automatico: `populateDebugPanel` lo troverà e lo collegherà.
 - Il pannello non gestisce valori non numerici (solo float).
 - I parametri di crescita del settlement (`settlementGrowthPerPerson`, `settlementMinAreaKm2`, `settlementMinVisualRadiusPx`, `hoursWalkingRadius`) e `areaRadiusHours` sono già presenti nel pannello debug e vengono collegati automaticamente da `populateDebugPanel`.
+- Parametri di rigenerazione e allerta: `forageRegenRate` è nella sezione "Gathering" (dopo "Density Reduction/Food"), `alertStepDensity` nella sezione "Information" (al posto del vecchio `cellWarningThreshold`, rimosso dal pannello). Entrambi si applicano subito, senza reload.
+- I valori salvati con "Apply & Reload" prevalgono sui default di `config.js`: dopo un ribilanciamento dei default usare "Reset to Defaults" e ricaricare.
+- I pulsanti `+` e `-` non devono ricalcolare le allerte: lo fa `updateCellAlerts()` in `main.js` al frame successivo. Se la cella ha lavoratori liberati automaticamente (cella urbanizzata, `freeWorkersFromUrbanizedCells` in `main.js`), l'assegnazione si aggiorna senza passare da questo script.
 - Il pannello non ha un pulsante "Salva preset" o "Carica preset".
 - Se si modifica la logica di assegnazione lavoratori, verificare che `settlement.localGatherers`, `pop.localWorkers` e `cell.assignedWorkers` siano sempre coerenti.
 - Se si aggiunge una nuova funzione chiamata da `main.js`, dichiararla prima dei listener per evitare errori di hoisting.

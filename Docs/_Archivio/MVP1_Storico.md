@@ -271,3 +271,47 @@ Obiettivo: chiudere la migrazione da pixel a km e definire il rapporto tra raggi
 - Nuovo D3: le scorte iniziali finiscono in circa un giorno, troppo presto per un playtest di 20-30 minuti. Assegnato al Batch 8.
 
 Decisioni correlate: voci dell'08/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-10 superati.
+
+### Batch 7 – Rigenerazione base del cibo e ribilanciamento (completato il 12/12/2026)
+
+Obiettivo: far recuperare densità alle celle nel tempo, così che il giocatore ruoti le aree di raccolta invece di esaurirle per sempre, e ribilanciare raccolta, consumo e scorte perché le spedizioni non rientrino subito e il loop possa durare 20-30 minuti.
+
+#### Implementato
+
+- Rigenerazione logistica della densità verso un tetto per cella (uguale alla densità iniziale), con delta time: lenta vicino a zero e vicino al tetto, massima a metà. Nessun cooldown né soglia minima. Agisce anche durante la raccolta e sulle celle delle spedizioni, non su quelle urbanizzate al 100%. Velocità di recupero e tetto si leggono cella per cella, in vista di terreno e clima.
+
+- Ribilanciamento dei valori di raccolta, consumo in raccolta e in viaggio, riduzione di densità per cibo, capacità per lavoratore e scorta iniziale (valori in `config.js`), con pareggio locale e pareggio delle spedizioni distinti. Assorbe D3.
+
+- Nuovi parametri `forageRegenRate` e `alertStepDensity`; eliminato `cellWarningThreshold`.
+
+- Allerte a quattro livelli (giallo, arancione, rosso, nero con contorno bianco) calcolate dal pareggio locale. In modalità mappa il triangolo sul settlement mostra il livello più grave. Messaggio temporaneo per rosso e nero, con conteggio se più celle peggiorano insieme.
+
+- Pannello della cella con previsioni che tengono conto di rigenerazione e urbanizzazione (equilibrio, limite di sfruttamento, resa giornaliera, tendenza, giorni al livello di riferimento, effetto di un lavoratore in più). Riepilogo del settlement con la capacità sostenibile del raggio locale. I calcoli sono funzioni per cella in `world.js`, separate dalla UI e sommabili.
+
+- Liberazione minima dei lavoratori dalle celle totalmente urbanizzate (vedi deviazioni).
+
+- Strumenti nuovi: `tools/dev-server.js` e `.claude/launch.json`, per eseguire i test funzionali nel browser integrato.
+
+- Pipeline: primo batch con test funzionali eseguiti dal Programmatore e test di gameplay di Davide e Designer; introdotti i messaggi di passaggio tra le chat e il modello del task sempre presente nel file.
+
+#### Deviazioni dal task
+
+- Liberazione dei lavoratori da celle totalmente urbanizzate: aggiunta fuori task, approvata da Davide. Mancano il banner e la liberazione per le celle uscite dal raggio locale (backlog, voce 7).
+
+- Le allerte contano solo per celle con lavoratori dentro il raggio locale: fuori raggio non possono esserci lavoratori locali, le celle delle spedizioni non hanno allerta e quelle totalmente urbanizzate nemmeno.
+
+- Il messaggio di allerta compare anche assegnando un lavoratore a una cella già rossa o nera, e i suoi testi sono in inglese.
+
+- Nel Game Design il passo delle allerte si chiamava `alertStep`: riallineato a `alertStepDensity`.
+
+- Il test funzionale 3 (equilibrio con 2 lavoratori) si verifica velocizzando il tempo, perché in gioco la convergenza è molto lenta.
+
+#### Bug e osservazioni
+
+- Chiusi: B6 (urbanizzazione nelle previsioni) e B8 (triangolo che restava senza lavoratori). D3 ribilanciato, da verificare nel playtest M1.
+- Nuovo B10: `findBestCell` accetta celle sotto il pareggio delle spedizioni; se restano solo celle povere la spedizione arriva e rientra subito. Osservato nel codice, non provato in gioco. Assegnato al Batch 8 insieme a B2.
+- Nuovo D4: i test di gameplay 2 (ritmo di recupero) e 4 (pressione sul territorio, D3) sono stati giudicati prematuri e rimandati al playtest M1. La capacità sostenibile del raggio locale è circa 128 cibo al giorno contro un consumo di 10: con la popolazione iniziale il territorio non crea pressione.
+- Da fare nel Batch 8, deciso alla chiusura: previsioni riferite al livello nero (non al rosso) e nuova etichetta per la tendenza al giorno.
+- Rientro delle spedizioni al pareggio: verificato forzando le densità, da osservare in gioco.
+
+Decisioni correlate: voci dell'11/12/2026 e del 12/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-11 superati (Programmatore). Test di gameplay 1, 3 e 5 superati (Davide); 2 e 4 rimandati al playtest M1.

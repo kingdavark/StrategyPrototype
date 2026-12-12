@@ -70,6 +70,18 @@ Restituisce il raggio del settlement in km: `sqrt(getSettlementAreaKm2(populatio
 
 Restituisce il raggio del settlement in pixel: `getSettlementRadiusKm(population) * pixelsPerKm`.
 
+### getLocalBreakEvenDensity()
+
+Restituisce il pareggio locale: `foodConsumptionPerPersonPerDay / (baseGatherRate * dayLengthSeconds)`. È la densità sotto cui un lavoratore al settlement non nutre nemmeno sé stesso. È la base dei livelli di allerta (`getAlertLevelDensities`).
+
+### getExpeditionBreakEvenDensity()
+
+Restituisce il pareggio delle spedizioni: `getGatheringConsumptionPerSec() / baseGatherRate`. È la densità sotto cui raccogliere costa più cibo di quanto ne dà: è il confronto della condizione di ritorno 3 in `units.js`, che però lo calcola per conto proprio (la funzione è un riferimento per bilanciamento e dati).
+
+### getAlertLevelDensities()
+
+Restituisce le soglie assolute di allerta come oggetto `{ black, red, orange, yellow }`: nero = pareggio locale `P`, rosso = `P + alertStepDensity`, arancione = `P + 2 * alertStepDensity`, giallo = `P + 3 * alertStepDensity`. Una cella è sotto un livello se la sua densità è minore della soglia. Cambiando raccolta o consumo, le soglie si spostano da sole. Usata da `getCellAlertLevel` (`world.js`) e dalle previsioni (`main.js`, livello rosso).
+
 ## Parametri base in GameConfig
 
 Ogni parametro è modificabile a runtime tramite la console o il pannello di debug. I valori stanno solo in `config.js`: questo documento non li riporta, per evitare che diventino obsoleti. Per ogni parametro sono indicati unità di misura e uso.
@@ -89,6 +101,9 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
 
 - **`densityReductionPerFood`** (densità rimossa per unità di cibo raccolta)  
   Determina quanto velocemente le celle si esauriscono. L'inverso è il cibo totale contenuto in una cella a densità 1.0.
+
+- **`forageRegenRate`** (frazione del tetto della cella al giorno di gioco)  
+  Velocità di recupero `r` della rigenerazione logistica della densità verso il tetto della cella (`forageDensityMax`). Letta cella per cella tramite `getCellRegenRate(cell)` in `world.js`. Entra anche nelle formule di sostenibilità (equilibrio, limite di sfruttamento, resa massima) e nelle previsioni della cella.
 
 ### Geometria griglia (esagonale)
 
@@ -179,8 +194,8 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
 
 ### Gestione informazioni
 
-- **`cellWarningThreshold`** (densità 0..1)  
-  Soglia sotto la quale una cella con lavoratori locali è considerata "in esaurimento" e riceve l'avviso persistente. È anche la soglia usata dalle previsioni "to 25%" nei pannelli informativi.
+- **`alertStepDensity`** (densità 0..1)  
+  Passo tra i quattro livelli di allerta delle celle con lavoratori (giallo, arancione, rosso, nero). I livelli sono assoluti e partono dal pareggio locale: vedi `getAlertLevelDensities()`. Sostituisce il vecchio `cellWarningThreshold`, eliminato (un valore salvato in `localStorage` con quella chiave viene ignorato). Il livello rosso è il riferimento delle previsioni nel pannello della cella.
 
 ## Dipendenze in ingresso
 
@@ -205,3 +220,4 @@ Nessuna. Questo script non chiama altri moduli.
 - Modifiche a questo file possono impattare tutti gli altri script, perché tutti leggono da `GameConfig`.
 - Quando si aggiunge un parametro che influenza la fisica (es. velocità, consumi), aggiornare la sezione "Parametri GameConfig usati" dei documenti Technical degli script coinvolti.
 - La persistenza della configurazione usa `localStorage`: i valori vengono salvati solo al click di "Apply & Reload" (in `debug.js`) e applicati all'avvio. `GameConfigDefaults` non va modificato a runtime.
+- I valori salvati nel browser prevalgono sui default di `config.js`: dopo aver cambiato i default (per esempio nel ribilanciamento) bisogna usare "Reset to Defaults" e ricaricare la pagina.

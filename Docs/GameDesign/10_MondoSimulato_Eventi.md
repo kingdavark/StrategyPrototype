@@ -8,6 +8,8 @@ Questo documento descrive i sistemi di simulazione del mondo: clima e stagioni, 
 
 - Il clima e le stagioni influenzano la produttività agricola, la rigenerazione delle risorse e la migrazione animale.
 
+- Terreno, clima e stagioni modificheranno il tetto di densità e la velocità di recupero delle celle (vedi `02_Mappa_Risorse.md`, "Rigenerazione base delle risorse"). Sviluppi possibili: lande desolate (celle esaurite che non ripartono, o la cui ripartenza dipende dalle celle vicine) ed eventi che forzano la densità a zero.
+
 - Non ancora implementato nel prototipo.
 
 ## Migrazioni

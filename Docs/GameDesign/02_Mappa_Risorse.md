@@ -41,6 +41,7 @@ Ogni esagono è un oggetto con le seguenti proprietà:
 - `cx`, `cy`: coordinate dell'esagono nella griglia (colonna, riga); il centro in pixel si ricava da queste
 - `entities`: array di entità mobili attualmente in questo esagono
 - `forageDensity`: densità di vegetazione raccoglibile (0..1)
+- tetto di `forageDensity` (0..1): densità massima a cui la cella può rigenerarsi. Per ora coincide con la densità iniziale della cella; in futuro dipenderà dal terreno (vedi "Rigenerazione base delle risorse").
 - `forestDensity`: densità di alberi (0..1). Futuro.
 - `smallGameDensity`: densità di piccola fauna terrestre (0..1). Futuro.
 - `fishDensity`: densità di pesci (0..1, solo esagoni d'acqua). Futuro.
@@ -58,12 +59,12 @@ Ogni esagono è un oggetto con le seguenti proprietà:
 | Layer                    | Proprietà          | Descrizione                                                             |
 | ------------------------ | ------------------ | ----------------------------------------------------------------------- |
 | Foresta                  | `forestDensity`    | Densità di alberi. Ridotta dal taglio, rigenerazione lenta.             |
-| Vegetazione raccoglibile | `forageDensity`    | Bacche, erbe, radici. Ridotta dalla raccolta, rigenerazione stagionale. |
+| Vegetazione raccoglibile | `forageDensity`    | Bacche, erbe, radici. Ridotta dalla raccolta, si rigenera verso il tetto della cella. |
 | Piccola fauna terrestre  | `smallGameDensity` | Conigli, uccelli. Ridotta dalla caccia, rigenerazione continua.         |
 | Pesci                    | `fishDensity`      | Disponibile solo in esagoni d'acqua. Ridotto dalla pesca.               |
 | Fertilità                | `fertility`        | Per uso futuro (agricoltura).                                           |
 
-Nel prototipo attuale è implementato solo `forageDensity`, senza rigenerazione.
+Nel prototipo attuale sono implementati `forageDensity` e il suo tetto, con la rigenerazione.
 
 ---
 
@@ -93,7 +94,7 @@ Nel codice attuale è implementata solo la vegetazione raccoglibile; le altre ri
 
 - **Layer:** `forageDensity`
 - **Sfruttamento:** raccolta manuale, riduce la densità solo dell'esagono esatto in cui lavorano i lavoratori.
-- **Rigenerazione:** stagionale o continua lenta (semplificata per MVP). *Da implementare (Batch 7).*
+- **Rigenerazione:** continua e lenta verso il tetto della cella (vedi "Rigenerazione base delle risorse").
 - **Risorsa prodotta:** cibo vegetale.
 - **Sviluppo futuro:** propedeutico all'agricoltura.
 
@@ -187,7 +188,7 @@ dove `d` è la distanza tra il centro dell'esagono e il centro del settlement.
 ### Effetti
 
 - `urbanizedFraction = 0`: esagono completamente libero, raccolta al 100%.
-- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile. I lavoratori eventualmente assegnati vengono liberati con un avviso. *Da implementare: oggi i lavoratori restano assegnati e compare solo un messaggio in console.*
+- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile e senza rigenerazione. I lavoratori eventualmente assegnati vengono liberati con un avviso. Nota sul codice attuale: la liberazione c'è (messaggio temporaneo e messaggio in console), ma senza banner.
 - Valori intermedi: il cibo totale disponibile è proporzionale all'area libera; a parità di cibo raccolto, la densità cala più rapidamente (vedi le formule di riduzione sopra).
 
 Il valore va ricalcolato solo quando cambia la popolazione del settlement, non ogni frame.
@@ -196,12 +197,34 @@ Il valore va ricalcolato solo quando cambia la popolazione del settlement, non o
 
 ## Rigenerazione base delle risorse
 
-*Da implementare (Batch 7).*
+La vegetazione raccoglibile si rigenera lentamente verso un tetto. Il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo.
 
-- Gli esagoni con `forageDensity` si rigenerano lentamente nel tempo.
-- Un'area completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
-- Meccanica: il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo.
-- Nota: la rigenerazione attuale è semplificata e temporanea. In futuro sarà legata alla tipologia di terreno e seguirà una curva di crescita più realistica (più rapida a densità più alte).
+### Regola
+
+- Ogni esagono ha un tetto `T`, uguale alla sua densità iniziale. Un esagono con tetto zero resta a zero.
+- La crescita della densità `D` al giorno è: `r * D * (1 - D/T)`, dove `r` è la velocità di recupero (frazione al giorno, un solo valore per tutte le celle, in `config.js`).
+- Applicazione con delta time: `D = D + r * D * (1 - D/T) * (deltaSec / dayLengthSeconds)`. Il risultato non dipende dal numero di frame. `D` non supera mai `T`.
+- Due fattori con due effetti. `D` fa sì che una cella quasi esaurita ricresca molto lentamente (e una cella a zero esatto non riparta). `(1 - D/T)` fa da freno vicino al tetto, così la densità non lo supera. La crescita è massima a metà del tetto, dove vale `r/4` del tetto al giorno.
+- In percentuale del proprio tetto, tutte le celle seguono la stessa curva: i tempi di recupero sono uguali per tutte. In valore assoluto, una cella ricca rigenera più cibo di una povera.
+- Tempo per passare da `D1` a `D2` senza raccolta: `t = (1/r) * ln[ D2 * (T - D1) / (D1 * (T - D2)) ]` giorni.
+- Nessun cooldown e nessuna soglia minima: la densità può tendere a zero senza raggiungerlo. Solo eventi futuri potranno forzare lo zero.
+- La rigenerazione agisce sempre, anche mentre i lavoratori raccolgono e anche sulle celle delle spedizioni. Eccezione: le celle con `urbanizedFraction = 1` non si rigenerano (sotto l'insediamento non cresce nulla).
+- `r` e il tetto vanno letti cella per cella, anche se oggi `r` è unico: in futuro terreno e clima li modificheranno.
+- Equilibrio con la raccolta, limite di sfruttamento e resa sostenibile: vedi `03_RaccoltaCibo.md`.
+
+### Obiettivo di bilanciamento
+
+A parità di tecnologia, più cresce la popolazione e più crescono i suoi bisogni, più il giocatore è costretto a sfruttare le risorse oltre il loro ritmo di rigenerazione, fino a dover ampliare il territorio, migrare o innovare. La crescita della popolazione è prevista per M3: in M1 la pressione si ottiene alzando la popolazione iniziale dal pannello debug.
+
+### Sviluppi futuri
+
+Esempi indicativi, non valori decisi.
+
+- **Tetto da terreno**: il tetto massimo è 1, moltiplicato per un modificatore del terreno (per esempio deserto con tetto basso, pianura con acqua con tetto alto). Oggi il tetto è la densità iniziale della cella.
+- **Velocità di recupero da terreno e clima**: terreno, clima e stagioni modificheranno `r` (la forma della curva resta questa).
+- **Lande desolate**: una cella esaurita potrebbe non ripartire, oppure la ripartenza potrebbe dipendere dalle celle vicine.
+- **Eventi** che forzano la densità a zero.
+- **Strumenti di mappa** (M2): chi imposta la densità di una cella deve impostarne anche il tetto.
 
 ---
 
@@ -243,4 +266,4 @@ La scelta della scala per il prototipo è **fissa a 1 km²**. La scala variabile
 - Il raggio locale del settlement è mostrato come **poligono esagonale giallo**: vengono evidenziati solo i lati esterni delle celle incluse (quelle il cui centro cade entro il raggio locale), formando un unico contorno che racchiude esattamente le celle sfruttabili. Nessun lato interno tra due celle incluse viene disegnato.
 - L'area occupata dal settlement resta un **cerchio marrone** e non assume forma esagonale. Le celle che contengono il settlement non ricevono alcun bordo marrone: la loro appartenenza al settlement è comunicata solo dal cerchio visivo.
 - I numeri sopra gli esagoni indicano i lavoratori assegnati.
-- I triangoli rossi persistenti indicano esagoni sotto soglia.
+- I triangoli persistenti, in quattro colori (giallo, arancione, rosso, nero), indicano esagoni con lavoratori sotto i livelli di allerta (vedi `03_RaccoltaCibo.md`).

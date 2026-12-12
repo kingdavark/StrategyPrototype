@@ -31,7 +31,8 @@ let speedText; // UI text for current simulation speed
 let selectedLocalCell = null;   // grid cell selected for local worker assignment
 let gameState = 'map';        // 'map' or 'settlement'
 let cellWorkerTexts = {};       // map "cx,cy" -> Phaser.Text for worker count overlay
-let warningCells = [];
+let warningCells = [];               // cells in alert: array of { cx, cy, level } (rebuilt by updateCellAlerts)
+let worstAlertLevel = 0;             // most severe alert level among warningCells (0 none .. 4 black)
 let warningGraphics;
 let lastSettlementPopulation = -1;   // cached population, to recompute urbanized fractions only on change
 let settlementLabel = null;          // "SETTLEMENT" text, created once to avoid per-frame accumulation
@@ -72,11 +73,12 @@ function enableDebugClick(scene) {
             if (cx >= 0 && cx < GRID_COLS && cy >= 0 && cy < GRID_ROWS) {
                 const cellData = getCell(cx, cy);
                 const density = cellData.forageDensity;
-                console.log(`Cell (${cx}, ${cy}) - Forage Density: ${density.toFixed(4)}`);
+                const densityMax = cellData.forageDensityMax;
+                console.log(`Cell (${cx}, ${cy}) - Forage Density: ${density.toFixed(4)} (max ${densityMax.toFixed(4)})`);
                 const infoText = scene.add.text(
                     pointer.x + 15,
                     pointer.y - 15,
-                    `Cell: ${cx}, ${cy}\nForage: ${(density * 100).toFixed(1)}%`,
+                    `Cell: ${cx}, ${cy}\nForage: ${(density * 100).toFixed(1)}% (max ${(densityMax * 100).toFixed(1)}%)`,
                     {
                         fontSize: '12px',
                         fill: '#ffffff',
@@ -722,6 +724,37 @@ function updateCellWorkerLabels() {
     }
 }
 
+// Free the local workers of cells fully covered by the settlement: they cannot gather there.
+// Workers go back to the unassigned population (same bookkeeping as the "-" button in debug.js).
+// Minimal version: no banner yet (see STATO.md).
+function freeWorkersFromUrbanizedCells() {
+    let freedWorkers = 0;
+    let freedCells = 0;
+    const pop = settlement.pops.find(p => p.type === 'gatherer');
+    for (let cy = 0; cy < GRID_ROWS; cy++) {
+        for (let cx = 0; cx < GRID_COLS; cx++) {
+            const cell = getCell(cx, cy);
+            if (cell.assignedWorkers > 0 && cell.urbanizedFraction >= 1) {
+                const n = cell.assignedWorkers;
+                cell.assignedWorkers = 0;
+                settlement.unassignedPopulation += n;
+                settlement.localGatherers -= n;
+                if (pop) {
+                    pop.totalWorkers -= n;
+                    pop.localWorkers -= n;
+                }
+                freedWorkers += n;
+                freedCells++;
+                console.warn(`Cell (${cx},${cy}) fully urbanized: ${n} local workers freed.`);
+            }
+        }
+    }
+    if (freedWorkers > 0) {
+        updateCellWorkerLabels();
+        showTempMessage(`${freedWorkers} worker${freedWorkers > 1 ? 's' : ''} freed: ${freedCells > 1 ? freedCells + ' cells' : 'cell'} fully urbanized`);
+    }
+}
+
 function updateLocalGathering(deltaSec) {
     for (let cy = 0; cy < GRID_ROWS; cy++) {
         for (let cx = 0; cx < GRID_COLS; cx++) {
@@ -730,15 +763,8 @@ function updateLocalGathering(deltaSec) {
                 const center = cellToWorld(cx, cy);
                 if (isInsideLocalRadius(center.x, center.y)) {
                     const urbanized = cell.urbanizedFraction || 0;
-                    // Fully urbanized cell: no gathering. Worker freeing (full logic) comes later; log for now.
-                    if (urbanized >= 1) {
-                        if (!cell.urbanizationWarningShown) {
-                            cell.urbanizationWarningShown = true;
-                            console.warn(`Cell (${cx},${cy}) fully urbanized; local workers would be freed.`);
-                        }
-                        continue;
-                    }
-                    if (cell.urbanizationWarningShown) cell.urbanizationWarningShown = false;
+                    // Fully urbanized cell: no gathering (its workers are freed by freeWorkersFromUrbanizedCells)
+                    if (urbanized >= 1) continue;
 
                     const density = cell.forageDensity;
                     if (density > 0) {
@@ -749,25 +775,79 @@ function updateLocalGathering(deltaSec) {
                         const reduction = gathered * GameConfig.densityReductionPerFood / (1 - urbanized);
                         reduceCellDensity(cell, reduction);
                     }
-                    // Check warning threshold
-                    if (cell.forageDensity < GameConfig.cellWarningThreshold) {
-                        if (!cell.warningShown) {
-                            cell.warningShown = true;
-                            console.warn(`Cell (${cx},${cy}) below warning threshold`);
-                        }
-                        if (!warningCells.includes(`${cx},${cy}`)) {
-                            warningCells.push(`${cx},${cy}`);
-                        }
-                    } else {
-                        if (cell.warningShown) {
-                            cell.warningShown = false;
-                        }
-                        const index = warningCells.indexOf(`${cx},${cy}`);
-                        if (index > -1) warningCells.splice(index, 1);
-                    }
                 }
             }
         }
+    }
+}
+
+// Recompute the alert level of every cell (0 none, 1 yellow, 2 orange, 3 red, 4 black).
+// A cell is in alert if it has local workers inside the local radius and its density is under an alert level.
+// Runs on all cells every update, so the alert disappears by itself when workers are removed or the cell recovers.
+// Shows a temporary message when a cell worsens to red or black.
+function updateCellAlerts() {
+    const alerts = [];
+    const severe = [];   // cells that just worsened to red or black
+    let worst = 0;
+    for (let cy = 0; cy < GRID_ROWS; cy++) {
+        for (let cx = 0; cx < GRID_COLS; cx++) {
+            const cell = getCell(cx, cy);
+            let level = 0;
+            if (cell.assignedWorkers > 0) {
+                const center = cellToWorld(cx, cy);
+                if (isInsideLocalRadius(center.x, center.y)) level = getCellAlertLevel(cell);
+            }
+            const previous = cell.alertLevel;
+            cell.alertLevel = level;
+            if (level > 0) {
+                alerts.push({ cx: cx, cy: cy, level: level });
+                if (level > worst) worst = level;
+                if (!cell.warningShown) {
+                    cell.warningShown = true;
+                    console.warn(`Cell (${cx},${cy}) in alert (level ${level})`);
+                }
+                if (level >= 3 && level > previous) severe.push({ cx: cx, cy: cy, level: level });
+            } else {
+                cell.warningShown = false;
+            }
+        }
+    }
+    warningCells = alerts;
+    worstAlertLevel = worst;
+
+    if (severe.length === 1) {
+        const s = severe[0];
+        showTempMessage(`Cell (${s.cx}, ${s.cy}) in ${s.level === 4 ? 'black' : 'red'} alert`);
+    } else if (severe.length > 1) {
+        showTempMessage(`${severe.length} cells in alert`);
+    }
+}
+
+// Sustainable capacity of the local area: sum of the maximum sustainable yield (food/day)
+// of the cells inside the local radius. To compare with the daily consumption.
+function getLocalSustainableCapacity() {
+    let total = 0;
+    for (let cy = 0; cy < GRID_ROWS; cy++) {
+        for (let cx = 0; cx < GRID_COLS; cx++) {
+            const center = cellToWorld(cx, cy);
+            if (isInsideLocalRadius(center.x, center.y)) {
+                total += getCellMaxSustainableYield(getCell(cx, cy));
+            }
+        }
+    }
+    return total;
+}
+
+const ALERT_COLORS = { 1: 0xffdd00, 2: 0xff8800, 3: 0xff0000, 4: 0x000000 };   // yellow, orange, red, black
+const ALERT_NAMES = { 1: 'Yellow', 2: 'Orange', 3: 'Red', 4: 'Black' };
+
+// Alert triangle with its apex at (x, y). Black gets a light outline to stay readable.
+function drawAlertTriangle(x, y, level) {
+    warningGraphics.fillStyle(ALERT_COLORS[level], 1);
+    warningGraphics.fillTriangle(x, y, x - 5, y - 10, x + 5, y - 10);
+    if (level === 4) {
+        warningGraphics.lineStyle(1, 0xffffff, 1);
+        warningGraphics.strokeTriangle(x, y, x - 5, y - 10, x + 5, y - 10);
     }
 }
 
@@ -775,18 +855,14 @@ function updateWarningIndicators() {
     if (!warningGraphics) return;
     warningGraphics.clear();
     if (gameState === 'settlement') {
-        for (const key of warningCells) {
-            const [cx, cy] = key.split(',').map(Number);
-            const center = cellToWorld(cx, cy);
-            const x = center.x;
-            const y = center.y - 10;
-            warningGraphics.fillStyle(0xff0000, 1);
-            warningGraphics.fillTriangle(x, y, x - 5, y - 10, x + 5, y - 10);
+        for (const w of warningCells) {
+            const center = cellToWorld(w.cx, w.cy);
+            drawAlertTriangle(center.x, center.y - 10, w.level);
         }
     } else {
-        if (warningCells.length > 0) {
-            warningGraphics.fillStyle(0xff0000, 1);
-            warningGraphics.fillTriangle(settlement.x, settlement.y - 20, settlement.x - 5, settlement.y - 30, settlement.x + 5, settlement.y - 30);
+        // Map mode: one triangle on the settlement, with the most severe level
+        if (worstAlertLevel > 0) {
+            drawAlertTriangle(settlement.x, settlement.y - 20, worstAlertLevel);
         }
     }
 }
@@ -807,6 +883,38 @@ function updateSpeedText() {
     }
 }
 
+// ---- Formatting helpers for the info panel (display only; the calculations are in world.js) ----
+
+function formatPercent(density) {
+    return (density * 100).toFixed(1) + '%';
+}
+
+function formatNumber(value, digits) {
+    return (value === null || value === undefined || !isFinite(value)) ? '-' : value.toFixed(digits);
+}
+
+// Daily density trend with an arrow (up, down, or "=" at absolute equilibrium) and the change in percentage points per day
+function formatCellTrend(cell, workers) {
+    const pp = getCellDailyTrend(cell, workers) * 100;
+    const arrow = Math.abs(pp) < 1e-6 ? '=' : (pp > 0 ? '↑' : '↓');
+    return `Trend: ${arrow} ${pp >= 0 ? '+' : ''}${pp.toFixed(2)} pp/day`;
+}
+
+// Equilibrium density with w workers, or "depletes" if the cell tends to zero
+function formatCellEquilibrium(cell, workers) {
+    const a = getCellNetRate(cell, workers);
+    if (a === null) return '-';
+    return a > 0 ? formatPercent(getCellEquilibrium(cell, workers)) : 'depletes';
+}
+
+// Text for the forecast returned by getCellDaysToDensity
+function formatForecast(forecast) {
+    if (forecast.type === 'days') return forecast.days.toFixed(1);
+    if (forecast.type === 'stabilizes') return `stabilizes at ${formatPercent(forecast.equilibrium)}`;
+    if (forecast.type === 'below') return 'already below red level';
+    return '-';
+}
+
 //Info text tha appears when clicking on the settlement
 function updateInfoText() {
     if (!infoText) return;
@@ -820,65 +928,31 @@ function updateInfoText() {
         if (!exp.useAssignedArea) str += '\n[AUTO]';
     } else if (selectedLocalCell && gameState === 'settlement') {
         const cell = getCell(selectedLocalCell.cx, selectedLocalCell.cy);
-        const density = cell.forageDensity;
         const workers = cell.assignedWorkers;
-        const baseRate = GameConfig.baseGatherRate;
-        const reductionPerFood = GameConfig.densityReductionPerFood;
-
-        // Food remaining until thresholds
-        const foodTo25 = Math.max(0, (density - GameConfig.cellWarningThreshold) / reductionPerFood);
-        // Total food remaining, scaled by the free (non-urbanized) area
-        const ciboTotale = density / reductionPerFood * (1 - cell.urbanizedFraction);
-
-        // Rate of density reduction per second with current workers
-        const k = workers * baseRate * reductionPerFood;
-        // Days to threshold 0.25 (using exponential decay approximation)
-        let daysTo25 = 0;
-        if (workers > 0 && density > 0) {
-            if (density > GameConfig.cellWarningThreshold) {
-                daysTo25 = (-Math.log(GameConfig.cellWarningThreshold / density) / k) / GameConfig.dayLengthSeconds;
-            }
-        }
-
-        // With one extra worker
-        const k2 = (workers + 1) * baseRate * reductionPerFood;
-        let daysTo25_extra = 0;
-        if (workers + 1 > 0 && density > 0) {
-            if (density > GameConfig.cellWarningThreshold) {
-                daysTo25_extra = (-Math.log(GameConfig.cellWarningThreshold / density) / k2) / GameConfig.dayLengthSeconds;
-            }
-        }
-        const reducedDays25 = Math.max(0, daysTo25 - daysTo25_extra);
-
-        // Daily increase if adding one worker
-        const increasePerDay = baseRate * density * GameConfig.dayLengthSeconds;
-
-        str = `Cell (${selectedLocalCell.cx}, ${selectedLocalCell.cy})\n` +
-              `Density: ${(density * 100).toFixed(1)}%\n` +
+        const header = `Cell (${selectedLocalCell.cx}, ${selectedLocalCell.cy})\n` +
+              `Density: ${formatPercent(cell.forageDensity)} (max ${formatPercent(cell.forageDensityMax)})\n` +
               `Workers: ${workers}\n` +
               `Urbanized: ${(cell.urbanizedFraction * 100).toFixed(1)}%\n` +
-              `Food gathered daily: ${cell.gatheredDaily.toFixed(1)}\n` +  // uso daily
-              `Total food remaining: ${ciboTotale.toFixed(1)}\n` +
-              `Food remaining to 25%: ${foodTo25.toFixed(1)}\n` +
-              `Days to 25%: ${workers > 0 ? daysTo25.toFixed(1) : '∞'}\n` +
-              `+1 worker food/day: ${increasePerDay.toFixed(1)}\n` +
-              `Days reduced to 25% if +1 worker: ${workers > 0 ? reducedDays25.toFixed(1) : '--'}`;
+              `Food gathered daily: ${cell.gatheredDaily.toFixed(1)}`;
+        if (!isCellProductive(cell)) {
+            // Fully urbanized (no gathering, no regrowth) or cap 0: no forecasts
+            str = header + (cell.urbanizedFraction >= 1 ? '\nFully urbanized: no gathering or regrowth' : '\nNo regrowth (cap 0)');
+        } else {
+            const redLevel = getAlertLevelDensities().red;
+            str = header + '\n' + formatCellTrend(cell, workers) +
+                  (cell.alertLevel > 0 ? `\nAlert: ${ALERT_NAMES[cell.alertLevel]}` : '') +
+                  `\nEquilibrium: ${formatCellEquilibrium(cell, workers)}` +
+                  `\nExploitation limit: ${formatNumber(getCellExploitLimit(cell), 1)} workers` +
+                  `\nEquilibrium yield/day: ${formatNumber(getCellEquilibriumYield(cell, workers), 1)}` +
+                  `\nDays to red: ${formatForecast(getCellDaysToDensity(cell, workers, redLevel))}` +
+                  `\nWith +1 worker:` +
+                  `\n  Extra food/day: ${formatNumber(getCellExtraWorkerYield(cell), 1)}` +
+                  `\n  Equilibrium: ${formatCellEquilibrium(cell, workers + 1)}` +
+                  `\n  Days to red: ${formatForecast(getCellDaysToDensity(cell, workers + 1, redLevel))}`;
+        }
     } else if (settlementSelected && gameState === 'settlement') {
         // Settlement summary
-        // Settlement summary
-        let foodTo25Total = 0;
-        let foodTo0Total = 0;
-        for (let cy = 0; cy < GRID_ROWS; cy++) {
-            for (let cx = 0; cx < GRID_COLS; cx++) {
-                const cell = getCell(cx, cy);
-                const center = cellToWorld(cx, cy);
-                if (isInsideLocalRadius(center.x, center.y)) {
-                    const d = cell.forageDensity;
-                    foodTo25Total += Math.max(0, (d - GameConfig.cellWarningThreshold) / GameConfig.densityReductionPerFood);
-                    foodTo0Total += d / GameConfig.densityReductionPerFood;
-                }
-            }
-        }
+        const sustainableCapacity = getLocalSustainableCapacity();
 
         // Gatherer pop stats
         let gathererPop = settlement.pops.find(p => p.type === 'gatherer');
@@ -891,8 +965,7 @@ function updateInfoText() {
               `Unassigned: ${settlement.unassignedPopulation}\n` +
               `Gathered daily: ${settlement.gatheredDaily.toFixed(1)}\n` +
               `Consumed daily: ${settlement.consumedDaily.toFixed(1)}\n` +
-              `Food remaining (to 25%): ${foodTo25Total.toFixed(1)}\n` +
-              `Food remaining (to 0%): ${foodTo0Total.toFixed(1)}\n` +
+              `Sustainable capacity (local area): ${sustainableCapacity.toFixed(1)} food/day\n` +
               `Gatherers:\n` +
               `  Local: ${localGatherers}\n` +
               `  Expeditions: ${expeditionGatherers}\n` +
@@ -920,7 +993,10 @@ function update(time, delta) {
     }
 
     for (const exp of expeditions) exp.update(deltaSec);
-    updateLocalGathering(deltaSec);    
+    freeWorkersFromUrbanizedCells();
+    updateLocalGathering(deltaSec);
+    updateForageRegeneration(deltaSec);   // all cells, also those being gathered
+    updateCellAlerts();                   // after gathering and regrowth, so alerts reflect the new densities
 
     // Day cycle (uses GameConfig.dayLengthSeconds dynamically)
     dayAccumulator += deltaSec;

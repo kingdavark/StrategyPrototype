@@ -1,10 +1,10 @@
 # Task attuale
 
-Nessun batch in corso. Il prossimo batch verrà scritto qui dal Producer-Designer seguendo il modello sotto.
+Nessun batch in corso. Il prossimo batch verrà scritto qui dal Producer-Designer, copiando in questa posizione il modello in fondo al file.
 
 ---
 
-<!-- Modello: sostituire questa sezione quando si scrive un nuovo task -->
+<!-- MODELLO. Non modificare né cancellare questa parte. Per scrivere un nuovo task: copiare tutto il testo sotto questa riga in cima al file, al posto del task precedente o della scritta "Nessun batch in corso", e compilare solo la copia in cima. A fine batch, dopo l'archiviazione, togliere la copia compilata e rimettere in cima la scritta "Nessun batch in corso". -->
 
 # Batch <numero> – <titolo>
 
@@ -43,6 +43,14 @@ Cosa vede il giocatore, quali input usa, quale feedback riceve.
 
 Cosa NON va fatto in questo batch.
 
-## Test funzionali
+## Test funzionali (Programmatore)
 
-Prove da fare sul gioco, con il risultato atteso.
+Prove che esegue il Programmatore, in automatico dove possibile (anche velocizzando il tempo nel browser), con il risultato atteso. Il Programmatore riporta l'esito di ognuna: passato, fallito o non verificabile da lui.
+
+## Test di gameplay (Davide e Designer)
+
+Focus iniziale dei test di gioco, scritto dal Designer prima di passare il codice. Per ogni test: azioni da compiere, cosa osservare, quale risultato conferma l'ipotesi di design e quale la smentisce. Il Programmatore può suggerire controlli aggiuntivi; il criterio di giudizio dei nuovi test lo definisce il Designer.
+
+## Dati o stati utili per i test
+
+Valori da impostare dal pannello debug, celle o situazioni da usare, passi preliminari (per esempio "Reset to Defaults" e ricarica).

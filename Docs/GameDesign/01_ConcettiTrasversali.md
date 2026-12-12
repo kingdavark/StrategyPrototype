@@ -144,7 +144,7 @@ Anche dati come felicità, scorte o produzione sono mediati da chi li riporta.
 - Esagoni colorati in base alla densità.
 - Raggio locale mostrato come bordo esterno giallo degli esagoni al confine.
 - Numeri sopra gli esagoni con lavoratori assegnati.
-- Triangoli rossi persistenti per esagoni sotto soglia.
+- Triangoli persistenti in quattro colori (giallo, arancione, rosso, nero) per esagoni con lavoratori sotto i livelli di allerta.
 - Banner notifiche in alto a destra, sotto eventuali menu, in colonna, dismissibili con click destro. *Non implementato.*
 
 ---

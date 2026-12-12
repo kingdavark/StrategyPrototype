@@ -41,7 +41,27 @@ La densità segue un decadimento esponenziale:
 
 La riduzione della densità avviene solo sull'esagono esatto su cui lavorano i lavoratori (riduzione puntuale).
 
-Se `urbanizedFraction = 1`, l'esagono è interamente coperto dal settlement: la raccolta è impossibile e i lavoratori eventualmente assegnati vengono liberati automaticamente con un avviso. *Da implementare: oggi la raccolta si ferma ma i lavoratori restano assegnati, con un solo messaggio in console.*
+Se `urbanizedFraction = 1`, l'esagono è interamente coperto dal settlement: la raccolta è impossibile e i lavoratori eventualmente assegnati vengono liberati automaticamente con un avviso. Nota sul codice attuale: i lavoratori vengono liberati subito, con un messaggio temporaneo e uno in console, ma senza banner (vedi "Avvisi per liberazione automatica dei lavoratori").
+
+---
+
+## Rigenerazione e sostenibilità
+
+La regola di rigenerazione è in `02_Mappa_Risorse.md`.
+
+Raccolta e rigenerazione agiscono insieme sulla stessa cella. Con `w` lavoratori, velocità di recupero `r` e tetto `T`:
+
+- Riduzione relativa di densità al giorno per lavoratore: `e = baseGatherRate * dayLengthSeconds * densityReductionPerFood / (1 - urbanizedFraction)`.
+- Velocità netta: `a = r - e * w`. La densità segue `dD/dt = a * D - (r/T) * D^2` (tempo in giorni).
+- Densità di equilibrio: `D* = T * a / r = T * (1 - e * w / r)`, se `a > 0`. Se `a <= 0` la cella tende a zero.
+- Limite di sfruttamento: `r / e` lavoratori. Oltre questo numero la cella si esaurisce.
+- Resa giornaliera all'equilibrio: `baseGatherRate * dayLengthSeconds * w * D*`.
+- Resa sostenibile massima di una cella (raggiunta con `r / (2e)` lavoratori): `T * r * (1 - urbanizedFraction) / (4 * densityReductionPerFood)`.
+- Capacità sostenibile del raggio locale: somma della resa sostenibile massima delle celle del raggio locale. Va confrontata con il consumo giornaliero. È un massimo teorico: richiede lavoratori distribuiti in modo ottimale. Se scende sotto il consumo, il territorio non basta più, qualunque sia la distribuzione dei lavoratori.
+- Pareggio locale: `foodConsumptionPerPersonPerDay / (baseGatherRate * dayLengthSeconds)`. È la densità sotto cui un lavoratore non nutre nemmeno sé stesso.
+- Pareggio delle spedizioni: `gatheringConsumptionPerSec / baseGatherRate` (vedi `04_Spedizioni.md`). Rispetto al pareggio locale è più alto, perché in raccolta una spedizione consuma più di una persona al settlement (`gatheringConsumptionMultiplier`).
+
+Questi valori sono dati di gioco calcolati dal sistema, non per forza mostrati al giocatore: in futuro potranno essere nascosti, stimati o sbloccati da tecnologia (vedi `09_UI.md`).
 
 ---
 
@@ -100,52 +120,44 @@ Spedizioni lunghe richiedono riposi più lunghi.
 
 ## Previsioni sugli esagoni
 
-Per ogni esagono selezionato (in modalità settlement) vengono calcolati:
+Per ogni esagono selezionato (in modalità settlement) con `w` lavoratori si usano `e`, `a` e `D*` della sezione precedente, `b = r / T` e `L` = livello nero di allerta (il pareggio locale `P`). Vengono calcolati:
 
-Cibo rimanente sfruttabile fino a soglia 25%:
+- Densità di equilibrio con i lavoratori attuali (`D*`). Se `a <= 0` la previsione dice che la cella si esaurisce.
+- Limite di sfruttamento della cella, in lavoratori (`r / e`).
+- Resa giornaliera all'equilibrio.
+- Giorni al livello nero, se `D > L` e ci sono lavoratori: `t = (1/a) * ln[ L * (a - b*D) / (D * (a - b*L)) ]`. Se `a = 0`: `t = (1/b) * (1/L - 1/D)`. Se l'equilibrio sta sopra `L`, il livello nero non viene raggiunto e la previsione dice "si stabilizza a X%". Senza lavoratori non c'è previsione. Il riferimento è il livello nero e non il rosso perché deriva dalle regole (sotto il pareggio locale un lavoratore raccoglie meno di quanto consuma) e non da un parametro di taratura.
+- Aumento di raccolta al giorno aggiungendo un lavoratore: `baseGatherRate * dayLengthSeconds * D`.
+- Con un lavoratore in più: nuova densità di equilibrio e nuovi giorni al livello nero.
+- Tendenza al giorno: variazione netta della densità, `a * D - b * D^2`, espressa sulla stessa scala percentuale con cui si mostra la densità (per esempio da 50% a 49,5% vale -0,5). L'etichetta a schermo deve rendere chiaro che riguarda la densità: la sigla "pp/day" non è abbastanza chiara.
 
-`foodTo25 = max(0, (density - cellWarningThreshold) / densityReductionPerFood * (1 - urbanizedFraction))`
+Le vecchie previsioni "cibo rimanente fino alla soglia", "cibo totale rimanente" e "giorni risparmiati con un lavoratore in più" sono eliminate: con la rigenerazione perdono significato.
 
-Cibo totale rimanente stimato:
+Regole di visualizzazione: le celle con tetto zero o totalmente urbanizzate non hanno previsioni. Senza lavoratori i giorni al livello nero sono un trattino. Se la densità è già sotto il livello nero, la previsione lo dice. La freccia "uguale" compare solo se la tendenza è praticamente nulla.
 
-`ciboTotale = density / densityReductionPerFood * (1 - urbanizedFraction)`
-
-Giorni al raggiungimento della soglia 25% con il ritmo attuale (tenendo conto del decadimento esponenziale della densità):
-
-`daysTo25 = -ln(cellWarningThreshold / density) / k`
-
-dove `k = workers * baseGatherRate * densityReductionPerFood / (1 - urbanizedFraction)`.
-
-(solo se `workers > 0` e `density > cellWarningThreshold`)
-
-Aumento di cibo raccolto al giorno aggiungendo un lavoratore (scalato per l'area libera):
-
-`increasePerDay = baseGatherRate * density * dayLengthSeconds * (1 - urbanizedFraction)`
-
-Giorni risparmiati per raggiungere la soglia se aggiungo un lavoratore:
-
-`k2 = (workers + 1) * baseGatherRate * densityReductionPerFood / (1 - urbanizedFraction)`
-`daysTo25_extra = -ln(cellWarningThreshold / density) / k2`
-`reducedDays25 = max(0, daysTo25 - daysTo25_extra)`
-
-Nota sul codice attuale: solo `ciboTotale` applica `(1 - urbanizedFraction)`; `foodTo25`, `k` e `increasePerDay` non lo applicano ancora. Con l'urbanizzazione attuale, quasi nulla, la differenza non si vede.
+Nota sul codice attuale: le previsioni usano ancora il livello rosso come riferimento e la tendenza ha l'etichetta "pp/day". Da correggere nel Batch 8.
 
 ---
 
 ## Avvisi di soglia
 
-- Soglia unica di avviso: `cellWarningThreshold` (valore in `config.js`; le etichette dell'interfaccia la chiamano «25%»).
-- Quando un esagono con lavoratori scende sotto la soglia, viene aggiunto alla lista `warningCells` e viene mostrato un indicatore persistente:
-  - In modalità settlement: triangolo rosso sopra l'esagono.
-  - In modalità mappa: triangolo rosso sopra il settlement.
-- L'indicatore rimane finché l'esagono non torna sopra soglia. Nel codice attuale resta anche se all'esagono vengono tolti tutti i lavoratori.
-- L'avviso in console viene emesso solo la prima volta che l'esagono scende sotto soglia.
+Sostituisce la soglia unica `cellWarningThreshold`, eliminata.
+
+- Quattro livelli sulla densità assoluta della cella, calcolati dal pareggio locale `P` (vedi "Rigenerazione e sostenibilità") e da un passo (`alertStepDensity`, in densità): nero sotto `P`, rosso sotto `P + passo`, arancione sotto `P + 2 * passo`, giallo sotto `P + 3 * passo`. Se cambiano raccolta o consumo, i livelli si spostano da soli.
+- Valgono solo per i lavoratori locali: una cella è in allerta se ha almeno un lavoratore e la densità è sotto uno dei livelli. Le celle totalmente urbanizzate e quelle fuori dal raggio locale (dove non ci sono lavoratori locali, comprese quelle delle spedizioni) non hanno allerta. Il controllo gira su tutte le celle, non solo su quelle con lavoratori. Se i lavoratori vengono tolti o la cella si riprende, l'allerta sparisce da sola (chiude B8).
+- Indicatore persistente: triangolo del colore del livello.
+  - In modalità settlement: sopra l'esagono.
+  - In modalità mappa: sopra il settlement, con il livello più grave tra le celle in allerta.
+- Messaggio temporaneo a schermo (stesso meccanismo del messaggio per il click nell'area locale, circa 3 secondi) quando una cella con lavoratori peggiora fino al livello rosso o nero. Se più celle peggiorano insieme, il messaggio è un conteggio (per esempio "3 celle in allerta"). Non ricompare finché il livello non peggiora di nuovo, e non compare quando la cella si riprende. Compare anche quando si assegna un lavoratore a una cella già in rosso o nero; per giallo e arancione non compare mai. Il messaggio in console alla prima entrata in allerta resta come strumento di debug.
+- Le soglie sono assolute: una cella con tetto basso (per esempio un deserto) con lavoratori sta di fatto sempre in allerta. Con l'arrivo dei terreni si potrà valutare se renderle relative al tetto.
+- Il riferimento delle previsioni è il livello nero (il pareggio locale), non il rosso: il rosso resta un avviso con margine.
+
+Nota sul codice attuale: i testi dei messaggi di allerta sono in inglese ("Cell (cx, cy) in red alert", "N cells in alert").
 
 ### Avvisi per liberazione automatica dei lavoratori
 
 Quando i lavoratori vengono liberati automaticamente (es. esagono totalmente urbanizzato, esagono fuori raggio dopo cambio velocità), viene mostrato un banner in alto a destra, sotto eventuali menu. Il banner è dismissibile con click destro.
 
-*Da implementare: nel codice attuale non ci sono banner e i lavoratori non vengono liberati. Gli esagoni urbanizzati smettono di produrre con un messaggio in console; quelli usciti dal raggio smettono di produrre senza avvisi.*
+Nota sul codice attuale (Batch 7): c'è solo una liberazione minima. I lavoratori di un esagono totalmente urbanizzato tornano subito non assegnati, con un messaggio temporaneo (lo stesso del clic destro nell'area locale) e uno in console. Mancano il banner dismissibile e la liberazione per gli esagoni usciti dal raggio locale dopo un cambio di velocità o di ore di cammino: quei lavoratori restano assegnati e fermi, senza avvisi.
 
 ---
 
@@ -171,6 +183,7 @@ Nel riepilogo del settlement e nelle info esagono vengono mostrati i valori dail
 
 - Popolazione: i lavoratori locali appartengono al Pop `gatherer` (se non esiste, viene creato al momento dell'assegnazione).
 - Mappa: la raccolta locale è limitata agli esagoni entro il raggio locale. Le spedizioni possono andare oltre.
+- Rigenerazione: tutte le celle recuperano densità nel tempo verso il proprio tetto (vedi `02_Mappa_Risorse.md`), anche mentre vengono sfruttate.
 - Tempo: il consumo giornaliero avviene a fine giornata; le spedizioni consumano in continuo.
 - Informazione: in futuro i dati su scorte e raccolto saranno offuscati o mediati da report.
 
@@ -182,5 +195,5 @@ Nel riepilogo del settlement e nelle info esagono vengono mostrati i valori dail
 - Bottoni `+` e `-` nel pannello `local-worker-panel` per assegnare/rimuovere lavoratori.
 - Sopra ogni esagono con lavoratori appare il numero di lavoratori.
 - Il raggio locale è visualizzato come bordo esterno giallo degli esagoni al confine (solo il lato esterno, per formare un unico poligono).
-- Triangoli rossi persistenti indicano esagoni sotto soglia.
+- Triangoli persistenti (giallo, arancione, rosso, nero) indicano esagoni con lavoratori sotto i livelli di allerta.
 - Banner di notifica in alto a destra per la liberazione automatica dei lavoratori. *Da implementare.*

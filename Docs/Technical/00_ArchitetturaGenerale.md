@@ -70,11 +70,11 @@ Phaser chiama `update(time, delta)` in `main.js` a ogni frame. Tutta la logica u
 1. **Tempo**: `TimeManager` calcola il delta di gioco (`delta reale * velocità`, 0 in pausa) e il tempo cumulativo `gameTimeSec`.
 2. **Urbanizzazione**: se la popolazione del settlement è cambiata, vengono ricalcolate le frazioni urbanizzate delle celle.
 3. **Spedizioni**: ogni spedizione aggiorna la propria macchina a stati (viaggio, raccolta, rientro, riposo). La raccolta è continua: non ha una durata fissa, prosegue finché scatta una condizione di rientro. Dettagli in `03_Units.md`.
-4. **Raccolta locale**: le celle con lavoratori assegnati entro il raggio locale producono cibo in modo continuo.
+4. **Raccolta locale, rigenerazione e allerte**: le celle totalmente urbanizzate liberano i loro lavoratori; le celle con lavoratori assegnati entro il raggio locale producono cibo in modo continuo; tutte le celle si rigenerano verso il tetto; poi si ricalcolano le allerte.
 5. **Ciclo giorno**: ogni `dayLengthSeconds` di tempo di gioco la popolazione consuma cibo dalle scorte del settlement e vengono aggiornati i contatori giornalieri. Le scorte non scendono sotto 0 e, allo stato attuale, restare senza cibo non ha conseguenze.
 6. **Interfaccia e disegno**: pannelli e mappa vengono aggiornati e ridisegnati.
 
-La rigenerazione delle risorse non è ancora implementata (prevista nel Batch 7).
+La rigenerazione della vegetazione raccoglibile è implementata (`updateForageRegeneration` in `world.js`, logistica verso il tetto per cella, chiamata ogni frame da `main.js`). Allerte a quattro livelli, previsioni della cella e capacità sostenibile sono calcolate da funzioni separate dalla visualizzazione.
 
 ## Convenzioni di codice
 

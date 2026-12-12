@@ -6,8 +6,9 @@ const GameConfig = {
     foodConsumptionPerPersonPerDay: 1,   // base food per person per day
 
     // --- Gathering ---
-    baseGatherRate: 0.2,                    // food per second per worker at density 1.0
-    densityReductionPerFood: 0.001,         // density removed per food gathered
+    baseGatherRate: 1.0,                    // food per second per worker at density 1.0
+    densityReductionPerFood: 0.00075,       // density removed per food gathered
+    forageRegenRate: 0.02,                  // forage regrowth speed r, as a fraction of the cell cap per game day
 
     // --- Grid geometry (hexagon) ---
     hexCenterDistanceKm: 1,                 // km between centers of adjacent hexagons (world cell size)
@@ -17,15 +18,15 @@ const GameConfig = {
     walkingSpeedKmh: 4,                     // walking speed in km/h
 
     // --- Expedition consumption multipliers ---
-    travelConsumptionMultiplier: 2.0,       // vs base daily rate while moving
-    gatheringConsumptionMultiplier: 2.5,    // vs base daily rate while gathering
+    travelConsumptionMultiplier: 1.25,      // vs base daily rate while moving
+    gatheringConsumptionMultiplier: 1.5,    // vs base daily rate while gathering
 
     // --- Provisions & rest ---
     safetyMultiplier: 1.25,                  // safety margin for provisions
     restMultiplier: 0.15,                    // rest time as proportion of trip duration
 
     // --- Capacity ---
-    maxCapacityPerWorker: 1,                // inventory slots per worker (food + provisions)
+    maxCapacityPerWorker: 5,              // inventory slots per worker (food + provisions)
 
     // --- Area & cell switching ---
     areaRadiusHours: 1.25,                  // expedition gathering area radius in walking hours (km = walkingSpeedKmh * hours)
@@ -36,7 +37,7 @@ const GameConfig = {
     cellEvaluationInterval: 1.0,
 
     // --- Starting values ---
-    startingFoodStock: 10,
+    startingFoodStock: 30,
     startingUnassignedPopulation: 10,
     startingExpeditionWorkers: 5,
     settlementX: 100,
@@ -53,7 +54,7 @@ const GameConfig = {
     worldHeight: 720,          // game world height in pixels
 
     //Info management
-    cellWarningThreshold: 0.25,              // threshold for warning when cell is getting depleted
+    alertStepDensity: 0.05,                  // density step between cell alert levels (black/red/orange/yellow)
 };
 
 // ---- Config persistence (saved by "Apply & Reload" in debug.js) ----
@@ -160,4 +161,23 @@ function getSettlementRadiusPx(population) {
     return getSettlementRadiusKm(population) * getPixelsPerKm();
 }
 
-let gameTimeSec = 0;          // cumulative simulated time in seconds
+// Local break-even density: below it a worker gathering at the settlement does not even feed themself
+function getLocalBreakEvenDensity() {
+    return GameConfig.foodConsumptionPerPersonPerDay / (GameConfig.baseGatherRate * GameConfig.dayLengthSeconds);
+}
+
+// Expedition break-even density: below it gathering costs more food than it yields
+// (same comparison used by return condition 3 in units.js)
+function getExpeditionBreakEvenDensity() {
+    return getGatheringConsumptionPerSec() / GameConfig.baseGatherRate;
+}
+
+// Cell alert thresholds (absolute densities), derived from the local break-even density P:
+// black below P, red below P + step, orange below P + 2*step, yellow below P + 3*step
+function getAlertLevelDensities() {
+    const p = getLocalBreakEvenDensity();
+    const step = GameConfig.alertStepDensity;
+    return { black: p, red: p + step, orange: p + 2 * step, yellow: p + 3 * step };
+}
+
+let gameTimeSec = 0;         // cumulative simulated time in seconds

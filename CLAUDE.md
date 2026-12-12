@@ -15,6 +15,8 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 - `index.html` – pagina del gioco e pannelli HTML (debug, lavoratori locali).
 - `css/style.css` – stili.
 - `js/` – script del gioco, uno per sistema: `config`, `world`, `units`, `time`, `debug`, `main` (`resources` e `ui` vuoti, per il futuro).
+- `tools/dev-server.js` – server statico minimo (Node, senza dipendenze) per provare il gioco nel browser integrato di Claude: `node tools/dev-server.js`, poi `http://localhost:5173`. Non fa parte del gioco.
+- `.claude/launch.json` – configurazione che avvia il server sopra dall'app desktop di Claude (`preview_start`, nome `game`).
 - `CLAUDE.md` – questo file.
 - `Docs/STATO.md` – cosa è aperto adesso.
 - `Docs/TASK_ATTUALE.md` – il batch da implementare.
@@ -30,6 +32,8 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 Chi crea, sposta o elimina un file aggiorna questa mappa.
 
 ## Da dove partire
+
+La sessione parte di norma da un messaggio preparato dal Producer-Designer (il modello sta in `ProducerDesigner.md`): rimanda ai documenti qui sotto e indica come sono divisi i test.
 
 1. `Docs/TASK_ATTUALE.md` – il batch da implementare.
 2. `Docs/STATO.md` – cosa è aperto adesso: batch in corso, lavori a metà, bug e decisioni aperte. La pianificazione è in `Docs/ROADMAP.md`.
@@ -53,5 +57,5 @@ Chi crea, sposta o elimina un file aggiorna questa mappa.
 
 1. Aggiorna i documenti Technical degli script toccati.
 2. Aggiorna `Docs/STATO.md` (Adesso, lavori a metà, bug trovati) e spunta il batch in `ROADMAP.md`.
-3. Elenca i test funzionali da fare sul gioco.
-4. Proponi titolo e descrizione del commit nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`).
+3. Esegui tu i test tecnici e funzionali (nel browser integrato con `tools/dev-server.js`, più `node --check`), correggendo e ripetendo se falliscono; elenca poi a Davide i test di gameplay del task, che fa lui con il Designer. Dettagli in `Programmer.md` (Step 4a e 4b). Se Node manca, ricorda a Davide di installarlo.
+4. A tutti i test superati, prepara il messaggio per il Designer, pronto da incollare, con il commit proposto nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").

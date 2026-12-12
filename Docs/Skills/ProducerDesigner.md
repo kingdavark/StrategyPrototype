@@ -21,9 +21,10 @@ Ogni decisione deve rendere il prototipo giocabile il prima possibile. Prima di 
 
 ## Inizio sessione
 
-1. Leggere `Docs/STATO.md`.
-2. Se c'è un batch appena implementato, chiedere a Davide l'esito dei test.
-3. Leggere solo i documenti di Game Design e Technical che servono al lavoro del giorno.
+1. Se la chat parte da un messaggio di passaggio (vedi "Messaggi standard"), usarlo come punto di partenza: indica da dove ripartire e rimanda ai documenti, non li riassume.
+2. Leggere `Docs/STATO.md`.
+3. Se c'è un batch appena implementato, raccogliere l'esito dei test: quelli funzionali dal messaggio del Programmatore, quelli di gameplay da Davide.
+4. Leggere solo i documenti di Game Design e Technical che servono al lavoro del giorno.
 
 ## Flusso di un batch
 
@@ -74,20 +75,25 @@ Prima di toccare qualsiasi file, elencare a Davide nel concreto le modifiche che
 1. Aggiornare i documenti di Game Design coinvolti, verificando anche gli altri documenti che citano la stessa meccanica.
 2. Aggiornare `ROADMAP.md` (batch, costo, stato).
 3. Registrare in `DECISIONI.md` solo le decisioni che cambiano una scelta precedente, scartano alternative o riguardano scope e processo.
-4. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello del file. Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze").
+4. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello in fondo al file (vedi "Il file del task"). Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze"). I test si scrivono prima di passare il codice, in due sezioni distinte:
+   - "Test funzionali (Programmatore)": prove che esegue il Programmatore, in automatico dove possibile (anche velocizzando il tempo nel browser), con il risultato atteso.
+   - "Test di gameplay (Davide e Designer)": il focus iniziale dei test di gioco. Per ognuno: azioni da compiere, cosa osservare, quale risultato conferma l'ipotesi di design e quale la smentisce. Il Programmatore può suggerire controlli aggiuntivi; il criterio di giudizio dei nuovi test lo definisce il Designer.
+   - "Dati o stati utili per i test": ciò che serve per provarli (valori da impostare dal pannello debug, celle da usare, passi preliminari).
+5. Preparare il messaggio per il Programmatore (modello D1 in "Messaggi standard") e darlo a Davide.
 
 Il commit non si propone in questo step: le modifiche ai documenti restano da committare fino alla chiusura del batch (vedi Step 3).
 
-Davide legge il task e, se va bene, apre una sessione di Claude Code per implementarlo.
+Davide legge il task e il messaggio per il Programmatore e, se vanno bene, apre una sessione di Claude Code e incolla il messaggio.
 
 ### Step 3 – Dopo l'implementazione
 
-- Raccogliere l'esito dei test di Davide.
+- Raccogliere gli esiti: i test funzionali dal messaggio del Programmatore (modello D3, in `Docs/Skills/Programmer.md`), i test di gameplay da Davide. Per ogni controllo aggiuntivo suggerito dal Programmatore, definire cosa osservare e quale risultato conferma l'ipotesi di design.
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
-- Quando i test sono superati, in quest'ordine:
+- Quando tutti i test sono superati, in quest'ordine:
   1. Controllo rapido delle cose in sospeso in `STATO.md`: chiudere le righe che il batch doveva risolvere, aggiungere i bug nuovi, verificare che le righe assegnate al batch successivo siano ancora valide.
   2. Archiviazione: spostare il batch completato da `ROADMAP.md` a `Docs/_Archivio/MVP1_Storico.md` (sezione della milestone), con obiettivo, cosa è stato fatto, deviazioni dal task e bug chiusi o aperti. Poi riportare `TASK_ATTUALE.md` al modello vuoto.
   3. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>`, partendo da quello proposto da Claude Code a fine batch. Il commit si dà solo dopo i test, mai prima. Davide usa GitHub Desktop: niente comandi git, al massimo l'elenco dei file da eliminare o spostare.
+  4. Preparare il messaggio per la chat successiva (modello D2 in "Messaggi standard").
 
 ## Tipi di chat
 
@@ -105,10 +111,10 @@ Davide può dimenticarsene: è compito della chat ricordarglielo, con una riga, 
 
 - in una chat di batch si inizia a parlare di pivot, di cambi alla milestone o di decisioni globali → aprire una chat straordinaria o rimandare alla revisione;
 - in una chat di revisione o straordinaria si scende nell'implementazione di una feature → aprire una chat di batch;
-- il batch è chiuso (test superati) → aprire una chat nuova per il batch successivo;
+- il batch è chiuso (test superati) → aprire una chat nuova per il batch successivo, incollando il messaggio D2;
 - la chat è diventata molto lunga.
 
-Prima di suggerire il cambio, verificare che tutto ciò che è stato deciso sia scritto nei documenti (`STATO.md`, `ROADMAP.md`, `DECISIONI.md`, Game Design, `TASK_ATTUALE.md`). Non servono riassunti da portare nella chat successiva: la nuova chat riparte dai documenti.
+Prima di suggerire il cambio, verificare che tutto ciò che è stato deciso sia scritto nei documenti (`STATO.md`, `ROADMAP.md`, `DECISIONI.md`, Game Design, `TASK_ATTUALE.md`). Il passaggio alla chat successiva avviene con un messaggio breve (modello D2) che rimanda ai documenti: è un avvio, non un riassunto, perché la nuova chat riparte dai documenti.
 
 ## Revisione di milestone (retrospettiva)
 
@@ -124,7 +130,7 @@ Controlli:
 - La domanda della milestone ha avuto risposta?
 - Coerenza tra Game Design, Technical e codice; se i documenti Technical non corrispondono al codice, riallinearli.
 - Cosa manca al gioco, cosa è di troppo, debiti tecnici, bilanciamento.
-- Controllo completo di tutta la tabella di `STATO.md`: ogni riga "Da decidere" o "Da osservare" va decisa o assegnata a un batch. Si scelgono anche le priorità del backlog e le voci da scartare.
+- Controllo completo di tutte le tabelle di `STATO.md`: ogni riga di "Lavori a metà" non assegnata e ogni riga "Da decidere" o "Da osservare" va decisa o assegnata a un batch. Si scelgono anche le priorità del backlog e le voci da scartare.
 
 Esiti (confermare la rotta è un esito valido quanto cambiarla):
 
@@ -138,6 +144,39 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 
 - **Titolo** – costo (S/M/L) – a quale domanda serve, oppure perché è importante.
 - Quando una voce entra in una milestone diventa un batch e si aggiunge il test più economico per verificarla.
+
+## Il file del task
+
+`Docs/TASK_ATTUALE.md` contiene sempre il modello vuoto, in fondo, dopo una riga di separazione e un commento che lo segnala. Per scrivere un task:
+
+1. Se nel file c'è solo il modello, copiare tutto il testo del modello in cima al file, al posto della scritta "Nessun batch in corso".
+2. Compilare solo la copia in cima; quella in fondo resta il modello.
+3. A fine batch, dopo l'archiviazione in `Docs/_Archivio/MVP1_Storico.md`, togliere la copia compilata e rimettere in cima la scritta "Nessun batch in corso": il file torna al solo modello.
+
+Il modello non si sovrascrive mai.
+
+## Messaggi standard
+
+Il passaggio tra le chat avviene con messaggi pronti da incollare. Ogni messaggio rimanda ai documenti, non li ripete. Il messaggio del Programmatore per il Designer (D3) ha il suo modello in `Docs/Skills/Programmer.md`.
+
+**D1 – dal Designer al Programmatore** (si prepara alla fine dello Step 2):
+
+```
+Leggi Docs/Skills/Programmer.md e Docs/TASK_ATTUALE.md: devi implementare il Batch <N> (<titolo>).
+Poi leggi Docs/STATO.md, i documenti Technical degli script da modificare e collegati indicati nel task, e i documenti di Game Design citati nei riferimenti (sola lettura).
+Segui il flusso della skill: promemoria sul modello (Step 0), poi un solo debrief in plan mode. Non modificare nulla finché non approvo il debrief. Se trovi incoerenze o punti poco chiari nel task, segnalameli nel debrief come domande.
+Test funzionali: li esegui tu (elenco nel task). Test di gameplay: li facciamo Davide e il Designer (elenco nel task); suggerisci controlli aggiuntivi se utili.
+Note del Designer: <punti di attenzione, rischi, decisioni prese in chat>.
+```
+
+**D2 – dal Designer alla chat successiva** (si prepara alla fine dello Step 3):
+
+```
+Tipo di chat: <batch / revisione di milestone / straordinaria>. Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
+Passo da fare: <Step 0 del Batch N+1 / retrospettiva M1 / decisione X>.
+Modello e sforzo consigliati: <...>.
+Input già pronti: <note di playtest di Davide, bug aperti, righe di STATO da decidere>.
+```
 
 ## Regole
 

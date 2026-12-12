@@ -184,6 +184,9 @@ Indirettamente, tramite le funzioni di `config.js`: `dayLengthSeconds`, `walking
 - Quando un lavoratore viene assegnato a una cella locale, incrementa `localWorkers` e `totalWorkers` del Pop e decrementa `unassignedPopulation`. Viene sempre preso dalla popolazione non assegnata.
 - Togliendo un lavoratore da una cella locale (pulsante `-` in `debug.js`) il gatherer torna popolazione non assegnata. I gatherer delle spedizioni sciolte restano invece nel Pop come `availableWorkers`.
 - La riduzione della densità durante la raccolta avviene **solo** sulla cella esatta tramite `reduceCellDensity`.
+- Le celle sfruttate dalle spedizioni si rigenerano come tutte le altre: `updateForageRegeneration` (`world.js`, chiamata da `main.js`) agisce su tutta la griglia, anche durante la raccolta. `units.js` legge `forageDensity` ma non scrive il tetto (`forageDensityMax`).
+- Condizione di ritorno 3 (raccolta non conveniente): la densità di pareggio è `getGatheringConsumptionPerSec() / baseGatherRate` (riferimento anche in `getExpeditionBreakEvenDensity()` in `config.js`). Il confronto resta calcolato in `units.js`; cambiando i parametri di raccolta o di consumo in `config.js` cambia il pareggio senza toccare il codice.
+- Le allerte di cella (`alertLevel`) riguardano solo i lavoratori locali: le celle sfruttate dalle spedizioni non ricevono allerte.
 - Se si modifica la firma di un metodo pubblico di `Pop` o `Expedition`, aggiornare i documenti Technical degli script che li usano (`04_Main.md`, `05_Debug.md`).
 - Se si aggiunge una nuova proprietà a `Expedition` o `Pop`, aggiornare le sezioni "Stato globale modificato" e "Parametri GameConfig usati" dei documenti Technical collegati.
 - I bug aperti sono elencati in `Docs/STATO.md`.

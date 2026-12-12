@@ -3,7 +3,7 @@
 ## Come si usa
 
 - **Milestone**: un traguardo giocabile con una domanda da verificare. Si chiude con il playtest di Davide e una revisione completa del progetto (retrospettiva).
-- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code, descritta in `Docs/TASK_ATTUALE.md`, testata da Davide e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
+- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code, descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
 - **Backlog**: voci già ordinate per priorità, non ancora assegnate a una milestone.
 - **Parcheggio**: idee non ancora valutate né ordinate.
 
@@ -22,16 +22,10 @@ A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_A
 
 **Domanda da verificare**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
 
-- [ ] **Batch 7 – Rigenerazione base del cibo** – M
-  - Le celle con `forageDensity` si rigenerano lentamente nel tempo (es. una piccola frazione al giorno).
-  - Una zona completamente esaurita (densità zero) impiega più tempo a iniziare a rigenerare.
-  - Meccanica: il giocatore non può esaurire una zona per sempre, ma deve ruotare le aree di raccolta per non restare senza cibo. È una prima forma di gestione sostenibile delle risorse.
-  - Versione semplificata e temporanea: niente terreno né stagioni. In futuro sarà legata al tipo di terreno e seguirà una curva di crescita più realistica (rigenerazione più rapida a densità più alte). I valori si bilanciano dal pannello debug.
-  - Include B8 (una cella senza lavoratori resta negli avvisi: con la rigenerazione risale sopra soglia e l'avviso deve sparire) e la decisione sulle previsioni della cella ("giorni alla soglia", "cibo rimanente"), che oggi non considerano la rigenerazione: tenerle segnalando che sono senza rigenerazione, oppure includerla nella formula.
-  - Test: una cella sfruttata e poi lasciata riposare torna a crescere; il giocatore deve ruotare le aree; l'avviso di una cella non lavorata sparisce quando risale sopra soglia.
 - [ ] **Batch 8 – Regola minima della fame** – S
   - Se il cibo resta a zero, ogni giorno muore una parte della popolazione; interruttore nel pannello debug. Decisioni su B2 e B3, correzione di B1.
-  - Include B9 (tasti + e - che girano in tondo) e D3 (bilanciamento iniziale di scorte, popolazione e lavoratori locali, per un playtest di 20-30 minuti).
+  - Include B9 (tasti + e - che girano in tondo). Il bilanciamento iniziale (D3) è stato anticipato al Batch 7: qui si verifica solo che i valori bastino per un playtest di 20-30 minuti e si rivaluta B2 dopo il ribilanciamento.
+  - Ritocchi alle previsioni della cella, decisi alla chiusura del Batch 7: i giorni al livello nero (pareggio locale) sostituiscono i giorni al rosso, e l'etichetta della tendenza al giorno diventa chiara sul fatto che riguarda la densità (oggi è "pp/day"). Lavoro piccolo, compreso nella stima.
   - Test: senza raccogliere la popolazione cala; con l'interruttore spento il comportamento è quello di oggi.
 - [ ] **Revisione M1**: playtest di Davide (20-30 minuti, con note) e revisione completa (Opus al massimo).
 
@@ -46,9 +40,9 @@ Da confermare alla revisione M1.
 - [ ] **Batch 9 – Tipi di terreno e caratteristiche** – M
   - Pianura, collina, montagna, acqua, acqua profonda; caratteristiche foresta ed erba. Livelli di visualizzazione (terreno, cibo).
 - [ ] **Batch 10 – Cibo ricavato dal terreno** – S
-  - Densità di cibo da una tabella dei terreni; niente generazione procedurale.
+  - Densità di cibo da una tabella dei terreni; niente generazione procedurale. Il terreno imposta il tetto di densità (massimo 1 per un modificatore del terreno) e, con il clima, la velocità di recupero.
 - [ ] **Batch 11 – Pennello di mappa con salvataggio** – M
-  - Si dipinge il terreno sulle celle dentro il gioco; "Esporta mappa" salva un file che va nella cartella del progetto ed è caricato all'avvio.
+  - Si dipinge il terreno sulle celle dentro il gioco; "Esporta mappa" salva un file che va nella cartella del progetto ed è caricato all'avvio. Chi imposta la densità di una cella ne imposta anche il tetto.
 - [ ] **Batch 12 – Zoom e spostamento della mappa** – S
   - Solo se la mappa disegnata supera lo schermo.
 - [ ] **Revisione M2**: playtest e revisione. Si decide se servono generazione procedurale ed editor più evoluto, oppure se si passa a popolazione e MVP2.
@@ -57,15 +51,14 @@ Da confermare alla revisione M1.
 
 ## Backlog (in ordine di priorità)
 
-1. **Crescita e morte della popolazione** – M – prima candidata per M3: dà al giocatore un obiettivo oltre a non morire. (Lista 1, punto 9)
+1. **Crescita e morte della popolazione** – M – prima candidata per M3: dà al giocatore un obiettivo oltre a non morire. (Lista 1, punto 9) Porta la pressione sullo sfruttamento delle celle (obiettivo di bilanciamento in `Docs/GameDesign/02_Mappa_Risorse.md`).
 2. **Riassegnare i lavoratori delle spedizioni** (toglierli dal Pop o usarli per la raccolta locale) – S – dipende dalla decisione su B3. (Lista 1, punto 10)
 3. **Scegliere quanti lavoratori mandare in spedizione**, anche con tasti rapidi – S. (Lista 1, punto 8)
 4. **Countdown del riposo delle spedizioni** – S. (Lista 1, punto 6)
-5. **Rigenerazione legata a terreno e stagione** – M – richiede M2. (Lista 1, punto 5)
+5. **Terreno e clima modificano tetto e velocità di recupero** – M – richiede M2. La forma della curva di rigenerazione resta quella del Batch 7. (Lista 1, punto 5)
 6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla revisione M2. (Lista 1, punto 3)
-7. **Banner di notifica e liberazione automatica dei lavoratori** – M – previsti dal Game Design, non implementati.
-8. **Bug minore B6** – S.
-9. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna alle milestone; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
+7. **Banner di notifica e liberazione automatica dei lavoratori** – M – previsti dal Game Design. Nel Batch 7 è stata fatta solo una liberazione minima dalle celle totalmente urbanizzate, senza banner. Restano il banner dismissibile e la liberazione per le celle uscite dal raggio locale.
+8. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna alle milestone; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
 
 ---
 
@@ -85,6 +78,8 @@ Lista 2 (Magari da introdurre dopo MVP 4 [cioè più fonti di cibo e risorse da 
 
 5. Ragionare sull'acqua come risorsa necessarie per la sopravvivenza come il cibo
 
+6. Migrazione forzata dall'esaurimento del territorio: il giocatore deve valutare se migrare, con il campo base che si sposta (si lega al punto 4). Emersa nel Batch 7: il tempo di recupero lento delle celle serve proprio a creare questa scelta.
+
 Lista 3 (A lungo termine)
 
 1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie). **Domanda di visione: da discutere alla revisione M1.**
@@ -102,6 +97,12 @@ Lista 3 (A lungo termine)
 7. Aggiungere caricamento JSON da Excel per impostare i valori in config.
 
 8. Creare script per simulazioni montecarlo. Da simulare in montecarlo il cambio cella e la quantità di provviste da prendere, ma magari non deve sempre essere perfetto ma dipendere dall'esperienza (dei singoli, della civiltà/città/comunità, del livello tecnologico?).
+
+9. Informazioni sbloccate da tecnologia: capacità sostenibile del territorio, giorni al deficit di cibo (con lo sfruttamento attuale) e giorni alla fame (fine della scorta), come stime anche imprecise legate al sistema di informazione imperfetta (MVP4). Le formule per cella del Batch 7 sono scritte per poter essere sommate.
+
+10. Lande desolate: una cella esaurita può non ripartire, o la ripartenza dipende dalle celle vicine; eventi che forzano la densità a zero. Da riprendere con terreno e stagioni.
+
+11. Con l'arrivo dei terreni, rivedere se le soglie di allerta debbano diventare relative al tetto della cella (oggi sono assolute).
 
 ---
 

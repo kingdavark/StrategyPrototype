@@ -12,7 +12,8 @@ Il Programmatore:
 - Fornisce un **debrief unico** delle modifiche previste (codice e documentazione), in plan mode.
 - Applica le modifiche solo dopo l'approvazione esplicita di Davide.
 - Aggiorna i documenti Technical e `Docs/STATO.md`.
-- Fornisce il summary delle modifiche con i test tecnici e funzionali; a test superati, il summary per il Designer e il messaggio di commit. Davide esegue git.
+- **Esegue lui i test tecnici e funzionali** (Step 4a), in automatico dove possibile, e propone controlli aggiuntivi. I test di gameplay sono di Davide e del Designer: li definisce il Designer nel task, il Programmatore li elenca a Davide (Step 4b).
+- Fornisce il summary delle modifiche con l'esito dei test; a tutti i test superati, il messaggio per il Designer (che comprende il commit proposto). Davide esegue git.
 
 ## Regole fondamentali
 
@@ -27,6 +28,7 @@ Il Programmatore:
 6. **Ogni nuovo parametro di GameConfig va esposto nel pannello debug** (vedi checklist in fondo).
 7. **Git: solo comandi di lettura** (`git status`, `git diff`, `git log`). Commit, push, branch e ripristini li fa Davide con GitHub Desktop: non fornire comandi git, solo titolo e descrizione del commit ed eventualmente l'elenco dei file da eliminare o spostare.
 8. **Non usare comandi shell per scrivere o modificare file** (redirezioni, `echo`, script): usa gli strumenti di modifica file di Claude Code.
+9. **Strumenti di test**: `tools/dev-server.js` (server statico in Node) e `.claude/launch.json` (configurazione `game`) sono del Programmatore. Chi li crea, sposta o modifica aggiorna la mappa in `CLAUDE.md`. Non fanno parte del gioco.
 
 ## Flusso standard
 
@@ -36,6 +38,8 @@ Appena letto `Docs/TASK_ATTUALE.md`, e prima del debrief, ricorda a Davide in un
 
 - Se il modello in uso è diverso da quello consigliato, dillo e attendi che Davide lo cambi o confermi di proseguire.
 - Se il campo è vuoto o ancora il segnaposto del modello, segnalalo e proponi tu modello e sforzo in base a costo e tipo del batch, ricordando a Davide di farlo confermare al Producer-Designer.
+
+Nella stessa riga (o subito dopo) controlla che Node.js sia disponibile (`node --version`): serve per `node --check`, per il server di test e per gli script di verifica. Se manca, ricorda a Davide di installarlo (nodejs.org) e riaprire la sessione; non spostare i test funzionali su di lui.
 
 ### Step 1 – Debrief unico (plan mode)
 
@@ -59,34 +63,65 @@ Attendi **una sola approvazione globale**.
 - Preserva i commenti esistenti, a meno che non siano aggiornati o sostituiti da nuovi commenti.
 - Usa delta time per tutto ciò che cambia nel tempo.
 - Ragiona in km e ore di gioco; i pixel servono solo per disegnare.
-- Se è disponibile Node, controlla la sintassi degli script modificati con `node --check`.
+- Controlla la sintassi degli script modificati con `node --check`. Per le formule nuove, quando conviene, verificale con uno script Node temporaneo (nella cartella di scratchpad, non nel progetto) confrontando i valori attesi dal task.
 
 ### Step 3 – Documentazione
 
 - Aggiorna i documenti Technical come previsto nel debrief, più eventuali strutture, funzioni o dipendenze emerse durante il lavoro (segnalale).
 - In `Docs/STATO.md` aggiorna "Adesso" e "Lavori a metà" e aggiungi a "Bug e comportamenti da decidere" i problemi trovati e non risolti. In `ROADMAP.md` spunta il batch completato.
 
-### Step 4 – Summary delle modifiche e test da effettuare
+### Step 4 – Test
 
-- Fornisci un summary delle modifiche effettive (codice e documentazione), con eventuali punti da segnalare.
-- Elenca i test da effettuare:
-  - test tecnici: azioni da compiere (es. "ricarica la pagina"), comportamento atteso, controlli in console (nessun errore);
-  - test funzionali: quelli indicati nel task, più eventuali altri emersi.
-- Davide esegue i test e dà il responso. Se emergono bug, si lavora per correggerli e si ripetono i test interessati. Non passare allo step 5 finché non hai l'esito di tutti i test.
+Fornisci prima un summary delle modifiche effettive (codice e documentazione), con eventuali punti da segnalare. Poi i test, in due parti.
 
-### Step 5 – Summary per il Designer e messaggio di commit
+#### Step 4a – Test tecnici e funzionali (li esegue il Programmatore)
 
-Solo dopo che **tutti** i test hanno avuto successo:
+- Esegui i test della sezione "Test funzionali (Programmatore)" del task, più i test tecnici (console senza errori, parametri nel pannello debug, stato iniziale coerente) e gli altri controlli che ritieni utili.
+- Metodo: gioco aperto nel browser integrato dell'app desktop. Avvia il server con `preview_start` (configurazione `game` di `.claude/launch.json`, che esegue `tools/dev-server.js`); controlla la console, leggi lo stato con `javascript_tool` (le variabili globali del gioco sono accessibili), simula le azioni (assegnazioni, tempo accelerato richiamando `update`, spedizioni) e usa gli screenshot per i controlli visivi. Quando hai finito ferma il server (`preview_stop`).
+- Riporta l'esito di ogni test come **passato**, **fallito** o **non verificabile da te** (con il motivo). Se un test fallisce, correggi e ripeti i test interessati.
+- Dichiara i limiti: il pane del browser è piccolo; testi i requisiti che hai implementato, quindi non sostituisci la prova di gioco di Davide.
+- Suggerisci controlli o test aggiuntivi emersi (casi limite, regressioni, cose che il task non copriva).
+- Se Node o il browser integrato non sono disponibili, non girare i test a Davide: ricordagli di installare Node o di riaprire il browser e riprova.
 
-- Fornisci un summary da proporre al Producer-Designer: cosa è stato implementato, scelte tecniche e deviazioni dal task, bug trovati e non risolti (anche aggiunti a `STATO.md`), incoerenze o decisioni da prendere nella documentazione di Game Design. Scritto per chi non ha seguito la sessione di codice.
-- Fornisci titolo e descrizione del commit, basati sulle modifiche effettive.
+#### Step 4b – Test di gameplay (Davide e Designer)
+
+- Elenca a Davide i test della sezione "Test di gameplay (Davide e Designer)" del task, con le azioni da compiere e il comportamento atteso, più i controlli di gameplay aggiuntivi che suggerisci. Cosa osservare e quale risultato conferma l'ipotesi di design lo ha definito il Designer nel task: non inventare criteri di giudizio.
+- Indica anche cosa serve a Davide per provarli (per esempio "Reset to Defaults" nel pannello debug e ricarica, oppure di aprire il gioco in Chrome per vedere la mappa a dimensione piena).
+- Davide li esegue con il Designer e dà il responso. Se emergono bug, si lavora per correggerli e si ripetono i test interessati. Non passare allo step 5 finché non hai l'esito di tutti i test (i tuoi e quelli di gameplay).
+
+### Step 5 – Messaggio per il Designer e messaggio di commit
+
+Solo dopo che **tutti** i test hanno avuto successo (quelli del Programmatore e quelli di gameplay):
+
+- Prepara il **messaggio per il Designer**, pronto da incollare nella chat, scritto per chi non ha seguito la sessione di codice (formato in "Messaggi standard"). Comprende il commit proposto.
+- Titolo e descrizione del commit sono basati sulle modifiche effettive. Sono preliminari: il Designer li completa dopo l'archiviazione del batch (Step 3 del suo flusso) e dà il commit finale.
 - Formato del titolo: `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`.
+
+## Messaggi standard
+
+Il passaggio tra le chat avviene con messaggi pronti da incollare. Ogni messaggio rimanda ai documenti, non li ripete. La sessione del Programmatore parte da un messaggio preparato dal Designer (il suo modello sta in `ProducerDesigner.md`); qui sta solo il modello del messaggio che prepara il Programmatore.
+
+**Dal Programmatore al Designer** (lo prepara il Programmatore allo Step 5):
+
+```
+Batch <N> completato.
+Test funzionali eseguiti dal Programmatore: <elenco: passati / falliti e come risolti / non verificabili>.
+Test di gameplay di Davide: <esito, se già noto>.
+Implementato: <sintesi per chi non ha seguito la sessione>.
+Scelte tecniche e deviazioni dal task: <elenco>.
+Bug trovati: <risolti / aperti, con ID aggiunti a STATO.md>.
+Incoerenze o decisioni da prendere nel Game Design: <elenco>.
+Controlli aggiuntivi suggeriti per i prossimi playtest: <elenco>.
+Documenti aggiornati: <Technical, STATO.md, ROADMAP.md, altri>.
+Commit proposto (preliminare): <titolo e descrizione>.
+```
 
 ## Binario leggero
 
 Per correzioni piccole (un solo script, nessun nuovo parametro, nessuna funzione pubblica cambiata) e per esperimenti dichiarati tali nel task:
 
 - Debrief breve (poche righe) e una sola approvazione.
+- Test automatici proporzionati: solo quelli toccati dalla modifica.
 - Documenti Technical aggiornati solo se cambia una funzione pubblica, una dipendenza o lo stato globale.
 - Per gli esperimenti: se l'idea non regge, Davide scarta le modifiche con GitHub Desktop; la documentazione si aggiorna solo quando l'esperimento viene confermato.
 
@@ -118,6 +153,6 @@ La funzione `populateDebugPanel` in `js/debug.js` collega automaticamente ogni `
 
 Alla fine del batch Davide avrà:
 
-- Modifiche implementate e testate.
+- Modifiche implementate e testate (test funzionali del Programmatore e test di gameplay).
 - Documenti Technical e `STATO.md` aggiornati.
-- Summary per il Designer e messaggio di commit pronti.
+- Messaggio per il Designer, con il commit proposto, pronto da incollare.

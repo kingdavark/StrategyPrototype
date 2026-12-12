@@ -44,10 +44,11 @@
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Gathering</h4>
         <label title="Food per second per worker at density 1.0.">Base Gather Rate (food/s per worker at density 1): <input type="number" id="cfg-baseGatherRate" step="0.1"></label><br>
-        <label title="Density removed per food gathered.">Density Reduction/Food (density/food): <input type="number" id="cfg-densityReductionPerFood" step="0.0001"></label><br>
+        <label title="Density removed per food gathered.">Density Reduction/Food (density/food): <input type="number" id="cfg-densityReductionPerFood" step="0.00005"></label><br>
+        <label title="Forage regrowth speed r: fraction of the cell cap regained per game day (logistic curve, fastest at half the cap).">Forage Regen Rate (fraction of cap/day): <input type="number" id="cfg-forageRegenRate" step="0.005"></label><br>
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Information</h4>
-        <label title="Density threshold for depletion warning.">Cell Warning Threshold (density 0-1): <input type="number" id="cfg-cellWarningThreshold" step="0.05"></label><br>
+        <label title="Density step between cell alert levels. Black below the local break-even density, red below +1 step, orange below +2 steps, yellow below +3 steps.">Alert Step (density 0-1): <input type="number" id="cfg-alertStepDensity" step="0.01"></label><br>
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Settlement</h4>
         <label title="Hours of walking for local radius.">Hours Walking Radius (walking hours): <input type="number" id="cfg-hoursWalkingRadius" step="0.1"></label><br>

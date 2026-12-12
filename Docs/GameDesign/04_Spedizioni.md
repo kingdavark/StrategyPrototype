@@ -93,7 +93,7 @@ La spedizione torna al settlement quando UNA di queste condizioni è vera:
    
    Nessun `safetyMultiplier` in questa soglia: il costo di tornare è noto e deterministico.
 
-3. **Tasso netto di raccolta non conveniente**: `baseGatherRate * density <= gatheringConsumptionPerSec`. La spedizione consuma più di quanto raccoglie, quindi non ha senso restare. Nota: `workers` si semplifica, la condizione dipende solo dalla densità e dai parametri di consumo.
+3. **Tasso netto di raccolta non conveniente**: `baseGatherRate * density <= gatheringConsumptionPerSec`. La spedizione consuma più di quanto raccoglie, quindi non ha senso restare. Nota: `workers` si semplifica, la condizione dipende solo dalla densità e dai parametri di consumo. La densità di pareggio è `gatheringConsumptionPerSec / baseGatherRate`: sotto quella densità raccogliere costa più cibo di quanto ne dà. Le celle fuori dal raggio locale si rigenerano anche mentre la spedizione le sfrutta (vedi `02_Mappa_Risorse.md`).
 
 4. **Richiamo manuale** (tasto R).
 
