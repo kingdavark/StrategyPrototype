@@ -29,6 +29,7 @@ Il Programmatore:
 7. **Git: solo comandi di lettura** (`git status`, `git diff`, `git log`). Commit, push, branch e ripristini li fa Davide con GitHub Desktop: non fornire comandi git, solo titolo e descrizione del commit ed eventualmente l'elenco dei file da eliminare o spostare.
 8. **Non usare comandi shell per scrivere o modificare file** (redirezioni, `echo`, script): usa gli strumenti di modifica file di Claude Code.
 9. **Strumenti di test**: `tools/dev-server.js` (server statico in Node) e `.claude/launch.json` (configurazione `game`) sono del Programmatore. Chi li crea, sposta o modifica aggiorna la mappa in `CLAUDE.md`. Non fanno parte del gioco.
+10. **Sigle con titolo**: quando citi un bug o una decisione di `STATO.md` (B..., D...) nei messaggi a Davide e al Designer, nelle note e nelle descrizioni dei commit, scrivi accanto alla sigla un titolo breve (per esempio "B10 – spedizioni che scelgono celle povere e rientrano subito"): le righe chiuse spariscono da `STATO.md` e la sigla da sola non si ritrova.
 
 ## Flusso standard
 

@@ -7,7 +7,7 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 ## Chi fa cosa
 
 - **Davide**: l'umano del progetto, project sponsor e decisore finale. Approva, testa il gioco, esegue commit e push.
-- **Producer-Designer** (chat su claude.ai, progetto "Strategico"): design dei sistemi, priorità, milestone, documenti di Game Design, roadmap, task. Skill: `Docs/Skills/ProducerDesigner.md`.
+- **Producer-Designer** (chat su claude.ai, progetto "Strategico"): design dei sistemi, priorità, release e sprint, documenti di Game Design, roadmap, task. Skill: `Docs/Skills/ProducerDesigner.md`.
 - **Programmatore** (Claude Code, una sessione per batch): implementa il batch descritto nel task. Skill: `Docs/Skills/Programmer.md`, da leggere all'inizio di ogni sessione.
 
 ## Struttura del progetto
@@ -23,9 +23,9 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 - `Docs/DECISIONI.md` – registro delle decisioni.
 - `Docs/GameDesign/` – i sistemi di gioco (li aggiorna il Producer-Designer).
 - `Docs/Technical/` – un documento per script (li aggiorna il Programmatore).
-- `Docs/ROADMAP.md` – pianificazione: milestone, batch, backlog, parcheggio, visione.
+- `Docs/ROADMAP.md` – pianificazione: release, sprint (fino al 12/12/2026 "milestone"), batch, backlog, parcheggio, visione.
 - `Docs/_Archivio/` – storico dei batch completati (`MVP1_Storico.md`, aggiornato a fine batch).
-- `Docs/Revisioni/` – resoconti delle revisioni di milestone.
+- `Docs/Retrospettive/` – resoconti delle retrospettive di sprint (cartella creata alla prima retrospettiva).
 - `Docs/Skills/` – istruzioni dei ruoli.
 - `Docs/Links.txt` – link di riferimento.
 
@@ -37,7 +37,7 @@ La sessione parte di norma da un messaggio preparato dal Producer-Designer (il m
 
 1. `Docs/TASK_ATTUALE.md` – il batch da implementare.
 2. `Docs/STATO.md` – cosa è aperto adesso: batch in corso, lavori a metà, bug e decisioni aperte. La pianificazione è in `Docs/ROADMAP.md`.
-3. `Docs/Technical/` – un documento per script. Leggi quelli degli script da modificare e degli script collegati (sezioni "Dipendenze"). Li aggiorni tu a fine batch; il Producer-Designer interviene solo per riallineamenti, per esempio alla revisione di milestone.
+3. `Docs/Technical/` – un documento per script. Leggi quelli degli script da modificare e degli script collegati (sezioni "Dipendenze"). Li aggiorni tu a fine batch; il Producer-Designer interviene solo per riallineamenti, per esempio alla retrospettiva di sprint.
 4. `Docs/GameDesign/` – il comportamento atteso del gioco. Lo aggiorna il Producer-Designer; per il Programmatore è in sola lettura.
 
 ## Regole fisse

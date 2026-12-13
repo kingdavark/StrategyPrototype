@@ -188,7 +188,7 @@ dove `d` è la distanza tra il centro dell'esagono e il centro del settlement.
 ### Effetti
 
 - `urbanizedFraction = 0`: esagono completamente libero, raccolta al 100%.
-- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile e senza rigenerazione. I lavoratori eventualmente assegnati vengono liberati con un avviso. Nota sul codice attuale: la liberazione c'è (messaggio temporaneo e messaggio in console), ma senza banner.
+- `urbanizedFraction = 1`: esagono interamente coperto dal settlement, non raccoglibile e senza rigenerazione. I lavoratori eventualmente assegnati vengono liberati con un avviso. Nota sul codice attuale: la liberazione c'è (messaggio temporaneo e messaggio in console), ma senza banner. Dal Batch 8 vengono liberati con lo stesso messaggio anche i lavoratori degli esagoni usciti dal raggio locale (vedi `03_RaccoltaCibo.md`).
 - Valori intermedi: il cibo totale disponibile è proporzionale all'area libera; a parità di cibo raccolto, la densità cala più rapidamente (vedi le formule di riduzione sopra).
 
 Il valore va ricalcolato solo quando cambia la popolazione del settlement, non ogni frame.

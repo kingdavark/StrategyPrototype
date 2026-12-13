@@ -1,6 +1,6 @@
 # Prototipo 1
 
-*Archivio: batch completati, dal MVP1 alle milestone successive; si aggiorna a fine batch. Stato attuale in `Docs/STATO.md`, pianificazione in `Docs/ROADMAP.md`.*
+*Archivio: batch completati, dal MVP1 agli sprint successivi (fino al 12/12/2026 chiamati "milestone"); si aggiorna a fine batch. Stato attuale in `Docs/STATO.md`, pianificazione in `Docs/ROADMAP.md`.*
 
 ## Panoramica
 
@@ -236,7 +236,7 @@ Il Batch 7 (rigenerazione) e le note di fine MVP1 sono passati in `Docs/ROADMAP.
 
 ---
 
-## M1 – Loop di sopravvivenza chiuso
+## Sprint 1 (ex M1) – Loop di sopravvivenza chiuso
 
 ### Batch 6.8 – Chiusura migrazione a km e raggio delle spedizioni (completato l'08/12/2026)
 

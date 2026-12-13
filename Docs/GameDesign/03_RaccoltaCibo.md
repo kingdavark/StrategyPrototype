@@ -4,6 +4,8 @@
 
 Questo documento descrive come funziona la raccolta di cibo vegetale, sia tramite lavoratori locali assegnati agli esagoni attorno al settlement, sia tramite spedizioni che si spostano sulla mappa. Include formule, consumo, provviste, previsioni e avvisi.
 
+Nota sul codice attuale: le regole segnate con "(Batch 8)" sono decise ma non ancora implementate; il segno si toglie alla chiusura del batch.
+
 ## Tipi di raccolta
 
 ### Raccolta locale
@@ -67,9 +69,13 @@ Questi valori sono dati di gioco calcolati dal sistema, non per forza mostrati a
 
 ## Consumo di cibo
 
-Popolazione al settlement: consuma una razione giornaliera fissa, calcolata per l'intera tribù a fine giornata:
+Popolazione al settlement: consuma una razione giornaliera fissa, calcolata a fine giornata per chi si trova al settlement (Batch 8, chiude B11):
 
-`dailyConsumption = totalPopulation * foodConsumptionPerPersonPerDay`
+`dailyConsumption = popolazioneAlSettlement * foodConsumptionPerPersonPerDay`
+
+dove `popolazioneAlSettlement` comprende non assegnati, lavoratori locali e squadre a riposo o in attesa. Le squadre fuori (in viaggio, in raccolta, al rientro) non mangiano dalla razione: consumano in continuo le proprie riserve. Chi è in spedizione non deve consumare cibo due volte. Conta dove si trova la squadra al momento del controllo giornaliero: chi rientra poco prima mangia sia in viaggio sia a casa per quella frazione di giornata, un'approssimazione accettata. Cosa succede se la razione non basta è in `05_Popolazione.md` ("Fame").
+
+Nota sul codice attuale: la razione conta l'intera popolazione, comprese le squadre fuori, che quindi consumano due volte (B11). Da correggere nel Batch 8.
 
 Spedizioni in viaggio: consumano provviste in modo continuo, proporzionalmente al tempo trascorso e con un moltiplicatore maggiore rispetto al riposo:
 
@@ -100,11 +106,13 @@ Formula:
 
 dove `tempoAndataRitorno` è il tempo necessario a percorrere due volte la distanza (in km) alla velocità di cammino.
 
-Le provviste vengono prese dalle scorte del settlement. Il limite principale è la capacità di carico: se le provviste calcolate superano la capacità massima, la spedizione parte con meno provviste e tornerà prima. Se le scorte non bastano, parte con quello che c'è.
+Le provviste vengono prese dalle scorte del settlement. La spedizione prende il più piccolo di tre numeri: le provviste calcolate (con margine), le scorte del settlement e la propria capacità di carico. Esempio: vorrebbe 12, la scorta ne ha 8, può portarne 25: prende 8, parte con meno provviste e tornerà prima.
+
+Minimo per partire (Batch 8, chiude B2): se le provviste prese non superano il costo puro di andata e ritorno (`workerCount * travelConsumptionPerSec * tempoAndataRitorno`, senza margine), la spedizione non parte. Alla ripartenza cerca un esagono più vicino coperto dalle provviste disponibili e, se non lo trova, resta in attesa al settlement; alla creazione con il clic destro non viene creata. Le spedizioni forzate partono comunque. Dettagli in `04_Spedizioni.md` ("Ripartenza" e "Interazione del giocatore"). Con le scorte basse nasce una scelta: le provviste date a una spedizione tolgono razioni a chi resta.
 
 Nota: il `safetyMultiplier` si applica SOLO al budget iniziale di partenza, non alla soglia di ritorno. Durante la raccolta, la spedizione può consumare anche il cibo raccolto come riserva (vedi `04_Spedizioni.md`, sezione "Ritorno"). La soglia di ritorno è calcolata sul costo puro del viaggio, senza margine di sicurezza.
 
-Nota sul codice attuale: con le scorte a zero una spedizione non forzata parte senza provviste, rientra subito e ripete il ciclo a ogni riposo. Comportamento da decidere insieme alla regola della fame.
+Nota sul codice attuale: con le scorte a zero una spedizione non forzata parte senza provviste, rientra subito e ripete il ciclo a ogni riposo (B2). Da correggere nel Batch 8.
 
 ---
 
@@ -134,6 +142,8 @@ Le vecchie previsioni "cibo rimanente fino alla soglia", "cibo totale rimanente"
 
 Regole di visualizzazione: le celle con tetto zero o totalmente urbanizzate non hanno previsioni. Senza lavoratori i giorni al livello nero sono un trattino. Se la densità è già sotto il livello nero, la previsione lo dice. La freccia "uguale" compare solo se la tendenza è praticamente nulla.
 
+Testi a schermo (Batch 8): "Days to black" al posto di "Days to red", anche nella riga con un lavoratore in più, con gli stessi casi già gestiti per il rosso ("stabilizes at…", "already below black level"); la tendenza diventa "Density trend: ↓ −0.80 pts/day" (punti percentuali di densità al giorno).
+
 Nota sul codice attuale: le previsioni usano ancora il livello rosso come riferimento e la tendenza ha l'etichetta "pp/day". Da correggere nel Batch 8.
 
 ---
@@ -155,9 +165,11 @@ Nota sul codice attuale: i testi dei messaggi di allerta sono in inglese ("Cell 
 
 ### Avvisi per liberazione automatica dei lavoratori
 
-Quando i lavoratori vengono liberati automaticamente (es. esagono totalmente urbanizzato, esagono fuori raggio dopo cambio velocità), viene mostrato un banner in alto a destra, sotto eventuali menu. Il banner è dismissibile con click destro.
+Quando i lavoratori vengono liberati automaticamente (es. esagono totalmente urbanizzato, esagono uscito dal raggio locale perché il settlement si è ristretto o sono cambiate velocità o ore di cammino), viene mostrato un banner in alto a destra, sotto eventuali menu. Il banner è dismissibile con click destro.
 
-Nota sul codice attuale (Batch 7): c'è solo una liberazione minima. I lavoratori di un esagono totalmente urbanizzato tornano subito non assegnati, con un messaggio temporaneo (lo stesso del clic destro nell'area locale) e uno in console. Mancano il banner dismissibile e la liberazione per gli esagoni usciti dal raggio locale dopo un cambio di velocità o di ore di cammino: quei lavoratori restano assegnati e fermi, senza avvisi.
+Liberazione dagli esagoni usciti dal raggio locale (Batch 8): con fame e crescita il raggio locale cambia più spesso. I lavoratori di un esagono uscito dal raggio tornano subito non assegnati, con lo stesso messaggio temporaneo della liberazione dagli esagoni urbanizzati e il motivo diverso.
+
+Nota sul codice attuale (Batch 7): c'è solo una liberazione minima. I lavoratori di un esagono totalmente urbanizzato tornano subito non assegnati, con un messaggio temporaneo (lo stesso del clic destro nell'area locale) e uno in console. Mancano il banner dismissibile (backlog) e la liberazione per gli esagoni usciti dal raggio locale (Batch 8): quei lavoratori restano assegnati e fermi, senza avvisi.
 
 ---
 
@@ -171,7 +183,7 @@ Durante il giorno vengono accumulati:
 A fine giornata:
 
 - `settlement.gatheredDaily = settlement.foodGatheredToday`
-- `settlement.consumedDaily = consumoTotaleGiornaliero`
+- `settlement.consumedDaily = consumoGiornalieroDelSettlement` (dal Batch 8, solo chi mangia dalla razione)
 - `hex.gatheredDaily = hex.foodGatheredToday`
 - I contatori `foodGatheredToday` vengono azzerati.
 

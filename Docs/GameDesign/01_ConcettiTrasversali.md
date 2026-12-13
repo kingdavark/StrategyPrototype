@@ -131,7 +131,7 @@ Anche dati come felicità, scorte o produzione sono mediati da chi li riporta.
 - Il mondo scorre sempre.
 - Il giocatore può mettere in pausa, accelerare o rallentare.
 - Un giorno di gioco dura pochi secondi reali (parametro `dayLengthSeconds`).
-- Il consumo di cibo della popolazione al settlement avviene a fine giornata.
+- Il consumo di cibo della popolazione al settlement avviene a fine giornata, e con esso il controllo di fame e crescita (dal Batch 8, vedi `05_Popolazione.md`).
 - Le spedizioni consumano provviste in modo continuo durante il viaggio e la raccolta.
 
 ---
@@ -153,6 +153,6 @@ Anche dati come felicità, scorte o produzione sono mediati da chi li riporta.
 
 - La **raccolta locale** usa i lavoratori del Pop gatherer, riduce la densità degli esagoni entro il raggio locale e aggiorna le scorte del settlement.
 - Le **spedizioni** prelevano lavoratori dal Pop gatherer, si muovono sulla mappa, raccolgono dagli esagoni e riportano il cibo al settlement.
-- Il **consumo** di cibo dipende dalla popolazione totale (settlement + spedizioni).
+- Il **consumo** di cibo dipende dalla popolazione al settlement; le squadre fuori consumano le proprie riserve e non mangiano due volte (dal Batch 8; nel codice attuale la razione conta anche le spedizioni, B11).
 - La **tecnologia** (futura) influenzerà velocità di raccolta e sblocco di nuovi compiti.
 - La **diplomazia** e le **fazioni** (future) potranno modificare la fedeltà dei Pop e l'accesso alle risorse.

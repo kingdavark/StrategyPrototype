@@ -2,9 +2,13 @@
 
 ## Come si usa
 
-- **Milestone**: un traguardo giocabile con una domanda da verificare. Si chiude con il playtest di Davide e una revisione completa del progetto (retrospettiva).
-- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code, descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
-- **Backlog**: voci già ordinate per priorità, non ancora assegnate a una milestone.
+Il lavoro segue un modello agile a tre livelli. Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livello serve a raggiungere quello del livello sopra.
+
+- **Release**: un traguardo che si pubblica su un sito gratuito, dove altri giocatori possono provare il gioco e lasciare feedback. Ne discendono gli sprint.
+- **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release. Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
+- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
+- Il contenuto di un batch o di uno sprint può cambiare nella chat in corso finché l'obiettivo resta valido. Si torna alla retrospettiva (o a una chat straordinaria) solo quando l'obiettivo cambia o diventa obsoleto: per uno sprint sempre, per un batch a seconda della gravità.
+- **Backlog**: voci già ordinate per priorità, non ancora assegnate a uno sprint.
 - **Parcheggio**: idee non ancora valutate né ordinate.
 
 Chi aggiorna cosa:
@@ -14,28 +18,37 @@ Chi aggiorna cosa:
 
 Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è in `Docs/STATO.md`.
 
-A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_Archivio/MVP1_Storico.md` (storico dei batch completati, anche delle milestone successive). I resoconti delle revisioni sono in `Docs/Revisioni/`.
+A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_Archivio/MVP1_Storico.md` (storico dei batch completati, anche degli sprint successivi). I resoconti delle retrospettive sono in `Docs/Retrospettive/`.
 
 ---
 
-## M1 – Loop di sopravvivenza chiuso (in corso)
+## Release 1 (da definire)
 
-**Domanda da verificare**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
-
-- [ ] **Batch 8 – Regola minima della fame** – S
-  - Se il cibo resta a zero, ogni giorno muore una parte della popolazione; interruttore nel pannello debug. Decisioni su B2 e B3, correzione di B1.
-  - Include B9 (tasti + e - che girano in tondo). Il bilanciamento iniziale (D3) è stato anticipato al Batch 7: qui si verifica solo che i valori bastino per un playtest di 20-30 minuti e si rivaluta B2 dopo il ribilanciamento.
-  - Ritocchi alle previsioni della cella, decisi alla chiusura del Batch 7: i giorni al livello nero (pareggio locale) sostituiscono i giorni al rosso, e l'etichetta della tendenza al giorno diventa chiara sul fatto che riguarda la densità (oggi è "pp/day"). Lavoro piccolo, compreso nella stima.
-  - Test: senza raccogliere la popolazione cala; con l'interruttore spento il comportamento è quello di oggi.
-- [ ] **Revisione M1**: playtest di Davide (20-30 minuti, con note) e revisione completa (Opus al massimo).
+**Obiettivo**: da definire alla retrospettiva dello Sprint 1, insieme al sito di pubblicazione (candidati: GitHub Pages sul repository, itch.io per raccogliere feedback) e agli sprint che ne discendono.
 
 ---
 
-## M2 – Terreno come base di level design (pianificata)
+## Sprint 1 (ex M1) – Loop di sopravvivenza chiuso (in corso)
 
-Da confermare alla revisione M1.
+**Obiettivo (domanda da verificare)**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
 
-**Domanda da verificare**: con terreni e mappe disegnate la scelta di dove raccogliere diventa più interessante, e preparare una mappa di test richiede pochi minuti?
+- [ ] **Batch 8 – Regola minima di fame e crescita** – M
+  - Obiettivo: dare una posta in gioco al loop. Il cibo decide se la tribù cresce o muore, e le spedizioni diventano un costo e un beneficio onesti. È la condizione perché l'obiettivo dello sprint abbia risposta: con popolazione fissa il raggio locale regge circa dieci volte il consumo e non resta nulla da decidere.
+  - Fame al settlement (morti proporzionali a chi resta senza razione, con ordine) e in spedizione (a riserve zero); crescita minima legata ai giorni di scorta; game over con "Restart"; interruttori nel pannello debug.
+  - Correzioni: B11 (doppio consumo delle spedizioni), B1 (ritorno gratuito senza provviste), B2 (minimo di andata e ritorno per partire, ripiego su esagoni più vicini, attesa), B3 (squadre fisse, solo documenti), B7 e B10 (punteggio economico degli esagoni, destinazioni sopra il pareggio), B9 (tasti + e -).
+  - Liberazione dei lavoratori dagli esagoni usciti dal raggio locale, con messaggio temporaneo.
+  - Ritocchi alle previsioni della cella, decisi alla chiusura del Batch 7: giorni al livello nero al posto del rosso ed etichetta "Density trend … pts/day".
+  - Verifica di D3 (bilanciamento iniziale): quanto ci mette la tribù a superare la capacità del raggio locale.
+  - Test: vedi `Docs/TASK_ATTUALE.md`. Il più economico: con la fame attiva e senza raccogliere la popolazione cala; con gli interruttori spenti il comportamento è quello di oggi.
+- [ ] **Retrospettiva Sprint 1**: playtest di Davide (20-30 minuti, con note), revisione completa (Opus al massimo), planning dello Sprint 2 e obiettivo della Release 1.
+
+---
+
+## Sprint 2 (ex M2) – Terreno come base di level design (pianificato)
+
+Da confermare alla retrospettiva dello Sprint 1.
+
+**Obiettivo (domanda da verificare)**: con terreni e mappe disegnate la scelta di dove raccogliere diventa più interessante, e preparare una mappa di test richiede pochi minuti?
 
 - [ ] **Batch 9 – Tipi di terreno e caratteristiche** – M
   - Pianura, collina, montagna, acqua, acqua profonda; caratteristiche foresta ed erba. Livelli di visualizzazione (terreno, cibo).
@@ -45,20 +58,21 @@ Da confermare alla revisione M1.
   - Si dipinge il terreno sulle celle dentro il gioco; "Esporta mappa" salva un file che va nella cartella del progetto ed è caricato all'avvio. Chi imposta la densità di una cella ne imposta anche il tetto.
 - [ ] **Batch 12 – Zoom e spostamento della mappa** – S
   - Solo se la mappa disegnata supera lo schermo.
-- [ ] **Revisione M2**: playtest e revisione. Si decide se servono generazione procedurale ed editor più evoluto, oppure se si passa a popolazione e MVP2.
+- [ ] **Retrospettiva Sprint 2**: playtest e revisione. Si decide se servono generazione procedurale ed editor più evoluto, oppure se si passa a popolazione e MVP2.
 
 ---
 
 ## Backlog (in ordine di priorità)
 
-1. **Crescita e morte della popolazione** – M – prima candidata per M3: dà al giocatore un obiettivo oltre a non morire. (Lista 1, punto 9) Porta la pressione sullo sfruttamento delle celle (obiettivo di bilanciamento in `Docs/GameDesign/02_Mappa_Risorse.md`).
+1. **Crescita e morte della popolazione, versione completa** – M – prima candidata per lo Sprint 3. La versione minima (fame e crescita legata alla scorta) è nel Batch 8; restano gestazione, età e sesso, tassi variabili con l'abbondanza, morti naturali. (Lista 1, punto 9)
 2. **Riassegnare i lavoratori delle spedizioni** (toglierli dal Pop o usarli per la raccolta locale) – S – dipende dalla decisione su B3. (Lista 1, punto 10)
 3. **Scegliere quanti lavoratori mandare in spedizione**, anche con tasti rapidi – S. (Lista 1, punto 8)
 4. **Countdown del riposo delle spedizioni** – S. (Lista 1, punto 6)
-5. **Terreno e clima modificano tetto e velocità di recupero** – M – richiede M2. La forma della curva di rigenerazione resta quella del Batch 7. (Lista 1, punto 5)
-6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla revisione M2. (Lista 1, punto 3)
-7. **Banner di notifica e liberazione automatica dei lavoratori** – M – previsti dal Game Design. Nel Batch 7 è stata fatta solo una liberazione minima dalle celle totalmente urbanizzate, senza banner. Restano il banner dismissibile e la liberazione per le celle uscite dal raggio locale.
-8. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna alle milestone; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
+5. **Terreno e clima modificano tetto e velocità di recupero** – M – richiede lo Sprint 2. La forma della curva di rigenerazione resta quella del Batch 7. (Lista 1, punto 5)
+6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla retrospettiva dello Sprint 2. (Lista 1, punto 3)
+7. **Banner di notifica** – M – previsti dal Game Design. La liberazione dei lavoratori c'è (celle urbanizzate dal Batch 7, celle uscite dal raggio locale dal Batch 8) con messaggi temporanei; resta il banner dismissibile, che sostituirà i messaggi temporanei.
+8. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna agli sprint; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
+9. **Avvisi ed elenco delle spedizioni ferme** – S – emersa nel Batch 8: il giocatore deve vedere le spedizioni a riposo o in attesa, il motivo per cui non partono (provviste insufficienti, nessun esagono sopra il pareggio) e quando hanno ripiegato su un esagono più vicino, e poterle selezionare per ridistribuire i lavoratori o scegliere una destinazione più vicina. Collegata alle voci 2 e 7.
 
 ---
 
@@ -82,7 +96,7 @@ Lista 2 (Magari da introdurre dopo MVP 4 [cioè più fonti di cibo e risorse da 
 
 Lista 3 (A lungo termine)
 
-1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie). **Domanda di visione: da discutere alla revisione M1.**
+1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie). **Domanda di visione: da discutere alla retrospettiva dello Sprint 1.** Comprende la scala del tempo demografico (emersa nel Batch 8): i tassi storici di crescita sono annui, il gioco comprime il tempo, quindi va deciso quanto tempo di gioco rappresenta una partita.
 
 2. Alternanza notte giorno (le spedizioni si fermano di notte)?
 
@@ -108,7 +122,7 @@ Lista 3 (A lungo termine)
 
 ## Visione a lungo termine
 
-Direzioni non ancora pianificate, da rivedere a ogni revisione di milestone. Quando una direzione viene pianificata, diventa una milestone con i suoi batch. La visione complessiva è in `Docs/GameDesign/00_Visione_Pilastri.md`.
+Direzioni non ancora pianificate, da rivedere a ogni retrospettiva. Quando una direzione viene pianificata, diventa una release o uno sprint con i suoi batch. La visione complessiva è in `Docs/GameDesign/00_Visione_Pilastri.md`.
 
 ### MVP2 – Diversificazione delle fonti di cibo (caccia e pesca)
 
