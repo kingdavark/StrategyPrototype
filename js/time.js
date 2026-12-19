@@ -20,15 +20,15 @@ const TimeManager = {
         }
     },
 
-    // Increase speed (cycle forward)
+    // Increase speed, stopping at the maximum (no wrap-around)
     increaseSpeed() {
-        const newIndex = (this.speedIndex + 1) % this.speeds.length;
+        const newIndex = Math.min(this.speedIndex + 1, this.speeds.length - 1);
         this.setSpeedIndex(newIndex);
     },
 
-    // Decrease speed (cycle backward)
+    // Decrease speed, stopping at the pause (no wrap-around)
     decreaseSpeed() {
-        const newIndex = (this.speedIndex - 1 + this.speeds.length) % this.speeds.length;
+        const newIndex = Math.max(this.speedIndex - 1, 0);
         this.setSpeedIndex(newIndex);
     },
 

@@ -78,6 +78,4 @@ Questo documento descrive i sistemi di diplomazia e guerra previsti per il gioco
 
 - Il sistema di diplomazia e guerra non è ancora implementato.
 
-- Le prime basi arriveranno con MVP5 (seconda tribù e territorio) per testare la competizione per le risorse.
-
-- Il combattimento basilare sarà introdotto quando ci saranno abbastanza pop e risorse per giustificarlo.
+- Quando introdurli lo decidono release e sprint (`Docs/ROADMAP.md` e `Docs/CATALOGO.md`).

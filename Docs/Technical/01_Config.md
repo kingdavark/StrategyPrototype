@@ -46,6 +46,14 @@ Restituisce `getBaseConsumptionPerSec() * gatheringConsumptionMultiplier`, cioè
 
 Restituisce le provviste necessarie per una spedizione con `workerCount` lavoratori e una distanza `distanceKm` (in km, andata). Internamente converte in pixel (`distanceKm * pixelsPerKm`) prima di calcolare il tempo. Formula: `workerCount * getTravelConsumptionPerSec() * (distanceKm * pixelsPerKm / getExpeditionSpeed() * 2) * safetyMultiplier`. Il `* 2` considera andata e ritorno. Il `safetyMultiplier` aggiunge un margine per raccolta e imprevisti.
 
+### getMinDepartureProvisions(workerCount, distanceKm)
+
+Restituisce il minimo di provviste per partire: `getProvisionsNeeded(workerCount, distanceKm) / safetyMultiplier`, cioè il costo puro di andata e ritorno senza margine. Una spedizione non forzata parte solo se le provviste prese lo superano strettamente; la ricerca alla ripartenza considera solo le celle il cui minimo è inferiore alle provviste disponibili. Usata da `units.js` (ripartenza, ricerca) e `main.js` (creazione con il clic destro). Nota: con `safetyMultiplier` pari a 1 le provviste prese non superano mai il minimo e le spedizioni non forzate non partono.
+
+### getCellScoreHorizonDays()
+
+Restituisce `cellScoreHorizonHours / 24`, l'orizzonte del punteggio delle celle in giorni di gioco (`Expedition.scoreCell` in `units.js`).
+
 ### getRestDuration(tripDurationSec)
 
 Restituisce `tripDurationSec * restMultiplier`, cioè il tempo di riposo dopo una spedizione durata `tripDurationSec` secondi reali.
@@ -76,23 +84,23 @@ Restituisce il pareggio locale: `foodConsumptionPerPersonPerDay / (baseGatherRat
 
 ### getExpeditionBreakEvenDensity()
 
-Restituisce il pareggio delle spedizioni: `getGatheringConsumptionPerSec() / baseGatherRate`. È la densità sotto cui raccogliere costa più cibo di quanto ne dà: è il confronto della condizione di ritorno 3 in `units.js`, che però lo calcola per conto proprio (la funzione è un riferimento per bilanciamento e dati).
+Restituisce il pareggio delle spedizioni: `getGatheringConsumptionPerSec() / baseGatherRate`. È la densità sotto cui raccogliere costa più cibo di quanto ne dà. Usata da `units.js`: una cella è una destinazione valida solo con densità maggiore del pareggio, e una spedizione lascia la cella corrente quando la sua densità scende a o sotto il pareggio (condizione 3).
 
 ### getAlertLevelDensities()
 
-Restituisce le soglie assolute di allerta come oggetto `{ black, red, orange, yellow }`: nero = pareggio locale `P`, rosso = `P + alertStepDensity`, arancione = `P + 2 * alertStepDensity`, giallo = `P + 3 * alertStepDensity`. Una cella è sotto un livello se la sua densità è minore della soglia. Cambiando raccolta o consumo, le soglie si spostano da sole. Usata da `getCellAlertLevel` (`world.js`) e dalle previsioni (`main.js`, livello rosso).
+Restituisce le soglie assolute di allerta come oggetto `{ black, red, orange, yellow }`: nero = pareggio locale `P`, rosso = `P + alertStepDensity`, arancione = `P + 2 * alertStepDensity`, giallo = `P + 3 * alertStepDensity`. Una cella è sotto un livello se la sua densità è minore della soglia. Cambiando raccolta o consumo, le soglie si spostano da sole. Usata da `getCellAlertLevel` (`world.js`) e dalle previsioni (`main.js`, livello nero).
 
 ## Parametri base in GameConfig
 
-Ogni parametro è modificabile a runtime tramite la console o il pannello di debug. I valori stanno solo in `config.js`: questo documento non li riporta, per evitare che diventino obsoleti. Per ogni parametro sono indicati unità di misura e uso.
+Ogni parametro è modificabile a runtime tramite la console o il pannello di debug. I parametri sono numeri, tranne gli interruttori (`starvationEnabled`, `growthEnabled`), che sono booleani e nel pannello debug compaiono come caselle di spunta. I valori stanno solo in `config.js`: questo documento non li riporta, per evitare che diventino obsoleti. Per ogni parametro sono indicati unità di misura e uso.
 
 ### Ciclo giorno
 
 - **`dayLengthSeconds`** (secondi reali)  
-  Durata reale di un giorno di gioco. Determina ogni quanto la popolazione consuma cibo (a fine giornata), la durata di un'ora di gioco (`getSecondsPerGameHour`) e quindi la velocità delle spedizioni in pixel al secondo.
+  Durata reale di un giorno di gioco. Determina ogni quanto si fa il controllo giornaliero (razione, fame, crescita), la durata di un'ora di gioco (`getSecondsPerGameHour`) e quindi la velocità delle spedizioni in pixel al secondo. Usato anche per distribuire nel tempo le morti in spedizione e per l'attesa di una spedizione senza celle valide o senza provviste (`dayLengthSeconds * restMultiplier`).
 
 - **`foodConsumptionPerPersonPerDay`** (unità di cibo per persona al giorno)  
-  Consumo base di cibo. Usato per il consumo giornaliero della popolazione e come base per i consumi delle spedizioni.
+  Consumo base di cibo. Usato per la razione giornaliera di chi è al settlement, per i giorni di scorta, per il punteggio delle celle e come base per i consumi delle spedizioni.
 
 ### Raccolta
 
@@ -144,17 +152,13 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
 - **`areaRadiusHours`** (ore di cammino)  
   Raggio dell'area di raccolta delle spedizioni (assegnata e automatica): raggio in km = `walkingSpeedKmh * areaRadiusHours` (`getExpeditionAreaRadiusKm`). Sostituisce il vecchio `areaRadius` in pixel; un `areaRadius` salvato in `localStorage` viene ignorato, perché il caricamento legge solo le chiavi presenti in `GameConfig`.
 
-- **`cellAbandonThreshold`** (densità 0..1)  
-  Densità minima che deve avere una cella perché la spedizione ci si sposti durante la valutazione periodica di cambio cella. Non fa scattare la ricerca: la valutazione avviene comunque ogni `cellEvaluationInterval`.
-
 - **`cellSwitchScoreThreshold`** (moltiplicatore)  
-  La nuova cella deve avere un punteggio superiore a `punteggio_corrente * cellSwitchScoreThreshold`.
+  La nuova cella deve avere un punteggio superiore a `punteggio_corrente * cellSwitchScoreThreshold` (il punteggio corrente è la resa netta della cella in cui la spedizione raccoglie).
 
-- **`cellScoreDensityWeight`** (punti per unità di densità)  
-  Peso della densità nel punteggio di una cella.
+- **`cellScoreHorizonHours`** (ore di gioco)  
+  Orizzonte del punteggio delle celle (`Expedition.scoreCell`): periodo su cui si confrontano il costo del cammino (pagato una volta) e il guadagno (che dura finché si resta). Più è corto, più la distanza pesa. Letto tramite `getCellScoreHorizonDays()`.
 
-- **`cellScoreDistanceWeight`** (punti per km)  
-  Peso della distanza nel punteggio di una cella. La distanza è espressa in km, non in pixel.
+Eliminati nel Batch 8: `cellAbandonThreshold`, `cellScoreDensityWeight`, `cellScoreDistanceWeight` (sostituiti dal pareggio delle spedizioni e dal punteggio economico). Un valore salvato in `localStorage` con quelle chiavi viene ignorato.
 
 - **`cellEvaluationInterval`** (secondi)  
   Intervallo tra le valutazioni di cambio cella durante la raccolta.
@@ -195,7 +199,24 @@ Ogni parametro è modificabile a runtime tramite la console o il pannello di deb
 ### Gestione informazioni
 
 - **`alertStepDensity`** (densità 0..1)  
-  Passo tra i quattro livelli di allerta delle celle con lavoratori (giallo, arancione, rosso, nero). I livelli sono assoluti e partono dal pareggio locale: vedi `getAlertLevelDensities()`. Sostituisce il vecchio `cellWarningThreshold`, eliminato (un valore salvato in `localStorage` con quella chiave viene ignorato). Il livello rosso è il riferimento delle previsioni nel pannello della cella.
+  Passo tra i quattro livelli di allerta delle celle con lavoratori (giallo, arancione, rosso, nero). I livelli sono assoluti e partono dal pareggio locale: vedi `getAlertLevelDensities()`. Sostituisce il vecchio `cellWarningThreshold`, eliminato (un valore salvato in `localStorage` con quella chiave viene ignorato). Il riferimento delle previsioni nel pannello della cella è il livello nero (il pareggio locale), che non dipende da questo passo.
+
+### Popolazione: fame e crescita
+
+- **`starvationEnabled`** (interruttore, booleano)  
+  Acceso: chi resta senza razione al settlement e le spedizioni fuori senza riserve possono morire. Spento: la scorta resta a 0 e non muore nessuno. Letto da `main.js` (ciclo giornaliero) e `units.js` (fame in spedizione).
+
+- **`starvationDeathRate`** (frazione al giorno)  
+  Frazione di chi resta senza razione che muore ogni giorno: al settlement a fine giornata, in spedizione distribuita nel tempo di gioco. I decimali si accumulano.
+
+- **`growthEnabled`** (interruttore, booleano)  
+  Acceso: la tribù cresce quando i giorni di scorta raggiungono `growthReserveDays`. Spento: nessuna nascita. Letto da `main.js`.
+
+- **`growthRatePerDay`** (frazione della popolazione totale al giorno)  
+  Nascite al giorno in rapporto alla popolazione totale, nei giorni in cui la scorta basta. I decimali si accumulano e si azzerano quando la condizione non vale.
+
+- **`growthReserveDays`** (giorni)  
+  Giorni di scorta (scorta / consumo giornaliero della popolazione totale) necessari per crescere. Usato anche dalla UI ("Growing", "growth from Y").
 
 ## Dipendenze in ingresso
 
@@ -207,7 +228,7 @@ Nessuna. Questo script non chiama altri moduli.
 
 ## Stato globale modificato
 
-- `GameConfig`: oggetto globale con tutti i parametri. All'avvio, gli eventuali valori salvati in `localStorage` (chiave `GAME_CONFIG_STORAGE_KEY`) vengono riapplicati prima che la griglia venga costruita.
+- `GameConfig`: oggetto globale con tutti i parametri. All'avvio, gli eventuali valori salvati in `localStorage` (chiave `GAME_CONFIG_STORAGE_KEY`) vengono riapplicati prima che la griglia venga costruita: un valore salvato è accettato solo se la chiave esiste ancora in `GameConfig` e il tipo coincide con quello del default (numero o booleano).
 - `GameConfigDefaults`: snapshot dei valori di default veri, creato prima di applicare eventuali valori persistiti. Usato da `debug.js` per il reset.
 - `GAME_CONFIG_STORAGE_KEY`: costante con la chiave `localStorage` usata per salvare/caricare la configurazione.
 - `gameTimeSec`: variabile globale che accumula il tempo di gioco effettivo (inizializzata a 0).

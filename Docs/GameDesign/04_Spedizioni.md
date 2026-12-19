@@ -4,8 +4,6 @@
 
 Questo documento descrive il funzionamento delle spedizioni: gruppi mobili di lavoratori che si allontanano dal settlement per raccogliere cibo o svolgere altri compiti futuri.
 
-Nota sul codice attuale: le regole segnate con "(Batch 8)" sono decise ma non ancora implementate; il segno si toglie alla chiusura del batch.
-
 ## Definizione
 
 Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo numero di lavoratori da un Pop (inizialmente solo il Pop `gatherer`). La spedizione si muove, raccoglie risorse e torna al settlement per scaricarle.
@@ -40,7 +38,7 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 - `gathering`: sta raccogliendo dall'esagono corrente
 - `returningToSettlement`: sta tornando al settlement
 - `resting`: a riposo al settlement prima di ripartire
-- In attesa di provviste (Batch 8): variante del riposo. La spedizione è al settlement e non parte perché le provviste disponibili non coprono andata e ritorno verso nessuna cella valida (vedi "Ripartenza"). A schermo: "waiting for provisions".
+- In attesa di provviste: variante del riposo. La spedizione è al settlement e non parte perché le provviste disponibili non coprono andata e ritorno verso nessuna cella valida (vedi "Ripartenza"). A schermo: "waiting for provisions".
 
 ---
 
@@ -51,7 +49,7 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 - La spedizione riceve provviste dalle scorte del settlement.
 - La quantità di provviste è calcolata dinamicamente in base a distanza, velocità, numero di lavoratori e margine di sicurezza (vedi `03_RaccoltaCibo.md`, "Provviste per spedizioni").
 - Se le provviste calcolate superano la capacità massima, o le scorte non bastano, la spedizione parte con meno provviste e tornerà prima.
-- Minimo per partire (Batch 8): le provviste devono superare il costo puro di andata e ritorno verso la destinazione, senza margine di sicurezza. Sotto il minimo la spedizione non parte (vedi "Ripartenza"); con il clic destro non viene creata. Le spedizioni forzate partono comunque.
+- Minimo per partire: le provviste devono superare il costo puro di andata e ritorno verso la destinazione, senza margine di sicurezza. Sotto il minimo la spedizione non parte (vedi "Ripartenza"); con il clic destro non viene creata. Le spedizioni forzate partono comunque.
 - Il settlement scala le proprie scorte di cibo della quantità data.
 
 ### Viaggio di andata
@@ -69,7 +67,7 @@ Una spedizione è un'entità mobile sulla mappa, creata prelevando un certo nume
 
 - Ogni `cellEvaluationInterval` valuta se spostarsi su un esagono migliore, secondo le regole di "Scelta dell'esagono migliore".
 
-- Se l'esagono corrente è esaurito (densità 0) o scende sotto il pareggio delle spedizioni (Batch 8), cerca subito un altro esagono valido; se non ne trova, rientra.
+- Se l'esagono corrente è esaurito (densità 0) o scende sotto il pareggio delle spedizioni, cerca subito un altro esagono valido; se non ne trova, rientra.
 
 - Se l'esagono corrente entra nel raggio locale (perché il settlement cresce), per la spedizione è come se fosse esaurito: cerca subito un altro esagono candidato e, se non ne trova, rientra. Se stava camminando verso un esagono diventato locale, lo controlla all'arrivo e riparte.
 
@@ -107,9 +105,7 @@ La spedizione torna al settlement quando UNA di queste condizioni è vera:
 
 Il budget iniziale di provviste (`getProvisionsNeeded`) resta calcolato come in `03_RaccoltaCibo.md`, con `safetyMultiplier`: il margine di sicurezza serve al momento della partenza per coprire imprevisti, non sulla soglia di ritorno.
 
-Capacità e perdite (Batch 8): la capacità è `maxCapacityPerWorker` per il numero di lavoratori. Se muoiono dei membri la capacità si riduce e ciò che supera la nuova capacità si perde; se poi l'inventario è pieno, scatta la condizione 1. Con il solo cibo non capita (in spedizione si muore solo a riserve zero), ma la regola vale per i materiali futuri.
-
-Nota sul codice attuale: durante i viaggi viene consumato solo il contenuto delle provviste; finite quelle, il viaggio è gratuito (B1). Da correggere nel Batch 8.
+Capacità e perdite: la capacità è `maxCapacityPerWorker` per il numero di lavoratori. Se muoiono dei membri la capacità si riduce e ciò che supera la nuova capacità si perde, partendo dal cibo e poi dalle provviste; se poi l'inventario è pieno, scatta la condizione 1. Con il solo cibo non capita (in spedizione si muore solo a riserve zero), ma la regola vale per i materiali futuri.
 
 ### Scarico e riposo
 
@@ -127,7 +123,6 @@ Nota sul codice attuale: durante i viaggi viene consumato solo il contenuto dell
 - Se non trova esagoni validi, o nessuno è coperto dalle provviste, resta al settlement (in attesa di provviste nel secondo caso, con un messaggio la prima volta) e riprova dopo un intervallo (`dayLengthSeconds * restMultiplier`).
 - In futuro il giocatore vedrà le spedizioni ferme, il motivo e gli eventuali ripieghi in un elenco, con avvisi (backlog).
 
-Nota sul codice attuale: con le scorte a zero la spedizione parte senza provviste, rientra subito e ripete il ciclo con un riposo quasi nullo (B2). Da correggere nel Batch 8.
 
 Nota sul codice attuale: il concetto di "area disattivata" non esiste.
 
@@ -163,7 +158,9 @@ Esempi con i valori di partenza (raccolta 10 al giorno a densità 1, consumo 1,5
 
 - Densità simili: esagono corrente a 0,59 (punteggio 4,40); candidato a 0,60 a 1 km, alla stessa distanza da casa: 4,50 × 0,99 − 0,01 = 4,44. Serve 4,84: resta.
 - Esagono consumato: corrente a 0,20 (0,50); candidato a 0,45 a 3 km, 3 km più lontano da casa: 3,00 × 0,97 − 0,04 − 0,04 = 2,83. Serve 0,55: si sposta.
-- Peso della distanza: corrente a 0,30 (1,50, serve 1,65); candidato a 0,35 a 1 km: 1,95, si sposta; lo stesso candidato a 12 km: 2,00 × 0,875 − 0,16 − 0,16 = 1,44, resta.
+- Peso della distanza: corrente a 0,30 (1,50, serve 1,65); candidato a 0,32 a 1 km, 1 km più lontano da casa: 1,70 × 0,99 − 0,01 − 0,01 = 1,66, si sposta; lo stesso candidato a 5 km, 5 km più lontano da casa: 1,70 × 0,95 − 0,07 − 0,07 = 1,48, resta.
+
+Conseguenza: dentro il raggio di ricerca (pochi km) la distanza pesa solo sui guadagni piccoli; a impedire gli spostamenti inutili è soprattutto il margine `cellSwitchScoreThreshold`.
 
 - Le spedizioni non lavorano mai negli esagoni del raggio locale (raggio dell'area occupata dal settlement più raggio locale): quell'area è riservata alla raccolta locale. L'esclusione vale in entrambe le modalità e comprende anche l'esagono del settlement.
 
@@ -176,7 +173,7 @@ Un esagono è candidato se:
 - il suo centro è dentro il cerchio di ricerca (distanza euclidea, test circolare);
 - il suo centro è fuori dal raggio locale effettivo (raggio dell'area occupata dal settlement più raggio locale);
 - ha densità maggiore del pareggio delle spedizioni (Batch 8; prima bastava maggiore di 0) e non è del tutto urbanizzato;
-- alla partenza dal settlement (Batch 8): il costo puro di andata e ritorno è coperto dalle provviste disponibili, cioè dalle minori tra scorte e capacità (vedi "Ripartenza").
+- alla partenza dal settlement: il costo puro di andata e ritorno è coperto dalle provviste disponibili, cioè dalle minori tra scorte e capacità (vedi "Ripartenza").
 
 Il cerchio di ricerca dipende dal caso:
 
@@ -205,19 +202,19 @@ Punteggio e soglia di cambio non cambiano.
 
 - La spedizione non torna al settlement per esaurimento provviste.
 - Continua a raccogliere finché l'inventario non è pieno, il tasso netto di raccolta non diventa sconveniente o il giocatore ordina il ritorno.
-- Parte anche se le provviste non coprono andata e ritorno (Batch 8). Senza provviste né cibo i membri muoiono di fame (vedi `05_Popolazione.md`, "Fame"): è un azzardo del giocatore.
+- Parte anche se le provviste non coprono andata e ritorno. Senza provviste né cibo i membri muoiono di fame (vedi `05_Popolazione.md`, "Fame"): è un azzardo del giocatore.
 
 ---
 
 ## Interazione del giocatore
 
-- **Click destro su mappa** (con settlement selezionato o spedizione selezionata), **fuori dal raggio di raccolta locale**: crea una nuova spedizione di raccolta o aggiorna l'area di una esistente.
+- **Click destro su mappa** (con settlement selezionato o spedizione selezionata), **fuori dal raggio di raccolta locale**: crea una nuova spedizione di raccolta o aggiorna l'area di una esistente. Su una spedizione a riposo il riposo continua: il punto cliccato diventa la prossima destinazione e la partenza segue la regola delle provviste. Su una spedizione fuori sposta solo l'area, senza controllo delle provviste (in viaggio restano attive le condizioni di ritorno).
 
 - **Click destro dentro il raggio di raccolta locale**: non crea spedizioni né aggiorna aree, e mostra un messaggio temporaneo ("Area non valida"). Quell'area è riservata alla raccolta locale.
 
 - **Shift + click destro** (fuori dal raggio locale): crea una spedizione forzata, anche senza provviste sufficienti.
 
-- **Provviste insufficienti** (Batch 8): se le provviste disponibili non coprono andata e ritorno verso il punto cliccato, la spedizione non viene creata e compare il messaggio temporaneo "Not enough provisions for this destination".
+- **Provviste insufficienti**: se le provviste disponibili non coprono andata e ritorno verso il punto cliccato, la spedizione non viene creata e compare il messaggio temporaneo "Not enough provisions for this destination".
 
 - **Tasto R**: richiama la spedizione selezionata al settlement.
 

@@ -29,11 +29,11 @@ Imposta l'indice della velocità corrente. Se `newIndex` è valido (compreso tra
 
 ### increaseSpeed()
 
-Incrementa l'indice di velocità di 1, in modo ciclico (`modulo speeds.length`). Chiama `setSpeedIndex`.
+Incrementa l'indice di velocità di 1, fermandosi alla velocità massima (nessun giro: da 8x resta a 8x; chiude B9). Dalla pausa porta a 0.5x. Chiama `setSpeedIndex`.
 
 ### decreaseSpeed()
 
-Decrementa l'indice di velocità di 1, in modo ciclico (con wrap-around). Chiama `setSpeedIndex`.
+Decrementa l'indice di velocità di 1, fermandosi alla pausa (nessun giro: dalla pausa resta in pausa). Chiama `setSpeedIndex`.
 
 ### togglePause()
 
@@ -60,7 +60,7 @@ Restituisce un'etichetta leggibile per la velocità corrente:
 ## Dipendenze in ingresso
 
 - `index.html` – carica lo script dopo `ui.js`.
-- `js/main.js` – usa `TimeManager.getGameDelta`, `togglePause`, `setSpeedIndex`, `increaseSpeed`, `decreaseSpeed`, `getSpeedLabel`.
+- `js/main.js` – usa `TimeManager.getGameDelta`, `togglePause`, `setSpeedIndex`, `increaseSpeed`, `decreaseSpeed`, `getSpeedLabel`. Al game over mette in pausa con `setSpeedIndex(0)` e blocca i tasti di velocità.
 
 ## Dipendenze in uscita
 

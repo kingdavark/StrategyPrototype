@@ -114,7 +114,7 @@ Il calcolo avviene trattando l'esagono come cerchio equivalente e intersecandolo
 
 ## Stati di conoscenza
 
-*Non implementato (previsto in MVP4).*
+*Non implementato (vedi `Docs/CATALOGO.md`, area INF).*
 
 Ogni unità o risorsa può essere conosciuta in tre modi:
 
@@ -153,6 +153,6 @@ Anche dati come felicità, scorte o produzione sono mediati da chi li riporta.
 
 - La **raccolta locale** usa i lavoratori del Pop gatherer, riduce la densità degli esagoni entro il raggio locale e aggiorna le scorte del settlement.
 - Le **spedizioni** prelevano lavoratori dal Pop gatherer, si muovono sulla mappa, raccolgono dagli esagoni e riportano il cibo al settlement.
-- Il **consumo** di cibo dipende dalla popolazione al settlement; le squadre fuori consumano le proprie riserve e non mangiano due volte (dal Batch 8; nel codice attuale la razione conta anche le spedizioni, B11).
+- Il **consumo** di cibo dipende dalla popolazione al settlement; le squadre fuori consumano le proprie riserve e non mangiano due volte (dal Batch 8, chiude B11).
 - La **tecnologia** (futura) influenzerà velocità di raccolta e sblocco di nuovi compiti.
 - La **diplomazia** e le **fazioni** (future) potranno modificare la fedeltà dei Pop e l'accesso alle risorse.

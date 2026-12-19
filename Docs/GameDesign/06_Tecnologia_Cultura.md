@@ -8,7 +8,7 @@ Non è ancora implementato nel prototipo: definisce la visione a lungo termine.
 
 ## Progressione organica
 
-I progressi si sbloccano automaticamente quando una determinata attività viene svolta per un certo numero di cicli. Esempi:
+I progressi nascono da ciò che la gente fa e vive, senza punti ricerca o cultura separati (pilastro 5): un'attività svolta per un certo numero di cicli fa progredire il suo campo, e le condizioni di vita fanno nascere nuove idee. Esempi:
 
 - Dopo X sessioni di caccia, appare "arco rudimentale".
 
@@ -16,15 +16,21 @@ I progressi si sbloccano automaticamente quando una determinata attività viene 
 
 - L'estrazione ripetuta porta alla metallurgia.
 
+- La pesca porta alla navigazione.
+
+- Lo scontento diffuso fa nascere idee di riforma.
+
 L'innovazione spontanea continua anche quando si indirizza la ricerca.
 
 ## Ricerca indirizzata
 
-Tramite laboratori, università e centri culturali si può investire per accelerare specifici filoni tecnologici, culturali o sociali.
+Tramite laboratori, università e centri culturali si può investire per accelerare specifici filoni tecnologici, culturali o sociali. Il finanziamento spinge un filone, ma non si sa bene a che punto sia: per capirlo bisogna consultare chi fa ricerca.
 
 ## Diffusione geografica
 
-Le tecnologie si propagano per contatto tra civiltà vicine. Non appaiono istantaneamente ovunque.
+Tecniche, idee, culture e religioni partono da dove nascono (centri di studio, oppure luoghi e persone in cui si creano per caso le condizioni) e si diffondono con persone e merci, lungo strade e rotte commerciali. Non appaiono istantaneamente ovunque: anche dentro la stessa nazione una scoperta arriva prima in alcune città e poi in altre. Tra civiltà diverse si propagano per contatto. Culture e religioni si diffondono allo stesso modo, ma più lentamente.
+
+Persone e città possono accogliere o respingere le novità. Chi governa può favorirne o frenarne la diffusione con denaro, forza o prestigio, anche bloccandone per un periodo l'uscita dal paese.
 
 ## Rami principali
 
@@ -34,11 +40,11 @@ Almeno due rami principali:
 
 - Culturale/sociale: leggi, religione, forme organizzative.
 
-## Progressione storica (Roadmap tecnologica)
+## Progressione storica (ere di gioco)
 
-La roadmap segue la progressione storica. Ogni era sblocca nuove possibilità di gameplay.
+Le ere descrivono come cresce la complessità nel gioco, non l'ordine di sviluppo. Ogni era sblocca nuove possibilità di gameplay.
 
-### Era 0 – Nomadismo (MVP iniziale)
+### Era 0 – Nomadismo
 
 Tecnologie assenti. Comandi diretti del capo tribù.
 
@@ -148,9 +154,7 @@ Dalla rivoluzione informatica in poi...
 
 ## Note per lo sviluppo
 
-- Lo sviluppo del codice può seguire la stessa progressione storica, implementando prima le basi che rendono possibile l'era successiva.
-
-- Il prototipo parte dalle fondamenta trasversali (mappa continua, pop system, informazione imperfetta, tempo reale) e sblocca nuove meccaniche man mano che la civiltà raggiunge le soglie corrispondenti.
+- L'ordine di sviluppo lo decidono release e sprint (`Docs/ROADMAP.md` e `Docs/CATALOGO.md`) a partire dai pilastri, non le ere.
 
 ## Interazioni con altri sistemi
 

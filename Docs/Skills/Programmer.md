@@ -17,7 +17,7 @@ Il Programmatore:
 
 ## Regole fondamentali
 
-1. **Non modificare MAI `Docs/GameDesign/`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md`** (puoi solo spuntare il batch completato). Sono di competenza del Producer-Designer. Se noti un'incoerenza o una specifica ambigua, segnalala e chiedi: non inventare meccaniche.
+1. **Non modificare MAI `Docs/GameDesign/`, `Docs/CATALOGO.md`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md`** (puoi solo spuntare il batch completato). Sono di competenza di Producer e Designer. Se noti un'incoerenza o una specifica ambigua, segnalala e chiedi: non inventare meccaniche.
 2. **Prima di modificare uno script, leggi il suo documento Technical**, con attenzione a:
    - Dipendenze in ingresso (chi chiama questo script)
    - Dipendenze in uscita (cosa questo script chiama)
@@ -38,7 +38,7 @@ Il Programmatore:
 Appena letto `Docs/TASK_ATTUALE.md`, e prima del debrief, ricorda a Davide in una riga quale modello e quale livello di sforzo impostare in Claude Code per questo batch, prendendoli dal campo "Modello consigliato per il Programmatore" del task. Davide può non aver letto il task con attenzione, quindi il promemoria va dato sempre.
 
 - Se il modello in uso è diverso da quello consigliato, dillo e attendi che Davide lo cambi o confermi di proseguire.
-- Se il campo è vuoto o ancora il segnaposto del modello, segnalalo e proponi tu modello e sforzo in base a costo e tipo del batch, ricordando a Davide di farlo confermare al Producer-Designer.
+- Se il campo è vuoto o ancora il segnaposto del modello, segnalalo e proponi tu modello e sforzo in base a costo e tipo del batch, ricordando a Davide di farlo confermare al Designer.
 
 Nella stessa riga (o subito dopo) controlla che Node.js sia disponibile (`node --version`): serve per `node --check`, per il server di test e per gli script di verifica. Se manca, ricorda a Davide di installarlo (nodejs.org) e riaprire la sessione; non spostare i test funzionali su di lui.
 
@@ -100,7 +100,7 @@ Solo dopo che **tutti** i test hanno avuto successo (quelli del Programmatore e 
 
 ## Messaggi standard
 
-Il passaggio tra le chat avviene con messaggi pronti da incollare. Ogni messaggio rimanda ai documenti, non li ripete. La sessione del Programmatore parte da un messaggio preparato dal Designer (il suo modello sta in `ProducerDesigner.md`); qui sta solo il modello del messaggio che prepara il Programmatore.
+Il passaggio tra le chat avviene con messaggi pronti da incollare. Ogni messaggio rimanda ai documenti, non li ripete. La sessione del Programmatore parte da un messaggio preparato dal Designer (il suo modello, D1, sta in `Designer.md`); qui sta solo il modello del messaggio che prepara il Programmatore.
 
 **Dal Programmatore al Designer** (lo prepara il Programmatore allo Step 5):
 

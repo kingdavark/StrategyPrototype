@@ -30,10 +30,8 @@ const GameConfig = {
 
     // --- Area & cell switching ---
     areaRadiusHours: 1.25,                  // expedition gathering area radius in walking hours (km = walkingSpeedKmh * hours)
-    cellAbandonThreshold: 0.2,
-    cellSwitchScoreThreshold: 1.1,
-    cellScoreDensityWeight: 100,
-    cellScoreDistanceWeight: 4,            // points per km (not per pixel)
+    cellSwitchScoreThreshold: 1.1,          // a new cell must score more than current score * this
+    cellScoreHorizonHours: 24,              // game hours over which a cell score compares walking cost and gain
     cellEvaluationInterval: 1.0,
 
     // --- Starting values ---
@@ -55,6 +53,13 @@ const GameConfig = {
 
     //Info management
     alertStepDensity: 0.05,                  // density step between cell alert levels (black/red/orange/yellow)
+
+    // --- Population: starvation and growth ---
+    starvationEnabled: true,            // switch: people without a ration can die (settlement and expeditions)
+    starvationDeathRate: 0.2,           // fraction per day of the unfed people who die
+    growthEnabled: true,                // switch: the tribe grows when the reserve is large enough
+    growthRatePerDay: 0.02,             // births per day as a fraction of the total population
+    growthReserveDays: 5,               // days of reserve needed to grow
 };
 
 // ---- Config persistence (saved by "Apply & Reload" in debug.js) ----
@@ -70,7 +75,8 @@ const GameConfigDefaults = { ...GameConfig };
         if (saved) {
             const parsed = JSON.parse(saved);
             for (const key in parsed) {
-                if (key in GameConfig && typeof parsed[key] === 'number') {
+                // Accept a saved value only if it has the same type as the default (number or boolean switch)
+                if (key in GameConfig && typeof parsed[key] === typeof GameConfig[key]) {
                     GameConfig[key] = parsed[key];
                 }
             }
@@ -131,6 +137,16 @@ function getProvisionsNeeded(workerCount, distanceKm) {
     return workerCount * getTravelConsumptionPerSec() * travelTime * GameConfig.safetyMultiplier;
 }
 
+// Minimum provisions to depart: pure cost of the round trip (provisions needed without the safety margin)
+function getMinDepartureProvisions(workerCount, distanceKm) {
+    return getProvisionsNeeded(workerCount, distanceKm) / GameConfig.safetyMultiplier;
+}
+
+// Cell score horizon in game days
+function getCellScoreHorizonDays() {
+    return GameConfig.cellScoreHorizonHours / 24;
+}
+
 // Rest duration after a trip of given duration in real seconds
 function getRestDuration(tripDurationSec) {
     return tripDurationSec * GameConfig.restMultiplier;
@@ -167,7 +183,7 @@ function getLocalBreakEvenDensity() {
 }
 
 // Expedition break-even density: below it gathering costs more food than it yields
-// (same comparison used by return condition 3 in units.js)
+// (used by units.js for valid destinations and for leaving the current cell)
 function getExpeditionBreakEvenDensity() {
     return getGatheringConsumptionPerSec() / GameConfig.baseGatherRate;
 }

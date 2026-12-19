@@ -140,7 +140,7 @@ Il giocatore vede la stessa mappa continua, ma la simulazione è aggregata dove 
 
 ## Note per lo sviluppo
 
-- Il sistema di edifici non è ancora implementato. Arriverà con l'Era 1 (stanzialità e agricoltura primitiva), quando avremo magazzini, falegnamerie e prime case.
+- Il sistema di edifici non è ancora implementato. Quando introdurlo lo decidono release e sprint (`Docs/ROADMAP.md` e `Docs/CATALOGO.md`).
 - La logica dello spazio interno delle celle sarà affrontata quando la città inizierà a occupare più di una cella.
 - Il modello a due livelli è una visione di lungo termine, non del prototipo.
 - La crescita plasmata dal terreno e indirizzata dal giocatore è una visione di medio termine.

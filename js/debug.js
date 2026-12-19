@@ -7,7 +7,14 @@ function populateDebugPanel() {
     for (const key in GameConfig) {
         if (GameConfig.hasOwnProperty(key)) {
             const input = document.getElementById('cfg-' + key);
-            if (input) {
+            if (input && input.type === 'checkbox') {
+                // Boolean switch (e.g. starvationEnabled, growthEnabled)
+                input.checked = !!GameConfig[key];
+                input.addEventListener('change', function () {
+                    GameConfig[key] = this.checked;
+                    console.log(`GameConfig.${key} set to ${this.checked}`);
+                });
+            } else if (input) {
                 input.value = GameConfig[key];
                 // Update GameConfig on input change
                 input.addEventListener('input', function () {
@@ -28,7 +35,8 @@ document.getElementById('debug-reset').addEventListener('click', function () {
         if (defaultConfig.hasOwnProperty(key)) {
             GameConfig[key] = defaultConfig[key];
             const input = document.getElementById('cfg-' + key);
-            if (input) input.value = defaultConfig[key];
+            if (input && input.type === 'checkbox') input.checked = !!defaultConfig[key];
+            else if (input) input.value = defaultConfig[key];
         }
     }
     localStorage.removeItem(GAME_CONFIG_STORAGE_KEY);

@@ -4,8 +4,6 @@
 
 Questo documento descrive il sistema di popolazione simulata (pop system), la demografia, il consumo di cibo, la gestione dei lavoratori e la futura crescita demografica. Include tutte le regole attuali e le evoluzioni previste.
 
-Nota sul codice attuale: le regole segnate con "(Batch 8)" sono decise ma non ancora implementate; il segno si toglie alla chiusura del batch.
-
 ## Pop system
 
 La popolazione è suddivisa in **gruppi (pop)** con attributi condivisi: occupazione, età, cultura, religione, status sociale, etnia.
@@ -47,11 +45,9 @@ Il cibo è l'unica risorsa vitale nel prototipo. Il consumo si divide in base al
 
 dove `popolazioneAlSettlement` comprende la popolazione non assegnata, i lavoratori locali e i membri delle squadre al settlement (a riposo o in attesa di provviste). Le squadre fuori non mangiano dalla razione: chi è in spedizione non deve consumare cibo due volte (Batch 8, chiude B11). Conta dove si trova la squadra al momento del controllo giornaliero.
 
-Nota sul codice attuale: `totalPopulation` comprende anche i lavoratori in spedizione, che consumano sia la razione sia le provviste (B11). Se le scorte arrivano a zero non succede nulla: restano a 0 senza avvisi. Da correggere nel Batch 8 (vedi "Fame").
-
 ---
 
-## Fame (Batch 8)
+## Fame
 
 Regola minima dello Sprint 1. Si attiva e disattiva con un interruttore nel pannello debug ("Starvation"); spenta, la scorta resta a zero e non muore nessuno.
 
@@ -62,9 +58,11 @@ Regola minima dello Sprint 1. Si attiva e disattiva con un interruttore nel pann
 - I decimali si accumulano: quando l'accumulo supera 1 muore una persona. Se in un giorno non c'è fame, l'accumulo si azzera.
 - Muoiono solo i presenti al settlement, in quest'ordine, così si salva prima chi produce e la carestia non diventa subito una spirale:
   1. popolazione non assegnata;
-  2. membri delle squadre al settlement (a riposo o in attesa), a partire dalla più numerosa; una squadra che arriva a zero sparisce;
-  3. lavoratori locali, a partire dall'esagono con densità più bassa (quello che rende meno).
+  2. gatherer disponibili (lavoratori di squadre sciolte con C, che mangiano dalla razione);
+  3. membri delle squadre al settlement (a riposo o in attesa), a partire dalla più numerosa; una squadra che arriva a zero sparisce;
+  4. lavoratori locali, a partire dall'esagono con densità più bassa (quello che rende meno).
 - Le squadre fuori che hanno ancora provviste o cibo non sono toccate dalla fame del settlement.
+- I morti delle squadre a riposo durante la fame del settlement compaiono solo in console.
 
 ### In spedizione
 
@@ -116,7 +114,7 @@ Squadre fisse (deciso nel Batch 8, chiude B3): la spedizione riparte sempre con 
 
 ---
 
-## Crescita (Batch 8)
+## Crescita
 
 Versione minima dello Sprint 1, speculare alla fame. Si attiva e disattiva con un interruttore separato nel pannello debug ("Growth").
 
@@ -129,7 +127,7 @@ Versione minima dello Sprint 1, speculare alla fame. Si attiva e disattiva con u
 - Taratura di `growthRatePerDay`: i valori storici (raccoglitori contemporanei intorno all'1% l'anno) non si possono usare direttamente, perché il gioco comprime il tempo. Dalla storia si prendono la forma (crescita veloce alternata a crolli) e l'asimmetria; il valore si ricava dall'obiettivo di gioco: `ln(capacitàSostenibileLocale / popolazioneIniziale) / giorniEntroCuiArrivaLaPressione`. Con il tasso di partenza la pressione sul raggio locale arriva verso i 20 minuti di gioco nel caso migliore.
 - Nel modello la persona in più mangia subito, senza gestazione né infanzia: i cicli di crescita e calo sono più rapidi e bruschi del vero. Diventeranno più realistici con gestazione, età e sesso.
 
-Evoluzioni future: gestazione, età e sesso, tassi variabili con l'abbondanza, deterioramento del cibo che limita gli accumuli (parcheggio), scala del tempo demografico (parcheggio, domanda di visione).
+Evoluzioni future: gestazione, età e sesso, tassi variabili con l'abbondanza, deterioramento del cibo che limita gli accumuli (catalogo, RIS-20), scala del tempo demografico (catalogo, INT-02).
 
 ---
 
@@ -175,7 +173,7 @@ Queste meccaniche non sono implementate nel prototipo attuale.
 
 - Nel riepilogo del campo vengono mostrati i dati sulla popolazione (non assegnata, lavoratori locali, in spedizione, disponibili).
 
-- Fame, crescita e game over: barra in alto, riepilogo, messaggi e pannello di game over sono descritti in `09_UI.md` (Batch 8).
+- Fame, crescita e game over: barra in alto, riepilogo, messaggi e pannello di game over sono descritti in `09_UI.md`.
 
 - Nel pannello info della cella selezionata viene mostrato il numero di lavoratori assegnati.
 

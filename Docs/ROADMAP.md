@@ -8,12 +8,13 @@ Il lavoro segue un modello agile a tre livelli. Ogni livello ha un obiettivo chi
 - **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release. Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
 - **Batch**: un'unità di lavoro implementata in una sessione di Claude Code (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
 - Il contenuto di un batch o di uno sprint può cambiare nella chat in corso finché l'obiettivo resta valido. Si torna alla retrospettiva (o a una chat straordinaria) solo quando l'obiettivo cambia o diventa obsoleto: per uno sprint sempre, per un batch a seconda della gravità.
-- **Backlog**: voci già ordinate per priorità, non ancora assegnate a uno sprint.
-- **Parcheggio**: idee non ancora valutate né ordinate.
+- **Backlog**: voci già ordinate per priorità, non ancora assegnate a uno sprint, ognuna con il suo ID del catalogo.
+- **Catalogo** (`Docs/CATALOGO.md`): l'inventario di tutte le meccaniche e le idee, con ID stabili. Questa pagina le cita con ID, nome e una riga di descrizione; i dettagli stanno nel catalogo.
 
 Chi aggiorna cosa:
 
-- Producer-Designer (chat): tutto il documento.
+- Producer (chat): tutto il documento, tranne quanto segue.
+- Designer (chat): descrizione, costo e stato dei batch dello sprint in corso; a fine batch li sposta nell'archivio.
 - Programmatore (Claude Code): solo la spunta del batch completato.
 
 Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è in `Docs/STATO.md`.
@@ -32,15 +33,16 @@ A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_A
 
 **Obiettivo (domanda da verificare)**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
 
-- [ ] **Batch 8 – Regola minima di fame e crescita** – M
-  - Obiettivo: dare una posta in gioco al loop. Il cibo decide se la tribù cresce o muore, e le spedizioni diventano un costo e un beneficio onesti. È la condizione perché l'obiettivo dello sprint abbia risposta: con popolazione fissa il raggio locale regge circa dieci volte il consumo e non resta nulla da decidere.
-  - Fame al settlement (morti proporzionali a chi resta senza razione, con ordine) e in spedizione (a riserve zero); crescita minima legata ai giorni di scorta; game over con "Restart"; interruttori nel pannello debug.
-  - Correzioni: B11 (doppio consumo delle spedizioni), B1 (ritorno gratuito senza provviste), B2 (minimo di andata e ritorno per partire, ripiego su esagoni più vicini, attesa), B3 (squadre fisse, solo documenti), B7 e B10 (punteggio economico degli esagoni, destinazioni sopra il pareggio), B9 (tasti + e -).
-  - Liberazione dei lavoratori dagli esagoni usciti dal raggio locale, con messaggio temporaneo.
-  - Ritocchi alle previsioni della cella, decisi alla chiusura del Batch 7: giorni al livello nero al posto del rosso ed etichetta "Density trend … pts/day".
-  - Verifica di D3 (bilanciamento iniziale): quanto ci mette la tribù a superare la capacità del raggio locale.
-  - Test: vedi `Docs/TASK_ATTUALE.md`. Il più economico: con la fame attiva e senza raccogliere la popolazione cala; con gli interruttori spenti il comportamento è quello di oggi.
 - [ ] **Retrospettiva Sprint 1**: playtest di Davide (20-30 minuti, con note), revisione completa (Opus al massimo), planning dello Sprint 2 e obiettivo della Release 1.
+  - Stato al 19/12/2026: playtest fatto; fasi 1 e 2 della riorganizzazione fatte (visione, catalogo, ruoli). Obiettivo della Release 1 nella fase 3, planning dello Sprint 2 nella fase 4 (vedi `STATO.md`).
+  - Il playtest sostituisce il test di gameplay 1 del Batch 8 (partita di 20-30 minuti), saltato alla chiusura del batch.
+  - Controlli da fare nel playtest, con il risultato che conferma il design:
+    - D3 (bilanciamento iniziale): la pressione sul raggio locale arriva tra il minuto 10 e il 25; se il giocatore reagisce, il calo dopo il picco non dimezza la popolazione in meno di 10 giorni.
+    - Carestia con una spedizione forzata fuori: nessun morto nella squadra finché ha riserve.
+    - Più spedizioni in attesa quando la scorta risale: partono una dopo l'altra, nessuna resta bloccata, nessuna parte sotto il minimo.
+    - Clic destro su una squadra a riposo verso un punto lontano con poca scorta: resta in attesa con il messaggio, non parte per morire di fame.
+    - D2 (vagare delle spedizioni automatiche) e D4 (recupero delle celle e pressione sul territorio).
+  - Da valutare nel planning: le voci 10-13 del backlog (rifiniture emerse nei test del Batch 8), che rendono il playtest più comodo.
 
 ---
 
@@ -64,157 +66,22 @@ Da confermare alla retrospettiva dello Sprint 1.
 
 ## Backlog (in ordine di priorità)
 
-1. **Crescita e morte della popolazione, versione completa** – M – prima candidata per lo Sprint 3. La versione minima (fame e crescita legata alla scorta) è nel Batch 8; restano gestazione, età e sesso, tassi variabili con l'abbondanza, morti naturali. (Lista 1, punto 9)
-2. **Riassegnare i lavoratori delle spedizioni** (toglierli dal Pop o usarli per la raccolta locale) – S – dipende dalla decisione su B3. (Lista 1, punto 10)
-3. **Scegliere quanti lavoratori mandare in spedizione**, anche con tasti rapidi – S. (Lista 1, punto 8)
-4. **Countdown del riposo delle spedizioni** – S. (Lista 1, punto 6)
-5. **Terreno e clima modificano tetto e velocità di recupero** – M – richiede lo Sprint 2. La forma della curva di rigenerazione resta quella del Batch 7. (Lista 1, punto 5)
-6. **Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla retrospettiva dello Sprint 2. (Lista 1, punto 3)
-7. **Banner di notifica** – M – previsti dal Game Design. La liberazione dei lavoratori c'è (celle urbanizzate dal Batch 7, celle uscite dal raggio locale dal Batch 8) con messaggi temporanei; resta il banner dismissibile, che sostituirà i messaggi temporanei.
-8. **Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna agli sprint; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
-9. **Avvisi ed elenco delle spedizioni ferme** – S – emersa nel Batch 8: il giocatore deve vedere le spedizioni a riposo o in attesa, il motivo per cui non partono (provviste insufficienti, nessun esagono sopra il pareggio) e quando hanno ripiegato su un esagono più vicino, e poterle selezionare per ridistribuire i lavoratori o scegliere una destinazione più vicina. Collegata alle voci 2 e 7.
+1. **SOC-13 – Crescita e morte della popolazione, versione completa** – M – prima candidata per lo Sprint 3. La versione minima (fame e crescita legata alla scorta) è nel Batch 8; restano gestazione, età e sesso, tassi variabili con l'abbondanza, morti naturali. (Lista 1, punto 9)
+2. **RIS-23 – Riassegnare i lavoratori delle spedizioni** (toglierli dal Pop o usarli per la raccolta locale) – S – dipende dalla decisione su B3. (Lista 1, punto 10)
+3. **RIS-24 – Scegliere quanti lavoratori mandare in spedizione**, anche con tasti rapidi – S. (Lista 1, punto 8)
+4. **INT-11 – Countdown del riposo delle spedizioni** – S. (Lista 1, punto 6)
+5. **RIS-11 – Terreno e clima modificano tetto e velocità di recupero** – M – richiede lo Sprint 2. La forma della curva di rigenerazione resta quella del Batch 7. (Lista 1, punto 5)
+6. **MON-05 – Generazione procedurale di foreste e cibo dal terreno e dai corsi d'acqua** – L – da valutare alla retrospettiva dello Sprint 2. (Lista 1, punto 3)
+7. **INT-09 – Banner di notifica** – M – previsti dal Game Design. La liberazione dei lavoratori c'è (celle urbanizzate dal Batch 7, celle uscite dal raggio locale dal Batch 8) con messaggi temporanei; resta il banner dismissibile, che sostituirà i messaggi temporanei.
+8. **RIS-25 – Creare una spedizione automatica direttamente dal settlement** (senza assegnare prima un'area) – S – priorità da decidere quando si assegna agli sprint; riapre la decisione del Batch 6.6.5, che aveva tolto le spedizioni automatiche create con il clic destro sul campo.
+9. **INT-10 – Avvisi ed elenco delle spedizioni ferme** – S – emersa nel Batch 8: il giocatore deve vedere le spedizioni a riposo o in attesa, il motivo per cui non partono (provviste insufficienti, nessun esagono sopra il pareggio) e quando hanno ripiegato su un esagono più vicino, e poterle selezionare per ridistribuire i lavoratori o scegliere una destinazione più vicina. Collegata alle voci 2 e 7.
+10. **INT-12 – Assegnazione rapida dei lavoratori locali** – S – emersa nei test del Batch 8: con la crescita assegnare un lavoratore per clic è troppo lento. Scorciatoie sia per 1 lavoratore (tasto rapido per aggiungere o togliere) sia per 5 (per esempio Shift + clic su + e -).
+11. **INT-13 – Riga "Needed for balance: X food/day" nel riepilogo del settlement** – S – emersa nei test del Batch 8: dopo una carestia si vedono produzione e consumo ma non quanto produrre per tornare in pari. Nota: la capacità sostenibile cambia un po' con la popolazione (urbanizzazione e raggio locale), non con il tempo.
+12. **RIS-26 – Ripartenza delle spedizioni automatiche dall'ultimo esagono valido** – S – emersa nei test del Batch 8: oggi ripartono cercando dal settlement e fanno A → B (migliore) → casa → di nuovo A, che lasciano subito per B. Proposta: ripartire dall'ultimo esagono in cui raccoglievano, se è ancora valido, o dal migliore lungo il ritorno. Collegata a D2.
+13. **STR-02 – Protezione per `safetyMultiplier` ≤ 1 (B12)** – S – per esempio un minimo per il parametro nel debug: con valori ≤ 1 le spedizioni non forzate non partono mai.
 
 ---
 
-## Parcheggio (idee non ancora valutate)
+## Parcheggio e visione a lungo termine
 
-Riportate testuali dalle note di fine MVP1.
-
-Lista 2 (Magari da introdurre dopo MVP 4 [cioè più fonti di cibo e risorse da usare])
-
-1. Moltiplicatore provisions (dare + o – provisions alle spedizioni).
-
-2. Consumo di cibo, provisions, velocità ed efficacia spedizione in base a chi la compone (uomini, donne ecc.).
-
-3. Calcolo stanchezza e felicità per spedizioni (che non si annulli quando sono eliminate).
-
-4. Campo base che si sposta fisicamente sulla mappa durante le migrazioni o il nomadismo, e conseguente aggiornamento del punto di ritorno per le spedizioni attive.
-
-5. Ragionare sull'acqua come risorsa necessarie per la sopravvivenza come il cibo
-
-6. Migrazione forzata dall'esaurimento del territorio: il giocatore deve valutare se migrare, con il campo base che si sposta (si lega al punto 4). Emersa nel Batch 7: il tempo di recupero lento delle celle serve proprio a creare questa scelta.
-
-Lista 3 (A lungo termine)
-
-1. a ragionare: in che contesto siamo, quale è la narrativa? Che anno di partenza e con che tecnologie? In quanti anni arrivare a creare una città, in modo che il gioco non risulti troppo lento e noioso all'inizio (ma senza nemmeno fare come civilization che dura questa età come una roba da 10 minuti). Vogliamo fare che in realtà è un gruppo di superstiti che riparte e recupera le tecnologie già apprese? In che anni? Vogliamo fare un gioco diverso per era (quindi tipo qui con meccaniche più stilizzate) tipo come fa spore? Vogliamo andare sul lungo termine come civilization 4 cavemen to cosmos e quindi comunque rendere intriganti le meccaniche di sopravvivenza della tribù (e praticamente fare solo un gioco su questo, magari come primo titolo di una serie). **Domanda di visione: da discutere alla retrospettiva dello Sprint 1.** Comprende la scala del tempo demografico (emersa nel Batch 8): i tassi storici di crescita sono annui, il gioco comprime il tempo, quindi va deciso quanto tempo di gioco rappresenta una partita.
-
-2. Alternanza notte giorno (le spedizioni si fermano di notte)?
-
-3. Spedizioni multi-pop con dinamiche di coesione interna (es. conflitti o collaborazioni tra individui di etnie/religioni diverse nello stesso gruppo).
-
-4. Meccaniche di frizione/resistenza al cambio di pop della popolazione (o che si evolve nel tempo e inizialmente la basiamo solo sul sesso, tipo uomini giovani infelici se assegnati a gathering perché disonorevole). Da capire come fare distinzione popolazione per sesso ma soprattutto per età senza dover monitorare ogni singolo abitante.
-
-5. Icone diverse per tipologia di pop con di fianco barre informative (tipo provviste o che).
-
-6. Basare lo sviluppo su: tecnologie cavemen 2 to cosmos con edifici e unità e meccaniche intorno e link di timeline del progresso (wiki e altri link se funzionano).
-
-7. Aggiungere caricamento JSON da Excel per impostare i valori in config.
-
-8. Creare script per simulazioni montecarlo. Da simulare in montecarlo il cambio cella e la quantità di provviste da prendere, ma magari non deve sempre essere perfetto ma dipendere dall'esperienza (dei singoli, della civiltà/città/comunità, del livello tecnologico?).
-
-9. Informazioni sbloccate da tecnologia: capacità sostenibile del territorio, giorni al deficit di cibo (con lo sfruttamento attuale) e giorni alla fame (fine della scorta), come stime anche imprecise legate al sistema di informazione imperfetta (MVP4). Le formule per cella del Batch 7 sono scritte per poter essere sommate.
-
-10. Lande desolate: una cella esaurita può non ripartire, o la ripartenza dipende dalle celle vicine; eventi che forzano la densità a zero. Da riprendere con terreno e stagioni.
-
-11. Con l'arrivo dei terreni, rivedere se le soglie di allerta debbano diventare relative al tetto della cella (oggi sono assolute).
-
----
-
-## Visione a lungo termine
-
-Direzioni non ancora pianificate, da rivedere a ogni retrospettiva. Quando una direzione viene pianificata, diventa una release o uno sprint con i suoi batch. La visione complessiva è in `Docs/GameDesign/00_Visione_Pilastri.md`.
-
-### MVP2 – Diversificazione delle fonti di cibo (caccia e pesca)
-
-MVP2 introduce i branchi mobili (grandi animali) e la pesca in acque interne. Il giocatore impara a diversificare le fonti di cibo oltre alla raccolta vegetale. La caccia richiede movimento attivo (inseguire il branco), mentre la pesca è stanziale ma limitata alle celle d'acqua.
-
-#### Nuova definizione
-
-- Branchi di grandi animali appaiono sulla mappa come entità mobili. Ogni branco ha una specie, un numero di capi, un habitat preferito e un tasso di riproduzione.
-
-- Il giocatore può assegnare un pop alla caccia: deve avvicinarsi al branco, e ogni ciclo di caccia riduce i capi e produce carne e pelli. Se il branco scende sotto una soglia, si estingue localmente.
-
-- Nelle celle che intersecano fiumi o laghi, il layer fishDensity permette la pesca. Funziona come la raccolta vegetale (riduce densità, si rigenera), ma solo in acqua.
-
-- L'interfaccia mostra le nuove risorse (carne, pesce) accanto al cibo vegetale. Per ora tutte valgono come "cibo", ma vengono registrate separatamente per usi futuri.
-
-- Meccanica: la caccia è più redditizia ma richiede inseguimento ed è pericolosa e può esaurire i branchi. La pesca è stabile ma limitata geograficamente. Il giocatore deve decidere come allocare i pop tra raccolta, caccia e pesca.
-
-- Ogni tipo di spedizione ha quindi un certo livello di rischio e può causare la morte di qualcuno
-
-### MVP3 – Raccolta legna, lavorazione e strumenti
-
-MVP3 introduce il layer forestDensity e la raccolta di legna. Poi la lavorazione (legna → tool) per migliorare la caccia e la raccolta di cibo in generale. L'ordine logico è: risorsa grezza, lavorazione, tool.
-
-#### Da verificare
-
-Controllare e confermare che gli strumenti in legna vennero prima di quelli in pietra.
-
-#### Nuova definizione
-
-- Attivazione del layer forestDensity sulla griglia. Le foreste sono visivamente distinguibili (verde scuro). La raccolta di legna riduce la densità localmente, come per il forage.
-
-- Il giocatore può assegnare pop alla raccolta di legna. La legna grezza viene trasportata all'accampamento.
-
-- Introduzione della lavorazione: la legna grezza può essere trasformata in tool (azione "lavora legna" al campo).
-
-- Costruzione dei tool: consuma legna. I tool possono essere armi per la caccia, la pesca o bastoni/ceste per migliorare la raccolta delle bacche (aumenta efficienza, inventario e riduce rischio).
-
-- Meccanica: la legna diventa la prima risorsa non commestibile. La lavorazione introduce il concetto di catena produttiva. Si gettano le basi per la specializzazione dei pop (raccoglitori, taglialegna, artigiani).
-
-### MVP4 – Informazione imperfetta e report
-
-Le meccaniche di visibilità (certo, proiettato, da report) e di stima delle scorte sono indipendenti dal tipo di risorsa. Quando le implementeremo, applicheremo l'incertezza a tutte le risorse (cibo vegetale, carne, pesce, legna, assi).
-
-#### Meccaniche previste
-
-- Il campo base ha una "riserva di cibo" che non conosci esattamente: vedi una stima arrotondata.
-
-- Per sapere quanta legna hai realmente, devi inviare qualcuno a controllare o aspettare il report di chi torna.
-
-- Raggio visivo del giocatore: dove hai uomini, vedi; il resto è buio o sfocato.
-
-- I report possono essere ritardati o imprecisi in base alla distanza.
-
-#### UI prevista
-
-- Barra del tempo (velocità 1x, 2x, pausa).
-
-- Indicatore di posizione:
-  
-  - Certa (colore pieno) se nel raggio visivo.
-  
-  - Proiettata (desaturata con interpolazione) se fuori dal raggio.
-  
-  - Da report (lampeggiante o con indicatore "R") quando arriva un messaggio.
-
-- Tooltip base per risorse e pop.
-
-### MVP5 – Seconda tribù e territorio
-
-La competizione per le risorse funziona con qualsiasi tipo di layer o branco.
-
-#### Meccaniche previste
-
-- Una seconda tribù vicina condivide la stessa foresta e le stesse zone di cibo.
-
-- Se entrambe raccolgono o cacciano, le risorse si esauriscono prima.
-
-- Possibile scontro se i gruppi si incrociano (combattimento basilare).
-
-- Inizio del concetto di "territorio d'uso": la risorsa è di chi la sta usando.
-
-#### Concetti da recuperare poi
-
-- Deterioramento risorse.
-
-
-### Oltre MVP5
-
-Le iterazioni successive del prototipo seguiranno la progressione storica (Era 1: stanzialità, agricoltura, prime strutture; Era 2: metalli, scrittura, amministrazione; ecc.), sbloccando funzionalità corrispondenti man mano che le fondamenta tecniche lo permettono. La priorità sarà sempre validare il loop di base prima di aggiungere complessità.
-
-Prima però procederemo a raffinare il loop cacciatore/raccoglitore con lo sviluppo tecnologico della pietra, dei primi edifici e delle prime strutture sociali e progressi culturali.
-
-#### Concetti da recuperare
-
-- Deterioramento risorse.
+Dal 19/12/2026 le idee del parcheggio e la visione a lungo termine (MVP2-5 e oltre) sono confluite nel catalogo (`Docs/CATALOGO.md`), con i testi originali nella sua appendice. La visione complessiva è in `Docs/GameDesign/00_Visione_Pilastri.md`.

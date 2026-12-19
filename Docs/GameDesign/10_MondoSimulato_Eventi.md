@@ -42,7 +42,7 @@ Questo documento descrive i sistemi di simulazione del mondo: clima e stagioni, 
 
 ## Cicli storici
 
-- Eventi e modificatori spingono per replicare i reali cicli storici.
+- La storia reale fa da traccia, non da copione: un evento storico può arrivare in anni diversi, per strade diverse che portano agli stessi effetti, o intrecciato ad altri (pilastro 6).
 
 - La storia emerge dall'interazione di variabili profonde (economia, demografia, fedeltà, religione, clima).
 
@@ -76,6 +76,6 @@ Questo documento descrive i sistemi di simulazione del mondo: clima e stagioni, 
 
 - Il sistema di mondo simulato non è ancora implementato.
 
-- Partirà con eventi semplici legati a soglie (es. carestia se cibo < soglia) nelle ere avanzate.
+- Partirà con eventi semplici legati a soglie (es. carestia se cibo < soglia); quando, lo decidono release e sprint (`Docs/ROADMAP.md` e `Docs/CATALOGO.md`).
 
 - La simulazione completa richiederà di tracciare molte variabili.

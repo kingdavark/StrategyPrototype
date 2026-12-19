@@ -1,83 +1,127 @@
 # Visione e Pilastri
 
+*Aggiornato il 19/12/2026 (retrospettiva dello Sprint 1). Lo approva Davide: Producer e Designer propongono le modifiche. Le meccaniche sono elencate in `Docs/CATALOGO.md`.*
+
 ## Concept
 
-**Titolo provvisorio:** Dinastia (o Eredità)
+**Titolo provvisorio:** Dinastia (o Eredità)
 
-**Genere:** Strategico 4X in tempo reale con elementi gestionali e simulativi. Il giocatore controlla una dinastia, non uno Stato astratto.
+**Genere:** strategico storico in tempo reale, gestionale e simulativo.
 
-## Pilastri del design
+**In una frase:** guidi una famiglia attraverso la storia, sulla Terra reale. Produci, commerci e lotti per i tuoi interessi in una società che non controlli del tutto, in un mondo che conosci solo attraverso ciò che le persone ti riferiscono.
 
-1. **Dinastia e interessi personali**
-   
-   Il giocatore incarna una famiglia con possedimenti propri (terreni, industrie, beni). Può essere a capo di una civiltà, all'opposizione o ridotto a un ruolo marginale. Altre famiglie competono per risorse e influenza. Se si perde il comando, il gioco continua dai propri interessi privati. Tu puoi possedere elementi di una civiltà, e così altre famiglie che potrebbero opporsi a decisioni che danneggiano i loro interessi (es. dichiarare guerra a un partner commerciale).
+## Pilastri
 
-2. **Risorse limitate e logistica fisica**
-   
-   Le risorse naturali sono un *continuum* che si degrada o esaurisce: foreste scompaiono se tagliate troppo in fretta, animali si estinguono se cacciati intensamente, campi perdono fertilità se non lasciati riposare, miniere e pozzi hanno un hard cap. Le materie prime vanno trasportate fisicamente da chi le raccoglie. I beni raffinati vanno immagazzinati e possono deteriorarsi. Eserciti e spedizioni consumano provviste durante gli spostamenti. Le rotte commerciali consegnano merci dopo un tempo di viaggio reale.
+I pilastri sono i comandamenti del gioco: ogni proposta deve rispettarli tutti. L'ordine conta solo per decidere cosa rendere giocabile prima (si parte da 1, 2 e 3) e per risolvere i conflitti.
 
-3. **Tempo reale con controllo del ritmo**
-   
-   Il mondo scorre sempre. Il giocatore può mettere in pausa, accelerare o rallentare il tempo. Un giorno di gioco dura pochi secondi (regolabile).
+1. **Sei una famiglia, non lo Stato.** Il giocatore guida una dinastia con possedimenti, attività e interessi propri. Può essere al potere, all'opposizione o ai margini; se perde il potere, la partita continua dai suoi interessi. Al potere o no, la famiglia spinge per ciò che le conviene: un mercante di grano favorisce il commercio del grano e può volere una guerra che altre famiglie non vogliono. La società è fatta di famiglie, ceti, culture, credenze e gruppi, ciascuno con interessi e mentalità che cambiano nel tempo. Nessuna decisione, nemmeno una guerra, ha il sostegno di tutti.
 
-4. **Informazione imperfetta e locale**
-   
-   Tre stati di conoscenza per ogni unità/risorsa: *Certa*, *Da report*, *Proiettata*. Anche dati come felicità, scorte o produzione sono mediati da chi li riporta, con arrotondamenti o errori. Senza un sistema di raccolta informazioni, certe cose non saranno note. Per sapere quanta legna hai realmente, serve qualcuno che la conti e te lo riferisca.
+2. **Le risorse muovono tutto.** Le risorse si estraggono, si lavorano, si trasportano, si commerciano e si consumano fisicamente. Quelle naturali sono legate al territorio: alcune finiscono (miniere), altre rinascono ma si esauriscono se sfruttate troppo (boschi, selvaggina, fertilità). Lavorarle richiede tecniche, strutture e persone; spostarle richiede tempo, strade e mezzi. Carovane ed eserciti consumano lungo il viaggio, e le scorte si deteriorano. Ricchezza, potere e conflitti dipendono da chi controlla risorse e commerci.
 
-5. **Popolazione simulata (pop system)**
-   
-   La popolazione è suddivisa in gruppi (pop) con attributi: occupazione, età, cultura, religione, status. Le unità militari sono pop arruolati: se combattono, non producono. Etnia e interessi creano sottogruppi che possono essere sleali (es. eserciti di cultura affine al nemico potrebbero tradire).
+3. **Sai e agisci attraverso le persone.** Il giocatore è un personaggio in un luogo preciso: lì agisce direttamente e vede con i propri occhi. Altrove agisce mandando messaggeri, affidando incarichi e delegando a persone con capacità e lealtà proprie. Gran parte delle azioni passa dai personaggi: informarsi, dare incarichi, trattare, coltivare rapporti. Le notizie viaggiano con chi le porta, quindi arrivano in ritardo, imprecise e a volte false. La tecnologia accorcia i ritardi; la competenza delle persone a cui deleghi e la tecnologia rendono i dati più precisi. Il giocatore deve comunque avere sempre il senso della situazione. Per questo i dati compaiono come range più o meno stretti, con colori e icone che dicono quanto sono recenti e affidabili (per le unità: vista diretta, ultima posizione nota, posizione stimata), e si può investire per migliorarli. Le terre mai viste sono disegnate come le si immaginava all'epoca.
 
-6. **Mappa continua senza griglia**
-   
-   Spazio continuo, niente esagoni o province predefinite. Il territorio è definito dall'uso effettivo: una foresta che usi è "tua" finché nessuno te la contesta. Con il progresso diplomatico si possono tracciare confini. Le strade accelerano il movimento. La suddivisione interna in province è manuale (decidi tu come organizzare l'impero).
+4. **Il territorio non è predefinito.** Non ci sono regioni o confini disegnati in partenza: città e strade si fondano dove si vuole. Un'area è tua finché la usi e nessuno te la contesta. I confini nascono dai patti e cambiano con essi, e attraversarli non è automaticamente guerra. Le suddivisioni interne, come province e titoli, le crea chi governa, e possono sopravvivere a chi le ha create.
 
-7. **Tecnologia organica e indirizzabile**
-   
-   I progressi emergono dall'attività ripetuta (caccia → armi, raccolta → agricoltura, estrazione → metallurgia). Con lo sviluppo di centri di ricerca (laboratori, università) si può indirizzare lo sviluppo tecnologico e culturale, ma l'innovazione spontanea continua. Due rami principali: tecnologico e culturale/sociale. La tecnologia si diffonde geograficamente per contatto, non istantaneamente ovunque.
+5. **Il progresso nasce dal fare e viaggia.** Tecniche e idee emergono da ciò che la gente fa e vive: chi caccia affina le armi, chi pesca la navigazione, chi è scontento le idee di riforma. Non esistono punti ricerca o cultura separati: finanziare studi e centri di sapere può spingere un filone, senza sapere bene a che punto è. Tecniche, idee, culture e religioni partono da dove nascono e si diffondono con persone e merci, lungo strade e rotte. Anche dentro la stessa nazione non sono subito disponibili ovunque. Persone e città possono accoglierle o respingerle, e chi governa può favorirle o frenarle con il denaro, la forza o il prestigio.
 
-8. **Potere variabile e governo customizzabile**
-   
-   A seconda della forma di governo, il giocatore dà ordini diretti (tribù) o incentivi indiretti (democrazia). Le forme di governo possono essere customizzate. Non sei sempre al comando: talvolta detieni il potere, altre volte devi sopravvivere come emarginato o agire dietro le quinte.
+6. **La storia nasce dalle cause.** Il mondo va avanti anche senza il giocatore e niente accade per copione: carestie, rivolte, migrazioni, guerre e scoperte nascono da condizioni che il gioco simula, come raccolti, prezzi, malcontento e clima. La storia reale indica cosa è plausibile, non cosa deve succedere né quando: la Grande carestia può arrivare, ma perché il clima peggiora e i raccolti calano, non perché è il 1315. Le grandi tendenze, come economia, migrazioni e sviluppo, si influenzano ma non si comandano. Gli effetti si vedono sulla mappa, e con le notizie che riceve il giocatore può capire perché sono successi.
 
-9. **Mondo vivo e simulato**
-   
-   Variazioni climatiche e stagioni. Migrazioni spinte da benessere e influenza culturale. Malattie ed epidemie. Eventi critici (carestie, rivolte, guerre civili) generati dal sistema quando certe condizioni si accumulano.
+## Scelte di formato
 
-10. **Amministrazione interna e deleghe**
-    
-    La diplomazia traccia confini esterni, ma il giocatore può suddividere il proprio territorio in regioni/province per migliorare la governabilità. Può affidarle a sottoposti (governatori, vassalli) che riportano dati e gestiscono per suo conto. Questi delegati hanno lealtà e competenza variabili, influenzando la qualità dei report e l'efficienza amministrativa.
+Valgono sempre, ma descrivono la forma del gioco, non i suoi comandamenti.
 
-11. **Storia emergente e simulazione delle crisi**
-    
-    Non esistono alberi di missioni o percorsi storici prestabiliti. La storia emerge dall'interazione di variabili profonde (economia, demografia, fedeltà, religione, clima). Eventi critici sono generati dal sistema quando squilibri si accumulano. Ogni partita è un racconto unico e storicamente plausibile.
+- **Tempo reale** continuo, senza turni, con pausa e velocità regolabili. Quanto dura un giorno, e come cambia la scala del tempo da un'era all'altra, è ancora da progettare (catalogo, INT-02).
+- **Mappa naturale, senza griglia visibile.** Sotto può esserci una griglia di calcolo, ma il giocatore non la vede e non la usa. La griglia di calcolo si sceglie con l'architettura del mondo (`STATO.md`, D5).
+- **Terra reale:** geografia, popoli, culture e religioni veri, rappresentati con cura.
+- **Una partita può attraversare tutta la storia;** le release possono essere scenari, cioè fette di storia.
+- **2D visto dall'alto;** il 3D non è una priorità.
 
-## Meccaniche chiave (sommario)
+## Esperienze da proteggere
 
-- Raccolta, trasporto, lavorazione e stoccaggio di risorse.
+Vengono dai playtest, e l'elenco crescerà con loro.
 
-- Consumo di cibo e provviste per pop e unità.
+1. Vedere il territorio consumarsi e rinascere: crescita, crisi e ripresa leggibili sulla mappa (playtest dello Sprint 1).
+2. All'inizio della partita, poche azioni con un effetto diretto e visibile: il giocatore capisce subito cosa può fare e cosa cambia (playtest dello Sprint 1).
 
-- Sistema di pop con demografia, bisogni, fedeltà.
+## Cosa rende divertente Dinastia
 
-- Movimento e pathfinding su mappa continua.
+Il divertimento va definito per questo gioco: altrimenti ognuno lo misura a modo suo e il realismo vince sempre per inerzia.
 
-- Sistema di visibilità e report (certo / da report / proiettato).
+### Tipi di divertimento
 
-- Progresso tecnologico organico + indirizzabile.
+In parte presi dalle categorie del framework MDA, che usiamo nel design.
 
-- Diplomazia e definizione di confini.
+- **Sfida:** decisioni difficili con risorse scarse, notizie incerte e interessi rivali.
+- **Scoperta:** capire come funziona il mondo e scoprire che cosa era vero.
+- **Storia emergente:** le vicende della tua famiglia, nate dalle scelte tue e degli altri, che viene voglia di raccontare.
+- **Fantasia:** vivere da protagonista una storia plausibile sulla Terra reale.
+- **Mondo vivo:** guardare il mondo che cambia.
 
-- Dinamiche dinastiche e fazioni interne.
+### Condizioni
 
-- Combattimento con eserciti composti da pop, rischio tradimento.
+Valgono per ogni sistema.
 
-- Gestione delle crisi e storia emergente.
+- **Scelte interessanti:** nessuna opzione è sempre la migliore e ogni scelta costa qualcosa.
+- **Cause comprensibili:** il giocatore capisce perché è andata così, anche se lo scopre in ritardo.
+- **Leve sempre disponibili:** anche lontano dal potere c'è qualcosa di significativo da fare.
+- **Niente routine:** ciò che si ripete si automatizza o si delega, e il giocatore decide solo dove la scelta è interessante.
+- **Ritmo:** tensione e sollievo, crisi e ripresa.
 
-## Stile visivo e interfaccia
+### Rischi per pilastro
 
-- Prototipo: 2D dall'alto (Phaser 3).
+Ogni pilastro ha un suo rischio per il divertimento; il catalogo lo segna meccanica per meccanica.
 
-- Versione finale: 3D in stile Crusader Kings 3.
+1. Famiglia: impotenza.
+2. Risorse: routine da foglio di calcolo.
+3. Persone e informazione: esiti che sembrano casuali.
+4. Territorio: confusione su cosa è tuo.
+5. Progresso: progressi invisibili, o azioni ripetute solo per sbloccare.
+6. Storia: un gioco che gioca da solo.
 
-- UI minimale ma informativa: mappa, pannelli pop, risorse, tempo.
+### Domande per i playtest
+
+- Hai avuto scelte difficili?
+- Hai capito perché è successo?
+- Cosa racconteresti della tua partita?
+
+## Regole di visione
+
+1. **Regola d'oro.** Ogni decisione deve portare il prima possibile a qualcosa di giocabile che metta alla prova i pilastri. Quando si scelgono le funzioni da implementare e i sistemi da bilanciare, si taglia la profondità, non l'identità: si sceglie la versione più semplice da giocare, testare e bilanciare che conserva la scelta o l'esperienza da provare, non la più semplice in assoluto. La difficoltà di programmazione non è un criterio in sé, perché il codice lo scrive l'AI; contano il rischio di errori, che cresce con la complessità, e il lavoro di test e bilanciamento. Dentro una release, prima si rende divertente ciò che c'è, poi si aggiunge altro.
+2. **Il realismo serve il divertimento.** È una fonte di immersione e di scoperta, non un fine: quando toglie scelte interessanti, rende gli esiti incomprensibili o trasforma il gioco in routine, si semplifica. Il giocatore deve sempre avere il senso della situazione, una scelta da fare e il modo di capire perché è andata così.
+3. **La complessità cresce un passo alla volta.** Il giocatore comincia con pochi sistemi e poche azioni, e ne incontra di nuovi man mano che crescono la sua famiglia, la tecnologia e la società. Vale anche per lo sviluppo.
+
+## Core loop del gioco maturo
+
+### Ciclo breve
+
+Si ripete di continuo:
+
+1. **Raccogli notizie:** dati, rapporti e voci, ognuno con la sua età e la sua precisione, anche parlando con i personaggi.
+2. **Decidi** dove mettere tempo, denaro e persone: produrre, commerciare, costruire, stringere alleanze con un matrimonio, finanziare, spingere per una legge o per una guerra.
+3. **Agisci:** direttamente dove sei, altrove con messaggeri e delegati.
+4. **Il tempo scorre e il mondo risponde:** risorse, mercati, famiglie, ceti e Stati reagiscono secondo i propri interessi.
+5. **Gli esiti tornano** in ritardo e imperfetti: correggi la rotta e ricominci.
+
+La scala del ciclo cresce con la famiglia: all'inizio una casa e pochi beni, poi botteghe e commerci, poi una città, una regione, uno Stato.
+
+### Ciclo lungo
+
+È quello della dinastia: crescere ed educare gli eredi, accumulare e difendere ciò che si ha, superare le crisi, lasciare un'eredità.
+
+## Da dove vengono i pilastri
+
+Fino al 18/12/2026 i pilastri erano undici. Nessuno è stato scartato: ognuno è confluito in un pilastro, in una scelta di formato o nel catalogo (motivi in `DECISIONI.md`, 19/12/2026). La vecchia sezione "Meccaniche chiave" è confluita nel catalogo; "Stile visivo e interfaccia" nelle scelte di formato e in INT-03.
+
+| Pilastro precedente | Dove si trova ora |
+| --- | --- |
+| 1. Dinastia e interessi personali | Pilastro 1; catalogo SOC-01, SOC-02 |
+| 2. Risorse limitate e logistica fisica | Pilastro 2; catalogo RIS-01, RIS-15, RIS-20 |
+| 3. Tempo reale con controllo del ritmo | Scelta di formato; catalogo INT-01, INT-02 |
+| 4. Informazione imperfetta e locale | Pilastro 3; catalogo INF-01 – INF-07 |
+| 5. Popolazione simulata (pop system) | Pilastro 1, la società fatta di gruppi; catalogo SOC-07, SOC-27, GUE-03, GUE-07 |
+| 6. Mappa continua senza griglia | Pilastro 4, il territorio non predefinito, e scelta di formato, la mappa senza griglia visibile; catalogo MON-01, MON-14 – MON-16 |
+| 7. Tecnologia organica e indirizzabile | Pilastro 5; catalogo PRO-01 – PRO-04 |
+| 8. Potere variabile e governo customizzabile | Pilastro 1, il potere variabile; catalogo SOC-05, SOC-21, SOC-22 |
+| 9. Mondo vivo e simulato | Pilastro 6; catalogo MON-17, STO-01, STO-03, STO-05 |
+| 10. Amministrazione interna e deleghe | Pilastro 3, le deleghe; catalogo INF-08, MON-16, SOC-25 |
+| 11. Storia emergente e simulazione delle crisi | Pilastro 6; catalogo STO-01, STO-02 |

@@ -12,7 +12,7 @@ Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli 
 
 - `debug-toggle` – pulsante per mostrare/nascondere il pannello.
 - `debug-panel` – div contenitore del pannello.
-- `cfg-<nomeParametro>` – un input numerico per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.". Il testo di ogni etichetta riporta, tra parentesi accanto al nome, l'unità di misura del parametro (in inglese, per esempio "(km/h)", "(walking hours)"). Se un parametro cambia unità o ne viene aggiunto uno, aggiornare l'etichetta in `index.html`. Le righe sono raggruppate in sezioni con un titolo (`<h4>`) e, dentro ogni sezione, ordinate alfabeticamente per testo dell'etichetta: un nuovo parametro va nella sezione che gli compete, al posto giusto in ordine alfabetico.
+- `cfg-<nomeParametro>` – un input per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello): numerico per i parametri numerici, casella di spunta (`type="checkbox"`) per gli interruttori booleani (`starvationEnabled`, `growthEnabled`, sezione "Population"). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.". Il testo di ogni etichetta riporta, tra parentesi accanto al nome, l'unità di misura del parametro (in inglese, per esempio "(km/h)", "(walking hours)"). Se un parametro cambia unità o ne viene aggiunto uno, aggiornare l'etichetta in `index.html`. Le righe sono raggruppate in sezioni con un titolo (`<h4>`) e, dentro ogni sezione, ordinate alfabeticamente per testo dell'etichetta: un nuovo parametro va nella sezione che gli compete, al posto giusto in ordine alfabetico.
 - `debug-reset` – pulsante "Reset to Defaults".
 - `debug-apply` – pulsante "Apply & Reload".
 
@@ -30,8 +30,8 @@ Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli 
 Scorre tutte le proprietà di `GameConfig`. Per ogni chiave:
 
 - Cerca un elemento HTML con id `cfg-<chiave>`.
-- Se esiste, imposta il valore con `input.value = GameConfig[key]`.
-- Aggiunge un listener `input` che, al cambiamento, aggiorna `GameConfig[key]` con il valore parsato come float. Se il valore non è un numero valido, viene ignorato.
+- Se è una casella di spunta: imposta `input.checked = !!GameConfig[key]` e aggiunge un listener `change` che scrive in `GameConfig[key]` il booleano `checked`.
+- Altrimenti imposta il valore con `input.value = GameConfig[key]` e aggiunge un listener `input` che, al cambiamento, aggiorna `GameConfig[key]` con il valore parsato come float. Se il valore non è un numero valido, viene ignorato.
 - Stampa in console il valore aggiornato.
 
 Viene chiamata ogni volta che il pannello debug viene aperto. Nota: a ogni apertura aggiunge nuovi listener agli input senza rimuovere i precedenti (effetto innocuo, ma i log in console si moltiplicano).
@@ -60,13 +60,13 @@ Al click:
 
 - Scorre tutte le chiavi di `defaultConfig` (copia dei valori di default veri, creata all'avvio con `{ ...GameConfigDefaults }`).
 - Ripristina `GameConfig[key]` con il valore di default.
-- Aggiorna il campo HTML corrispondente.
+- Aggiorna il campo HTML corrispondente (`checked` per le caselle di spunta, `value` per gli altri).
 - Cancella la configurazione salvata in `localStorage`.
 - Mostra un alert per ricordare che alcune modifiche (es. `hexCenterDistanceKm`, `pixelsPerKm`, `worldWidth`, `worldHeight`) richiedono il reload.
 
 ### debug-apply
 
-Al click: salva i valori correnti di `GameConfig` in `localStorage` (chiave `GAME_CONFIG_STORAGE_KEY`) e ricarica la pagina (`location.reload()`). Serve per applicare modifiche ai parametri strutturali.
+Al click: salva i valori correnti di `GameConfig` in `localStorage` (chiave `GAME_CONFIG_STORAGE_KEY`), booleani compresi, e ricarica la pagina (`location.reload()`). Serve per applicare modifiche ai parametri strutturali. I valori salvati restano anche dopo "Restart" del game over (che ricarica la pagina).
 
 ### local-worker-add
 
@@ -128,7 +128,8 @@ Nessuno direttamente. Legge e scrive su `GameConfig` in modo generico, tramite i
   1. Aggiungerlo a `GameConfig` in `config.js`.
   2. Aggiungere un input HTML in `debug-panel` con id `cfg-<nomeParametro>`.
   3. Il resto è automatico: `populateDebugPanel` lo troverà e lo collegherà.
-- Il pannello non gestisce valori non numerici (solo float).
+- Il pannello gestisce solo numeri (float) e booleani (caselle di spunta). Un nuovo interruttore va dichiarato booleano in `GameConfig` e messo nel pannello come `<input type="checkbox" id="cfg-<nome>">`.
+- Sezioni nel Batch 8: nuova sezione "Population" (tra "Information" e "Settlement") con Growth, Growth Rate, Growth Reserve, Starvation, Starvation Death Rate; in "Expedition area & cell choice" aggiunto Cell Score Horizon e tolti Cell Abandon Threshold, Cell Score Density Weight e Cell Score Distance Weight. Tutti si applicano subito, senza reload.
 - I parametri di crescita del settlement (`settlementGrowthPerPerson`, `settlementMinAreaKm2`, `settlementMinVisualRadiusPx`, `hoursWalkingRadius`) e `areaRadiusHours` sono già presenti nel pannello debug e vengono collegati automaticamente da `populateDebugPanel`.
 - Parametri di rigenerazione e allerta: `forageRegenRate` è nella sezione "Gathering" (dopo "Density Reduction/Food"), `alertStepDensity` nella sezione "Information" (al posto del vecchio `cellWarningThreshold`, rimosso dal pannello). Entrambi si applicano subito, senza reload.
 - I valori salvati con "Apply & Reload" prevalgono sui default di `config.js`: dopo un ribilanciamento dei default usare "Reset to Defaults" e ricaricare.

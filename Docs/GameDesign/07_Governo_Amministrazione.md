@@ -88,6 +88,6 @@ Il giocatore può trovarsi a capo di una civiltà con forme di governo diverse, 
 
 - Il sistema di governo non è ancora implementato.
 
-- Si inizierà a introdurre quando la civiltà raggiungerà l'Era 2 (scrittura e amministrazione) e l'Era 4 (governo avanzato).
+- Quando introdurlo lo decidono release e sprint (`Docs/ROADMAP.md` e `Docs/CATALOGO.md`).
 
 - La perdita del potere richiederà di separare le risorse della dinastia da quelle dello stato.

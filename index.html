@@ -28,10 +28,8 @@
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Expedition area &amp; cell choice</h4>
         <label title="Expedition gathering area radius, in hours of walking (radius in km = walking speed * hours).">Area Radius (walking hours): <input type="number" id="cfg-areaRadiusHours" step="0.05"></label><br>
-        <label title="Density to abandon a cell.">Cell Abandon Threshold (density 0-1): <input type="number" id="cfg-cellAbandonThreshold" step="0.05"></label><br>
         <label title="Seconds between cell evaluations.">Cell Eval Interval (s): <input type="number" id="cfg-cellEvaluationInterval" step="0.1"></label><br>
-        <label title="Weight of density in cell scoring.">Cell Score Density Weight (points): <input type="number" id="cfg-cellScoreDensityWeight" step="10"></label><br>
-        <label title="Weight of distance in km in the cell score calculation.">Cell Score Distance Weight (points/km): <input type="number" id="cfg-cellScoreDistanceWeight" step="0.1"></label><br>
+        <label title="Horizon of the cell score: the expected net food per worker per day is compared over this many game hours (walking is paid once, the gain lasts while staying). Shorter horizon: distance weighs more.">Cell Score Horizon (game hours): <input type="number" id="cfg-cellScoreHorizonHours" step="1"></label><br>
         <label title="Score multiplier to switch cells.">Cell Switch Score Threshold (ratio): <input type="number" id="cfg-cellSwitchScoreThreshold" step="0.05"></label><br>
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Expedition movement &amp; provisions</h4>
@@ -49,6 +47,13 @@
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Information</h4>
         <label title="Density step between cell alert levels. Black below the local break-even density, red below +1 step, orange below +2 steps, yellow below +3 steps.">Alert Step (density 0-1): <input type="number" id="cfg-alertStepDensity" step="0.01"></label><br>
+
+        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Population</h4>
+        <label title="Switch: the tribe grows when the food reserve covers at least the growth reserve days. Off: no births.">Growth (on/off): <input type="checkbox" id="cfg-growthEnabled"></label><br>
+        <label title="Births per day as a fraction of the total population, while the reserve is large enough.">Growth Rate (fraction of pop/day): <input type="number" id="cfg-growthRatePerDay" step="0.005"></label><br>
+        <label title="Days of food reserve (stock / daily need of the total population) needed to grow.">Growth Reserve (days): <input type="number" id="cfg-growthReserveDays" step="0.5"></label><br>
+        <label title="Switch: people without a ration can die, at the settlement and in expeditions with no reserves. Off: nobody dies, the stock stays at 0.">Starvation (on/off): <input type="checkbox" id="cfg-starvationEnabled"></label><br>
+        <label title="Fraction of the unfed people who die per day (settlement: at the end of the day; expeditions: spread over time).">Starvation Death Rate (fraction of unfed/day): <input type="number" id="cfg-starvationDeathRate" step="0.05"></label><br>
 
         <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Settlement</h4>
         <label title="Hours of walking for local radius.">Hours Walking Radius (walking hours): <input type="number" id="cfg-hoursWalkingRadius" step="0.1"></label><br>
@@ -80,6 +85,12 @@
         <button id="local-worker-remove">-</button>
     </div>    
 
-    <script src="js/debug.js"></script>  
+    <!-- Game over panel (shown by triggerGameOver in main.js) -->
+    <div id="game-over-panel" style="display:none; position:absolute; top:360px; left:640px; transform:translate(-50%, -50%); background:#222; color:#fff; padding:20px 30px; border:2px solid #a33; font-size:18px; text-align:center; z-index:2000;">
+        <div id="game-over-text">The tribe has died out</div><br>
+        <button id="game-over-restart" style="font-size:14px; padding:4px 16px;">Restart</button>
+    </div>
+
+    <script src="js/debug.js"></script>
 </body>
 </html>

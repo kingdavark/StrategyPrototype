@@ -37,6 +37,7 @@ Variabili di stato globali:
 - `gameDay` – contatore dei giorni di gioco.
 - `gameTimeSec` – tempo di gioco effettivo (da `config.js`).
 - `lastSettlementPopulation` – popolazione del settlement all'ultimo ricalcolo delle frazioni urbanizzate. Usato per ricalcolare `urbanizedFraction` solo quando la popolazione cambia.
+- `gameOver` – vero quando la popolazione totale arriva a 0: `update()` non fa più nulla, clic e tasti sono ignorati, resta solo il pannello HTML con "Restart".
 
 ## Funzioni principali
 
@@ -61,15 +62,43 @@ Inizializza la scena:
 
 Chiamata ogni frame da Phaser. È il game loop.
 
+0. Se `gameOver` è vero esce subito.
 1. Converte `delta` in secondi reali.
 2. Chiama `TimeManager.getGameDelta(realDeltaSec)` per ottenere `deltaSec`.
 3. Accumula `gameTimeSec += deltaSec`.
 4. Ricalcola le frazioni urbanizzate se la popolazione è cambiata: confronta `getSettlementPopulation()` con `lastSettlementPopulation` e, se diversa, chiama `updateUrbanizedFractions(population)`.
-5. Aggiorna tutte le spedizioni: `for (const exp of expeditions) exp.update(deltaSec)`.
-6. Chiama in ordine `freeWorkersFromUrbanizedCells()`, `updateLocalGathering(deltaSec)`, `updateForageRegeneration(deltaSec)` (in `world.js`, tutte le celle) e `updateCellAlerts()`, così le allerte riflettono le densità appena aggiornate.
-7. Gestisce il ciclo giorno: quando `dayAccumulator >= dayLengthSeconds`, incrementa `gameDay` e sottrae dalle scorte `popolazione totale * foodConsumptionPerPersonPerDay`. La popolazione totale comprende anche i lavoratori in spedizione, che nel frattempo consumano le proprie provviste. Le scorte vengono bloccate a 0, senza altre conseguenze né avvisi. Poi aggiorna `gatheredDaily` e `consumedDaily` e azzera i contatori giornalieri (settlement e celle).
-8. Aggiorna i pannelli: `updateInfoText()`, `updateSpeedText()`, `updateSettlementText()`, `updateLocalWorkerPanel()`.
-9. Ridisegna: `drawGrid()`, `drawSelectedCell()`, `drawPops()`, `drawSettlement()`, `updateWarningIndicators()`.
+5. Aggiorna tutte le spedizioni scorrendo una copia dell'elenco (`[...expeditions]`): una spedizione può togliersi dall'elenco durante il proprio aggiornamento (sciolta o morta) senza far saltare la successiva.
+6. Chiama in ordine `freeWorkersFromInvalidCells()`, `updateLocalGathering(deltaSec)`, `updateForageRegeneration(deltaSec)` (in `world.js`, tutte le celle) e `updateCellAlerts()`, così le allerte riflettono le densità appena aggiornate.
+7. Gestisce il ciclo giorno: quando `dayAccumulator >= dayLengthSeconds`, incrementa `gameDay`, chiama `runDailyFoodCycle()` e poi aggiorna `gatheredDaily` e azzera i contatori giornalieri di raccolta (settlement e celle).
+8. Deseleziona la spedizione selezionata se non è più nell'elenco; se la popolazione totale è 0 chiama `triggerGameOver()` ed esce.
+9. Aggiorna i pannelli: `updateInfoText()`, `updateSpeedText()`, `updateSettlementText()`, `updateLocalWorkerPanel()`.
+10. Ridisegna: `drawGrid()`, `drawSelectedCell()`, `drawPops()`, `drawSettlement()`, `updateWarningIndicators()`.
+
+### runDailyFoodCycle()
+
+Controllo di fine giornata, in quest'ordine:
+
+1. **Razione** (chiude B11): `fabbisogno = getSettlementPresentPopulation() * foodConsumptionPerPersonPerDay` (chi è al settlement, anche le squadre a riposo o in attesa; non le spedizioni fuori). Se la scorta basta la scala; altrimenti la porta a 0 e `senzaRazione = (fabbisogno - scorta) / foodConsumptionPerPersonPerDay`. `settlement.consumedDaily` = cibo effettivamente mangiato.
+2. **Fame** (se `starvationEnabled`): `settlement.unfedToday = senzaRazione`; `starvationAccumulator += senzaRazione * starvationDeathRate`; le unità intere vengono tolte con `removeStarvedAtSettlement`. Senza fame (o con l'interruttore spento) accumulatore e `unfedToday` tornano a 0.
+3. **Crescita** (se `growthEnabled`): se `getReserveDays() >= growthReserveDays`, `growthAccumulator += popolazioneTotale * growthRatePerDay`; le unità intere diventano non assegnati (messaggio solo in console). Altrimenti l'accumulatore torna a 0.
+4. **Contatori**: `starvedDaily` = morti al settlement più quelle delle spedizioni nel giorno (`starvedToday`, poi azzerato); `bornDaily` = nati.
+5. **Messaggio**: "Famine: N starved" (temporaneo e console) se al settlement è morto qualcuno.
+
+### removeStarvedAtSettlement(count)
+
+Toglie fino a `count` persone tra i presenti al settlement, in quest'ordine: non assegnati → gatherer disponibili (`pop.availableWorkers`, `pop.totalWorkers`) → squadre a riposo o in attesa, dalla più numerosa, svuotandone una prima di passare alla successiva (`Expedition.removeMembers`; una squadra a 0 sparisce) → lavoratori locali dalla cella con `forageDensity` più bassa (`cell.assignedWorkers`, `pop.localWorkers`, `pop.totalWorkers`, `settlement.localGatherers`, poi `updateCellWorkerLabels`). Restituisce quante persone ha tolto. Le spedizioni fuori non sono toccate.
+
+### triggerGameOver()
+
+Imposta `gameOver`, mette in pausa (`TimeManager.setSpeedIndex(0)`), aggiorna i testi e mostra il pannello HTML `game-over-panel` con "The tribe has died out – Day N". I clic sul pannello non si propagano; "Restart" ricarica la pagina (restano i valori del debug salvati con "Apply & Reload").
+
+### isGrowing()
+
+Vero se la crescita è attiva e i giorni di scorta (`getReserveDays()`) sono almeno `growthReserveDays`. Usata dalla riga di stato ("Growing").
+
+### isGameInputBlocked()
+
+Vero se c'è il game over o se un input HTML ha il focus (`isInputFocused()`). Usata da tutte le scorciatoie da tastiera.
 
 ### enableDebugClick(scene)
 
@@ -88,8 +117,10 @@ Attiva i listener di input sulla scena e disattiva il menu contestuale del brows
 
 1. Ignorato se non sono selezionati né il campo né una spedizione.
 2. Se il punto cliccato è dentro il raggio locale effettivo (`isInsideLocalRadius`, test in km, riservato alla raccolta locale): non cambia nulla e mostra per circa 3 secondi il messaggio "Area non valida: è dentro l'area locale".
-3. Se c'è una spedizione selezionata: sposta il centro della sua area sul punto cliccato e la rimanda in `travellingToArea` verso quel punto, senza ricalcolare le provviste.
-4. Altrimenti (campo selezionato): crea una nuova spedizione verso il punto cliccato, con `startingExpeditionWorkers` lavoratori prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer). Se nessun lavoratore è disponibile non crea nulla. Con Shift premuto la spedizione è forzata. Riceve dalle scorte `min(getProvisionsNeeded(lavoratori, distanza in km), scorte, capacità)` provviste, anche 0 se le scorte sono vuote. Il raggio dell'area non è passato al costruttore: lo ricava la spedizione da `areaRadiusHours` e dalla velocità di cammino.
+3. Se c'è una spedizione selezionata: sposta il centro della sua area sul punto cliccato. Se è a riposo (o in attesa) il riposo non si interrompe: il punto diventa `pendingTarget` e la partenza la gestisce `Expedition.tryDepart()` con il controllo del minimo di provviste. Se è fuori la rimanda subito in `travellingToArea` verso quel punto con le riserve che ha, senza controllo del minimo.
+4. Altrimenti (campo selezionato): crea una nuova spedizione verso il punto cliccato, con `startingExpeditionWorkers` lavoratori prelevati prima dai gatherer disponibili (`pop.availableWorkers`) e, se non bastano, dalla popolazione non assegnata (convertita in gatherer). Prima di prelevare chiunque controlla: se nessun lavoratore è disponibile non crea nulla; se la spedizione non è forzata e `min(getProvisionsNeeded, scorte, capacità)` non supera `getMinDepartureProvisions` verso il punto cliccato, non crea nulla e mostra "Not enough provisions for this destination" (nessun lavoratore spostato). Con Shift premuto la spedizione è forzata e parte comunque, anche con 0 provviste. Imposta `tripStartGameTime` alla creazione (prima restava `null` e il primo riposo veniva calcolato su tutto il tempo di gioco). Il raggio dell'area non è passato al costruttore: lo ricava la spedizione da `areaRadiusHours` e dalla velocità di cammino.
+
+Entrambi i gestori sono ignorati dopo il game over.
 
 **Scorciatoie da tastiera**:
 
@@ -99,13 +130,13 @@ Attiva i listener di input sulla scena e disattiva il menu contestuale del brows
 - `C` – scioglie la spedizione selezionata: subito se è a riposo, altrimenti la fa rientrare e la scioglie all'arrivo.
 - `Spazio` – pausa/ripresa all'ultima velocità usata.
 - `0` = 0.5x, `1` = 1x, `2` = 2x, `3` = 4x, `4` = 8x.
-- `+` / `-` (tastiera e tastierino) – velocità successiva/precedente in modo ciclico: da 8x `+` porta alla pausa, dalla pausa `-` porta a 8x.
+- `+` / `-` (tastiera e tastierino) – velocità successiva/precedente, senza giro (chiude B9): `+` si ferma a 8x, `-` si ferma alla pausa.
 
-Tutti i comandi sono ignorati se un input HTML ha il focus (`isInputFocused()`).
+Tutti i comandi sono ignorati se un input HTML ha il focus o dopo il game over (`isGameInputBlocked()`).
 
 ### showTempMessage(text, durationMs)
 
-Mostra `text` nel messaggio temporaneo in alto al centro per `durationMs` millisecondi reali (circa 3 secondi se omesso). Una nuova chiamata sostituisce il messaggio e riavvia il timer. Usata dal clic destro dentro il raggio locale, dagli avvisi di allerta rossa/nera (`updateCellAlerts`) e dalla liberazione dei lavoratori (`freeWorkersFromUrbanizedCells`).
+Mostra `text` nel messaggio temporaneo in alto al centro per `durationMs` millisecondi reali (circa 3 secondi se omesso). Una nuova chiamata sostituisce il messaggio e riavvia il timer. Usata dal clic destro dentro il raggio locale e con provviste insufficienti, dagli avvisi di allerta rossa/nera (`updateCellAlerts`), dalla liberazione dei lavoratori (`freeWorkersFromInvalidCells`), dalla fame al settlement (`runDailyFoodCycle`) e, tramite `notifyPlayer` di `units.js`, dai messaggi delle spedizioni. C'è un solo messaggio a schermo: se due eventi cadono nello stesso aggiornamento resta visibile l'ultimo (in console ci sono tutti).
 
 ### isInputFocused()
 
@@ -169,9 +200,9 @@ Disegna i triangoli persistenti di allerta, nel colore del livello (giallo, aran
 
 Ricalcola ogni aggiornamento il `alertLevel` di tutte le celle della griglia (non solo di quelle con lavoratori). Una cella ha un livello solo se ha almeno un lavoratore assegnato, il suo centro è dentro il raggio locale effettivo (`isInsideLocalRadius`) e `getCellAlertLevel` (`world.js`) la trova sotto un livello; altrimenti torna a 0. Quindi l'allerta sparisce subito se i lavoratori vengono tolti o se la cella si riprende (chiude B8). Ricostruisce `warningCells` e `worstAlertLevel`, logga in console la prima entrata in allerta (`warningShown`) e, se una cella peggiora fino a rosso o nero (livello 3 o 4 e superiore al precedente, anche dal livello 0 per un lavoratore appena assegnato), mostra il messaggio temporaneo: per una sola cella "Cell (cx, cy) in red/black alert", per più celle nello stesso aggiornamento "N cells in alert". Non ricompare finché il livello non peggiora di nuovo, né quando la cella migliora.
 
-### freeWorkersFromUrbanizedCells()
+### freeWorkersFromInvalidCells()
 
-Versione minima della liberazione automatica dei lavoratori. Per ogni cella con `assignedWorkers > 0` e `urbanizedFraction >= 1` riporta i lavoratori alla popolazione non assegnata, con la stessa contabilità del pulsante `-` di `debug.js` (`cell.assignedWorkers = 0`, `settlement.unassignedPopulation`, `settlement.localGatherers`, `pop.totalWorkers`, `pop.localWorkers`), logga in console, aggiorna le etichette (`updateCellWorkerLabels`) e mostra un messaggio temporaneo. Non c'è ancora il banner di notifica (vedi `STATO.md`); la liberazione per celle uscite dal raggio locale non è implementata.
+Versione minima della liberazione automatica dei lavoratori (sostituisce `freeWorkersFromUrbanizedCells`). Per ogni cella con `assignedWorkers > 0` che è totalmente urbanizzata (`urbanizedFraction >= 1`) oppure ha il centro fuori dal raggio locale effettivo (`isInsideLocalRadius`: il settlement si è ristretto o sono cambiate velocità o ore di cammino) riporta i lavoratori alla popolazione non assegnata, con la stessa contabilità del pulsante `-` di `debug.js` (`cell.assignedWorkers = 0`, `settlement.unassignedPopulation`, `settlement.localGatherers`, `pop.totalWorkers`, `pop.localWorkers`), logga in console, aggiorna le etichette (`updateCellWorkerLabels`) e mostra un messaggio temporaneo con il motivo ("fully urbanized" oppure "outside local area"). Non c'è ancora il banner di notifica (vedi `STATO.md`).
 
 ### getLocalSustainableCapacity()
 
@@ -191,15 +222,15 @@ Esegue la raccolta locale ogni frame.
 
 1. Itera su tutte le celle della griglia.
 2. Per ogni cella con `assignedWorkers > 0` e centro dentro il raggio locale effettivo (`isInsideLocalRadius`, test in km):
-   - Se `urbanizedFraction >= 1`: non raccoglie (i lavoratori sono già stati liberati da `freeWorkersFromUrbanizedCells`).
+   - Se `urbanizedFraction >= 1`: non raccoglie (i lavoratori sono già stati liberati da `freeWorkersFromInvalidCells`).
    - Se `density > 0`, raccoglie: `gathered = assignedWorkers * baseGatherRate * density * deltaSec` (il raccolto non è scalato per l'area libera). Aggiorna `settlement.foodStock`, `settlement.foodGatheredToday`, `cell.foodGatheredToday`, chiama `reduceCellDensity` con `reduction = gathered * densityReductionPerFood / (1 - urbanizedFraction)`.
-4. Le celle con lavoratori ma fuori dal raggio effettivo (per esempio dopo un cambio di `walkingSpeedKmh` o `hoursWalkingRadius`) vengono ignorate: non raccolgono e i lavoratori restano assegnati (la liberazione per uscita dal raggio non è implementata). Le allerte non sono più calcolate qui ma in `updateCellAlerts()`.
+4. Le celle con lavoratori ma fuori dal raggio effettivo non raccolgono: i loro lavoratori vengono liberati da `freeWorkersFromInvalidCells`, chiamata subito prima. Le allerte non sono più calcolate qui ma in `updateCellAlerts()`.
 
 La riduzione avviene **solo sulla cella esatta**, non sulle celle vicine.
 
 ### updateSettlementText()
 
-Aggiorna il testo in basso a sinistra con cibo, popolazione totale, non assegnati e giorno corrente.
+Aggiorna la riga di stato in basso a sinistra (la "barra" del Game Design), su una riga: `Food: 45 (4.5 days) | Pop: 12 | Unassigned: 3 | Day: 20`, con i giorni di scorta da `getReserveDays()` e la popolazione totale. In coda " | Growing" se `isGrowing()`, e " | Famine: N unfed" (N arrotondato, almeno 1) finché `settlement.unfedToday > 0`, cioè fino al controllo giornaliero successivo.
 
 ### updateSpeedText()
 
@@ -209,16 +240,16 @@ Aggiorna il testo in alto a sinistra con la velocità corrente, letta da `TimeMa
 
 Aggiorna il pannello info in alto a destra. Contenuto in base alla selezione:
 
-- **Spedizione selezionata** – id, workerCount, stato, provviste, cibo, capacità, flag `[FORCED]` e `[AUTO]`.
+- **Spedizione selezionata** – id, workerCount, stato ("waiting for provisions" se è a riposo con `waitingForProvisions`), provviste, cibo, capacità, flag `[STARVING]` (fuori con riserve a 0), `[FORCED]` e `[AUTO]`.
 - **Cella locale selezionata (in modalità settlement)** – coordinate, densità con il tetto, lavoratori, frazione urbanizzata, cibo raccolto nel giorno precedente. Se la cella è tutta urbanizzata o ha tetto 0, solo una riga di spiegazione e nessuna previsione. Altrimenti, calcolate da `world.js` e solo formattate qui:
-  - tendenza al giorno (freccia su/giù, "=" a equilibrio assoluto, variazione in punti percentuali al giorno);
+  - tendenza al giorno: "Density trend: ↓ −0.80 pts/day" (freccia su/giù, "=" a equilibrio assoluto, variazione in punti percentuali di densità al giorno, con il segno meno tipografico);
   - livello di allerta (solo se presente);
   - densità di equilibrio (o "depletes") e limite di sfruttamento;
   - resa giornaliera all'equilibrio;
-  - giorni al livello rosso, oppure "stabilizes at X%", "already below red level" o un trattino senza lavoratori;
-  - con un lavoratore in più: raccolta aggiuntiva al giorno, nuovo equilibrio, giorni al rosso.
+  - "Days to black": giorni al livello nero (`getAlertLevelDensities().black`, il pareggio locale), oppure "stabilizes at X%", "already below black level" o un trattino senza lavoratori;
+  - con un lavoratore in più: raccolta aggiuntiva al giorno, nuovo equilibrio, giorni al nero.
   Le funzioni di formattazione (`formatPercent`, `formatNumber`, `formatCellTrend`, `formatCellEquilibrium`, `formatForecast`) non fanno calcoli.
-- **Campo selezionato (in modalità settlement)** – cibo, non assegnati, `gatheredDaily`, `consumedDaily`, capacità sostenibile del raggio locale (`getLocalSustainableCapacity()`), statistiche dei gatherer (locali = `pop.localWorkers`, spedizioni = `pop.assignedWorkers`, disponibili = `pop.availableWorkers`).
+- **Campo selezionato (in modalità settlement)** – cibo, "Reserve: X days (growth from Y)" (giorni di scorta e `growthReserveDays`), non assegnati, `gatheredDaily`, "Consumed daily (settlement)" (`consumedDaily`), "Yesterday: +N born, −M starved" (`bornDaily`, `starvedDaily`), capacità sostenibile del raggio locale (`getLocalSustainableCapacity()`), "Expeditions: N (away A, home H)" (fuori = `isAway()`, a casa = a riposo o in attesa), statistiche dei gatherer (locali = `pop.localWorkers`, spedizioni = `pop.assignedWorkers`, disponibili = `pop.availableWorkers`).
 - **Altrimenti** – stringa vuota.
 
 Alla fine chiama `updateLocalWorkerPanel()` per aggiornare la visibilità del pannello lavoratori locali.
@@ -235,9 +266,10 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 
 ## Dipendenze in uscita
 
-- `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering e dalla raccolta), `gameTimeSec`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`, `getAlertLevelDensities()` (livello rosso delle previsioni).
+- `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering, dalla raccolta e dal ciclo giornaliero), `gameTimeSec`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`, `getMinDepartureProvisions()`, `getAlertLevelDensities()` (livello nero delle previsioni).
 - `js/world.js` – per `createGrid`, `initializeForageDensity`, `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `updateUrbanizedFractions`, `updateForageRegeneration`, `getCellAlertLevel`, `isCellProductive`, le funzioni di calcolo per cella (`getCellEquilibrium`, `getCellExploitLimit`, `getCellEquilibriumYield`, `getCellDailyTrend`, `getCellExtraWorkerYield`, `getCellDaysToDensity`, `getCellNetRate`, `getCellMaxSustainableYield`), `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS`.
-- `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`.
+- `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getSettlementPresentPopulation`, `getReserveDays`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`, `Expedition.removeMembers`, `Expedition.isAway`, `Expedition.isStarving`.
+- `index.html` – pannello `game-over-panel` (con `game-over-text` e `game-over-restart`), usato da `triggerGameOver`.
 - `js/time.js` – per `TimeManager` (delta, velocità, pausa).
 - `js/debug.js` – per `updateLocalWorkerPanel`.
 - `Phaser.Math.Distance.Between` – per calcolo distanze.
@@ -247,7 +279,10 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 - `baseGatherRate`, `densityReductionPerFood` – per la raccolta locale.
 - `alertStepDensity`, `forageRegenRate`, `foodConsumptionPerPersonPerDay` – indirettamente, tramite le funzioni di `config.js` e `world.js` usate da allerte, previsioni e capacità sostenibile.
 - `dayLengthSeconds` – per il ciclo giorno.
-- `foodConsumptionPerPersonPerDay` – per il consumo.
+- `foodConsumptionPerPersonPerDay` – per la razione e i giorni di scorta.
+- `starvationEnabled`, `starvationDeathRate` – fame al settlement.
+- `growthEnabled`, `growthRatePerDay`, `growthReserveDays` – crescita e UI ("Growing", "growth from Y").
+- `maxCapacityPerWorker` – capacità della spedizione da creare, per il controllo del minimo di provviste.
 - `settlementMinVisualRadiusPx` – per il raggio visivo minimo del cerchio del settlement e per la selezione col click.
 - `startingExpeditionWorkers` – lavoratori di una nuova spedizione.
 - `worldWidth`, `worldHeight` – per il culling in `drawGrid`.
@@ -256,11 +291,13 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 
 ## Stato globale modificato
 
-- `gameState`, `settlementSelected`, `selectedExpedition`, `selectedLocalCell`, `dayAccumulator`, `gameDay`.
+- `gameState`, `settlementSelected`, `selectedExpedition`, `selectedLocalCell`, `dayAccumulator`, `gameDay`, `gameOver`.
 - `warningCells`, `worstAlertLevel`, `cellWorkerTexts`.
-- `settlement` (tramite `create`, `updateLocalGathering`, `freeWorkersFromUrbanizedCells` e `update`).
-- `expeditions` (creazione e rimozione).
-- Le celle della griglia (tramite `reduceCellDensity`; `alertLevel`, `warningShown` e `assignedWorkers` da `updateCellAlerts` e `freeWorkersFromUrbanizedCells`).
+- `settlement` (tramite `create`, `updateLocalGathering`, `freeWorkersFromInvalidCells`, `runDailyFoodCycle`, `removeStarvedAtSettlement` e `update`).
+- Il Pop `gatherer` (`removeStarvedAtSettlement`, `freeWorkersFromInvalidCells`, creazione delle spedizioni).
+- `expeditions` (creazione e rimozione; `pendingTarget` e area con il clic destro).
+- Le celle della griglia (tramite `reduceCellDensity`; `alertLevel`, `warningShown` e `assignedWorkers` da `updateCellAlerts`, `freeWorkersFromInvalidCells` e `removeStarvedAtSettlement`).
+- `TimeManager` (pausa al game over).
 
 ## Note per modifiche
 

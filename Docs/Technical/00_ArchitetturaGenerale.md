@@ -58,7 +58,8 @@ Il prototipo è organizzato in moduli con responsabilità separate:
 
 - **Configurazione**: `GameConfig` centralizza tutti i parametri di gioco. Nessuna costante di gioco hardcoded nel resto del codice.
 - **Mondo**: la griglia esagonale spaziale (via rexBoard) e i layer di densità vivono in `world.js`. Espone funzioni di query e modifica (es. `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`).
-- **Entità**: le classi `Pop`, `Expedition` e l'oggetto `settlement` sono in `units.js`. Gestiscono la logica di lavoratori e spedizioni.
+- **Entità**: le classi `Pop`, `Expedition` e l'oggetto `settlement` sono in `units.js`. Gestiscono la logica di lavoratori e spedizioni (consumo delle riserve, fame in spedizione, punteggio delle celle, partenza con le provviste). Per i messaggi al giocatore `units.js` chiama `showTempMessage` di `main.js`, se definita: è l'unica dipendenza da `units.js` verso `main.js`.
+- **Popolazione**: il ciclo giornaliero (razione, fame al settlement, crescita) e il game over sono in `main.js`; i dati (accumulatori e contatori giornalieri) stanno in `settlement`.
 - **Tempo**: `TimeManager` in `time.js` controlla la velocità di simulazione e fornisce il delta di gioco.
 - **Scena e rendering**: `main.js` crea la scena Phaser, gestisce l'input, disegna griglia, pop, campo e indicatori, e implementa la raccolta locale e le previsioni.
 - **Debug**: `debug.js` collega gli input HTML del pannello debug ai parametri di `GameConfig` e gestisce l'assegnazione dei lavoratori locali.
@@ -69,9 +70,9 @@ Phaser chiama `update(time, delta)` in `main.js` a ogni frame. Tutta la logica u
 
 1. **Tempo**: `TimeManager` calcola il delta di gioco (`delta reale * velocità`, 0 in pausa) e il tempo cumulativo `gameTimeSec`.
 2. **Urbanizzazione**: se la popolazione del settlement è cambiata, vengono ricalcolate le frazioni urbanizzate delle celle.
-3. **Spedizioni**: ogni spedizione aggiorna la propria macchina a stati (viaggio, raccolta, rientro, riposo). La raccolta è continua: non ha una durata fissa, prosegue finché scatta una condizione di rientro. Dettagli in `03_Units.md`.
-4. **Raccolta locale, rigenerazione e allerte**: le celle totalmente urbanizzate liberano i loro lavoratori; le celle con lavoratori assegnati entro il raggio locale producono cibo in modo continuo; tutte le celle si rigenerano verso il tetto; poi si ricalcolano le allerte.
-5. **Ciclo giorno**: ogni `dayLengthSeconds` di tempo di gioco la popolazione consuma cibo dalle scorte del settlement e vengono aggiornati i contatori giornalieri. Le scorte non scendono sotto 0 e, allo stato attuale, restare senza cibo non ha conseguenze.
+3. **Spedizioni**: ogni spedizione aggiorna la propria macchina a stati (viaggio, raccolta, rientro, riposo o attesa di provviste). Fuori dal settlement consuma le proprie riserve (prima provviste, poi cibo) e senza riserve può perdere membri. La raccolta è continua: non ha una durata fissa, prosegue finché scatta una condizione di rientro. Dettagli in `03_Units.md`.
+4. **Raccolta locale, rigenerazione e allerte**: le celle totalmente urbanizzate o uscite dal raggio locale liberano i loro lavoratori; le celle con lavoratori assegnati entro il raggio locale producono cibo in modo continuo; tutte le celle si rigenerano verso il tetto; poi si ricalcolano le allerte.
+5. **Ciclo giorno**: ogni `dayLengthSeconds` di tempo di gioco chi è al settlement mangia dalla razione (le spedizioni fuori no), chi resta senza razione può morire, la tribù cresce se la scorta basta, e vengono aggiornati i contatori giornalieri. Con la popolazione totale a 0 il gioco finisce (game over).
 6. **Interfaccia e disegno**: pannelli e mappa vengono aggiornati e ridisegnati.
 
 La rigenerazione della vegetazione raccoglibile è implementata (`updateForageRegeneration` in `world.js`, logistica verso il tetto per cella, chiamata ogni frame da `main.js`). Allerte a quattro livelli, previsioni della cella e capacità sostenibile sono calcolate da funzioni separate dalla visualizzazione.
@@ -85,7 +86,7 @@ La rigenerazione della vegetazione raccoglibile è implementata (`updateForageRe
 - **Ricerca spaziale e raggi**: quando si definisce un raggio (es. `areaRadius`, `localGatherRadius`), la selezione delle celle deve essere sempre limitata da una distanza circolare dal centro, non da un riquadro rettangolare. Il loop può iterare su un rettangolo di celle, ma ogni cella deve essere testata con `Phaser.Math.Distance.Between(...) <= raggio`.
 - **Game state**: le modalità di gioco devono essere separate. Esempio: la selezione del campo attiva lo stato "gestione campo", in cui i click sulla mappa hanno significato diverso. Non si devono mischiare input di stati diversi.
 - **Configurazione**: ogni nuovo parametro di gioco deve essere aggiunto a `GameConfig`, esposto nel pannello di debug e usato dinamicamente nel codice, evitando costanti locali derivate. Unica eccezione attuale: le costanti geometriche della griglia in `world.js`, calcolate all'avvio (per cambiarle serve ricaricare la pagina).
-- **Unità di misura**: le logiche di gioco ragionano in km e ore di gioco; i pixel servono solo per il disegno. La migrazione non è completa: `areaRadius` è ancora espresso in pixel.
+- **Unità di misura**: le logiche di gioco ragionano in km e ore di gioco; i pixel servono solo per il disegno.
 - **Raccolta puntuale**: la raccolta riduce la densità solo della cella esatta, non delle celle vicine.
 
 ## Documentazione tecnica per script
@@ -104,7 +105,7 @@ Questo permette di capire l'impatto di una modifica senza dover leggere tutto il
 
 ## Repository
 
-Il codice è ospitato su un repository Git (GitHub). Ruoli e flusso di lavoro sono descritti in `CLAUDE.md` e in `Docs/Skills/`: il Producer-Designer lavora in chat sui documenti, il Programmatore in Claude Code sul codice, Davide esegue commit e push. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
+Il codice è ospitato su un repository Git (GitHub). Ruoli e flusso di lavoro sono descritti in `CLAUDE.md` e in `Docs/Skills/`: Producer e Designer lavorano in chat sui documenti, il Programmatore in Claude Code sul codice, Davide esegue commit e push. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
 
 ## Riferimenti incrociati
 

@@ -315,3 +315,52 @@ Obiettivo: far recuperare densità alle celle nel tempo, così che il giocatore 
 - Rientro delle spedizioni al pareggio: verificato forzando le densità, da osservare in gioco.
 
 Decisioni correlate: voci dell'11/12/2026 e del 12/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-11 superati (Programmatore). Test di gameplay 1, 3 e 5 superati (Davide); 2 e 4 rimandati al playtest M1.
+
+### Batch 8 – Regola minima di fame e crescita (completato il 14/12/2026)
+
+Obiettivo: dare una posta in gioco al loop. Il cibo decide se la tribù cresce o muore, e le spedizioni diventano un costo e un beneficio onesti. È la condizione perché l'obiettivo dello Sprint 1 abbia risposta: con popolazione fissa il raggio locale reggeva circa dieci volte il consumo.
+
+#### Implementato
+
+- La razione giornaliera la mangia solo chi è al settlement, comprese le squadre a riposo; le squadre fuori consumano le proprie riserve (chiude B11, doppio consumo delle spedizioni).
+
+- Fame al settlement: morti proporzionali a chi resta senza razione, con accumulo dei decimali e ordine non assegnati → gatherer disponibili → squadre a riposo → lavoratori locali. Fame in spedizione a riserve zero, con perdita del carico in eccesso.
+
+- Crescita minima legata ai giorni di scorta, nati tra i non assegnati. Game over a popolazione zero con pannello e "Restart".
+
+- Viaggi che consumano prima le provviste e poi il cibo (chiude B1, ritorno gratuito senza provviste).
+
+- Minimo di andata e ritorno per partire, ripiego su esagoni più vicini, attesa al settlement, creazione rifiutata con il clic destro; le forzate partono comunque (chiude B2, spedizioni senza provviste in ciclo continuo).
+
+- Punteggio economico degli esagoni con orizzonte e destinazioni solo sopra il pareggio delle spedizioni; eliminati `cellAbandonThreshold`, `cellScoreDensityWeight`, `cellScoreDistanceWeight` (chiude B7, soglia di abbandono, e B10, celle sotto il pareggio).
+
+- Squadre fisse confermate come regola, senza modifiche al codice (chiude B3).
+
+- Liberazione dei lavoratori dagli esagoni usciti dal raggio locale; tasti + e - che si fermano agli estremi (chiude B9); previsioni "Days to black" ed etichetta "Density trend … pts/day".
+
+- UI: giorni di scorta, "Growing" e "Famine" nella barra in alto; riserva, nati e morti nel riepilogo; "waiting for provisions" e "[STARVING]" nel pannello della spedizione; nuovi messaggi temporanei. Debug: sezione "Population" con i nuovi parametri e gli interruttori Growth e Starvation (la persistenza ora accetta valori dello stesso tipo del default).
+
+- Pipeline: gerarchia Release → Sprint → Batch con obiettivi, applicata ai documenti durante il design del batch.
+
+#### Deviazioni dal task (accettate)
+
+- I gatherer disponibili (squadre sciolte con C) mangiano dalla razione e muoiono subito dopo i non assegnati.
+
+- Clic destro su una spedizione a riposo: il riposo continua, il punto diventa la prossima destinazione. Su una spedizione fuori: sposta solo l'area, senza controllo delle provviste.
+
+- Una spedizione non forzata con solo cibo rientra quando le riserve non bastano per il ritorno (condizione 2).
+
+- Con la fame spenta la barra non mostra "Famine"; le morti delle squadre a riposo durante la fame del settlement compaiono solo in console; il carico in eccesso si perde partendo dal cibo.
+
+- Corretto un bug precedente: il primo riposo di una spedizione appena creata era calcolato su tutto il tempo di gioco trascorso. Le spedizioni si aggiornano su una copia dell'elenco, così una squadra che sparisce non fa saltare il turno alla successiva.
+
+- Nel Game Design il terzo esempio di punteggio (12 km) superava il raggio di ricerca di 5 km: sostituito con un esempio a 1 e 5 km.
+
+#### Bug e osservazioni
+
+- Chiusi: B1, B2, B3, B7, B9, B10, B11.
+- Nuovo B12: con `safetyMultiplier` ≤ 1 le spedizioni non forzate non partono mai. Minore, nel backlog (voce 13).
+- D3: in simulazione la popolazione è passata da 10 a 68 in circa 100 giorni (circa 17 minuti a 1x), poi è scesa a 28 in 25 giorni; il calo dipende in buona parte dai nuovi nati lasciati non assegnati. Da verificare nel playtest.
+- Proposte dai test di Davide: assegnazione rapida dei lavoratori (1 e 5), riga "Needed for balance", ripartenza delle spedizioni automatiche dall'ultimo esagono (backlog, voci 10-12); provviste per i giorni di lavoro con risorse non commestibili (parcheggio).
+
+Decisioni correlate: voci del 12/12/2026 e del 14/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-14 superati (Programmatore). Test di gameplay 2, 3, 4 e 5 superati (Davide); il test 1 (partita di 20-30 minuti) passa al playtest della retrospettiva dello Sprint 1.
