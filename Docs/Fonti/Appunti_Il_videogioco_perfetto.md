@@ -1,6 +1,6 @@
 # Appunti – Il videogioco perfetto
 
-Testo originale di Davide, riportato com'è (dicembre 2026); sono state solo separate con una riga vuota le righe consecutive. Sono idee libere, non decisioni: la visione approvata è in `Docs/GameDesign/00_Visione_Pilastri.md`. Nel catalogo (`Docs/CATALOGO.md`) le voci che vengono da qui hanno origine APP.
+Testo originale di Davide, riportato com'è (dicembre 2026); sono state solo separate con una riga vuota le righe consecutive. Le aggiunte successive sono in fondo, con la data. Sono idee libere, non decisioni: la visione approvata è in `Docs/GameDesign/00_Visione_Pilastri.md`. Nel catalogo (`Docs/CATALOGO.md`) le voci che vengono da qui hanno origine APP.
 
 ---
 
@@ -108,3 +108,20 @@ Interazioni stile suzerain: hai un tot di tempo per scegliere la risposta, prima
 Percentuali indicano quanto uno si sente parte o è una determinata cosa
 
 Le caratteristiche di un gruppo sono date dalla media dei suoi partecipanti, i quali a loro volta tendono a muoversi verso questa media. Eventi o altro possono spostare questi attributi, portando le persone a cambiare atteggiamenti o pensieri
+
+---
+
+## Aggiunte del 22/12/2026
+
+* Catena di lavorazione dei materiali per creare beni
+* Centri produttivi controllati da qualcuno che quindi promuove i propri interessi
+* Mi ero segnato di seguire come riferimento Civilization IV per materiali, tecnologie, edifici ecc., ma poi simulando sistemi più profondi intorno, ma magari non ce ne sarà bisogno dato che tu avrai più conoscenza
+* Personaggi importanti che nascono con i 7 tipi di intelligenza con determinati punti da cui discendono le abilità per skill più pratiche suddivise in 7 campi. Queste possono essere allenate con la scuola, la pratica, lo studio, però + sei portato nell'intelligenza corrispondente più è facile crescerla
+* Questo era se si applica una prospettiva più in prima persona: tu hai un tot di energia che può spendere in un tot di attività (quindi per esempio puoi studiare e nel frattempo intrattenere rapporti sociali dedicando un tot di energia a ciascuna delle attività e tu compi automaticamente queste attività ogni giorno finché non cambi l'equilibrio dell'automazione)
+* La qualità delle info dipende dalle skill ma anche lealtà di chi te le dà
+* Nelle alleanze, vi è anche l'effort nel mantenere l'alleanza oltre che promesse, il rapporto con i nemici, la vicinanza fisica e ideale, a decidere se un'alleanza si mantiene o meno e quanto è forte. Si può chiedere a un alleato di prepararsi alla guerra e condividere un piano di guerra (dove attaccare e come) facendo però promesse che vanno mantenute e sulla base delle perdite e dello sforzo dell'alleato può chiedere di più (o tu a lui). Non esistono paci come nei giochi di paradox in cui prende tutto il partito principale della guerra e agli altri va bene prendere un cazzo (almeno denaro...)
+
+Precisazioni dello stesso giorno:
+
+* Intelligenze e campi di abilità: "Sono la stessa cosa: in ogni intelligenza rientrano poi varie abilità collegate"
+* Famiglie che dopo una guerra vogliono la loro parte: "dipende dalla forma di governo come questa pretesa può attuarsi nella pratica"

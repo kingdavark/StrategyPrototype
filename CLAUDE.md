@@ -1,6 +1,6 @@
 # Dinastia – prototipo (StrategyPrototype)
 
-Prototipo di strategico 4X in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser.
+Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser.
 
 Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessione. Nel nostro flusso Claude Code fa solo il Programmatore, quindi le istruzioni che seguono sono rivolte a lui. Producer e Designer lavorano in chat e seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
 

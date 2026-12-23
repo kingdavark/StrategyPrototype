@@ -185,6 +185,7 @@ Modello e sforzo consigliati: Opus, sforzo massimo.
 - I valori dei parametri stanno solo in `config.js`: i documenti descrivono regole e formule, non numeri.
 - Dove il codice si comporta diversamente dal design, i documenti di Game Design lo segnalano con una "Nota sul codice attuale".
 - Aggiornare i documenti solo dopo l'approvazione di Davide.
+- Idee nuove: le registra la chat in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
 - Quando si cita un bug o una decisione di `STATO.md` (B..., D...), nelle risposte, nei messaggi di passaggio e nei commit, scrivere accanto alla sigla un titolo breve (per esempio "B10 – spedizioni che scelgono celle povere e rientrano subito"): le righe chiuse spariscono da `STATO.md` e la sigla da sola non si ritrova. Lo stesso vale per le voci del catalogo: ID e nome.
 
 ## Modelli consigliati

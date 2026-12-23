@@ -101,6 +101,7 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 ## Catalogo e backlog
 
 - Nel catalogo il Producer decide orizzonte e ordine delle voci; il Designer ne cura descrizione, stato, complessità, rischio e dipendenze.
+- Idee nuove: le registra la chat in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
 - Il backlog della ROADMAP elenca le voci pronte per i prossimi sprint, in ordine di priorità, nel formato: **ID – nome** – costo – a quale domanda serve, oppure perché è importante.
 - Quando una voce entra in uno sprint diventa un batch, o parte di un batch, con il suo obiettivo e il test più economico per verificarla.
 

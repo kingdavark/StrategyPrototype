@@ -11,6 +11,7 @@ Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello S
 - Non si cancella niente: ciò che oggi non serve resta con orizzonte lontano.
 - Le idee doppie diventano una voce sola, con tutte le origini.
 - Chi lo aggiorna: il Designer aggiunge e aggiorna le voci (descrizione, stato, complessità, rischio, dipendenze); il Producer decide orizzonte e ordine.
+- Le idee nuove le registra la chat in cui nascono, del Producer o del Designer, dopo aver controllato che non ci siano già; se e quando entrano nel gioco lo decide il planning.
 
 ## Legenda
 
@@ -36,7 +37,7 @@ Per le voci già fatte, l'orizzonte dice quando riprenderle o estenderle. Le voc
 
 ### Sigle delle origini
 
-- **APP**: appunti "Il videogioco perfetto" (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`).
+- **APP**: appunti "Il videogioco perfetto" (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), comprese le aggiunte con data in fondo al file.
 - **SLI**: slide "The Game" (`Docs/Fonti/Slide_The_Game.md`).
 - **GD00-GD11**: documenti di Game Design (GD00 nella versione fino al 18/12/2026).
 - **EP1-EP11**: pilastri precedenti, fino al 18/12/2026 (tabella in fondo a `00_Visione_Pilastri.md`).
@@ -46,7 +47,7 @@ Per le voci già fatte, l'orizzonte dice quando riprenderle o estenderle. Le voc
 - **MVP2-MVP5, OLTRE**: visione a lungo termine della ROADMAP, compreso "Oltre MVP5" (testi in appendice).
 - **STATO**: lavori a metà di `STATO.md`.
 - **DEC**: registro delle decisioni.
-- **CHAT**: retrospettiva dello Sprint 1 (18-19/12/2026).
+- **CHAT**: retrospettiva dello Sprint 1 (18-22/12/2026).
 
 ## MON – Mondo e territorio
 
@@ -115,6 +116,7 @@ Estrazione, esaurimento e ricrescita, lavorazione, trasporto, mercati e commerci
 | RIS-33 | Libertà economica: economia più o meno libera, risorse della popolazione gestite in modi diversi. | 1, 2 | idea | L | gioco da solo (medio) | lontano | SOC-21 | APP |
 | RIS-34 | Industria: catene produttive complesse, fabbriche, proletariato. | 2 | idea | XL | routine (alto) | lontano | RIS-13 | GD06 |
 | RIS-35 | Economia globale e mercati finanziari. | 2 | idea | XL | — | lontano | RIS-16 | GD06 |
+| RIS-36 | Proprietà dei centri produttivi: ogni campo, miniera, bottega o officina è di qualcuno (una famiglia, un'associazione, un'istituzione, lo Stato). Da ciò che possiede nascono i suoi interessi: sostiene ciò che lo fa guadagnare e contrasta ciò che lo danneggia. | 1, 2 | idea | M | impotenza (basso) | vicino | RIS-12, SOC-02 | APP, SLI |
 
 ## INF – Informazione e personaggi
 
@@ -125,10 +127,10 @@ Presenza del personaggio, messaggeri e notizie, dati incerti, deleghe, dialoghi.
 | INF-01 | Presenza del personaggio: agisce direttamente e vede solo dove si trova; per incontrare qualcuno deve viaggiare o farlo venire. | 3 | idea | M | impotenza (medio) | vicino | — | APP, SLI, CHAT |
 | INF-02 | Messaggeri e notizie in ritardo: ordini e notizie viaggiano con chi li porta; il ritardo dipende dalla distanza e la tecnologia lo accorcia. | 3 | idea | L | casualità (alto) | vicino | INF-01 | APP, SLI, EP4, GD09, MVP4 |
 | INF-03 | Unità in tre stati di conoscenza: icone diverse per vista diretta, ultima posizione nota e posizione stimata. | 3 | progettata | M | casualità (medio) | vicino | INF-01, INF-02 | GD01, GD09, MVP4, CHAT |
-| INF-04 | Dati come range: scorte, popolazione, produzione e prezzi mostrati come intervalli più o meno stretti, con colori e icone che dicono quanto sono recenti e affidabili, non con testi. | 3 | progettata | M | casualità (medio) | vicino | INF-02 | APP, SLI, GD09, MVP4, CHAT |
+| INF-04 | Dati come range: scorte, popolazione, produzione e prezzi mostrati come intervalli più o meno stretti, con colori e icone, non con testi, che dicono quanto sono recenti, quanto sono precisi e quanto ti fidi di chi li porta. L'icona mostra la fiducia nella fonte, non se il dato è vero. | 3 | progettata | M | casualità (medio) | vicino | INF-02 | APP, SLI, GD09, MVP4, CHAT |
 | INF-05 | Precisione dei dati: dipende dalla competenza delle persone a cui deleghi e dalla tecnologia; si può investire per migliorarla (esploratori, censimenti, persone fidate). | 3, 5 | idea | M | — | vicino | INF-04, INF-08 | APP, CHAT |
 | INF-06 | Raggio visivo: dove hai persone vedi, il resto è buio o sfocato. | 3 | progettata | M | confusione (medio) | vicino | INF-01 | GD09, MVP4 |
-| INF-07 | Report imprecisi o falsi: chi riferisce può sbagliare per incapacità o mentire per interesse. | 1, 3 | progettata | M | casualità (alto) | medio | INF-02, INF-08 | APP, SLI, GD07, GD09 |
+| INF-07 | Report imprecisi o falsi: la qualità di una notizia dipende dalle abilità e dalla lealtà di chi la porta. Chi è poco capace può sbagliare, chi è poco leale tace o mente secondo i propri interessi. La bugia si scopre confrontando più fonti o conoscendo gli interessi di chi parla. | 1, 3 | progettata | M | casualità (alto) | medio | INF-02, INF-08, RIS-36 | APP, SLI, GD07, GD09, CHAT |
 | INF-08 | Deleghe e incarichi: affidi compiti a persone con capacità e lealtà proprie (ministro, governatore, generale, amministratore dei beni); possono fallire o andarti contro. | 1, 3 | progettata | L | impotenza (medio) | vicino | INF-01, SOC-03 | APP, SLI, EP10, GD07 |
 | INF-09 | Interazioni con i personaggi: informarsi, condividere notizie, dare e ricevere incarichi, trattare, passare tempo insieme per migliorare il rapporto. | 1, 3 | idea | L | routine (medio) | vicino | SOC-03 | APP, SLI |
 | INF-10 | Dialoghi a scelte di atteggiamento, alla Suzerain, con un tempo per rispondere che dipende dalla tua autorità. | 3 | idea | M | — | medio | INF-09 | APP, SLI |
@@ -153,7 +155,7 @@ Dinastia ed eredi, altre famiglie, personaggi, popolazione per gruppi, mentalit�
 | SOC-01 | Famiglia del giocatore: dinastia con possedimenti, attività, denaro e interessi propri, separati da quelli dello Stato. | 1 | idea | L | impotenza (medio) | vicino | — | EP1, APP, SLI, GD07, CHAT |
 | SOC-02 | Altre famiglie con possedimenti e interessi propri: competono per risorse e influenza e si oppongono alle decisioni che le danneggiano. | 1 | progettata | L | gioco da solo (medio) | vicino | SOC-01 | EP1, GD06, GD07, CHAT |
 | SOC-03 | Personaggi: membri delle famiglie e figure pubbliche, con attributi, capacità, lealtà e relazioni. | 1, 3 | idea | L | — | vicino | SOC-01 | APP, SLI |
-| SOC-04 | Attributi su scale opposte (spirituale-materialista, clericale-anticlericale, avaro-generoso, tipi di intelligenza) che orientano scelte e voglia di fare. | 1 | idea | M | — | medio | SOC-03 | APP, SLI |
+| SOC-04 | Attributi su scale opposte (spirituale-materialista, clericale-anticlericale, avaro-generoso) che orientano scelte e voglia di fare: dicono cosa vuole un personaggio, mentre le attitudini (SOC-30) dicono cosa sa fare. | 1 | idea | M | — | medio | SOC-03 | APP, SLI |
 | SOC-05 | Potere variabile: la famiglia può essere al governo, all'opposizione o ai margini; se perde il potere, la partita continua dai suoi interessi. | 1 | progettata | L | impotenza (alto) | medio | SOC-06 | EP1, EP8, GD07, APP |
 | SOC-06 | Consiglio delle famiglie: le decisioni comuni (dazi, guerre, leggi) si votano pesando l'influenza di ciascuna famiglia. È la versione più semplice dello Stato quando non si governa. | 1 | idea | M | impotenza (medio) | vicino | SOC-02 | CHAT, GD08 |
 | SOC-07 | Popolazione per gruppi (pop): ceti, culture, religioni, etnie e mestieri, in proporzioni diverse in ogni città secondo ambiente e storia. | 1, 6 | in parte (solo raccoglitori) | L | routine (medio) | medio | — | EP5, APP, SLI, GD05 |
@@ -169,7 +171,7 @@ Dinastia ed eredi, altre famiglie, personaggi, popolazione per gruppi, mentalit�
 | SOC-17 | Eredi, educazione e successione: l'educazione del primogenito ha opzioni limitate da sesso e contesto; alla morte si continua con il primogenito o con il parente più vicino. | 1 | idea | L | — | medio | SOC-03 | APP, SLI |
 | SOC-18 | Matrimoni e alleanze tra famiglie. | 1 | idea | M | — | medio | SOC-02 | CHAT |
 | SOC-19 | Intrighi: sabotare rivali politici della propria fazione o del proprio regno. | 1 | idea | M | — | medio | SOC-02 | APP, SLI |
-| SOC-20 | Tempo ed energie del personaggio: tempo, voglia ed energie (sonno, cibo) decidono cosa fa e quanto bene; giornate tipo, fermate per eventi e incontri, giorni di festa. | 1, 3 | idea | L | routine (alto) | lontano | SOC-03 | APP, SLI |
+| SOC-20 | Tempo ed energie del personaggio: ha un tot di energia, che il giocatore distribuisce tra più attività insieme (studiare, curare i rapporti, seguire gli affari). Le porta avanti da solo ogni giorno, finché non si cambia l'equilibrio. Sonno, cibo e voglia decidono quanta energia ha e quanto bene fa le cose; ci si ferma per eventi, incontri e giorni di festa. | 1, 3 | idea | L | routine (medio) | medio | SOC-03 | APP, SLI |
 | SOC-21 | Governo personalizzabile: chi è rappresentato, con quali organi e quali poteri; si può governare da soli, ma i gruppi vogliono rappresentanza. | 1 | progettata | L | — | medio | SOC-06, SOC-07 | APP, EP8, GD07 |
 | SOC-22 | Forme di governo che si sbloccano con l'evoluzione della società; in quelle accentrate si danno ordini, in quelle partecipate incentivi. | 1, 5 | progettata | L | impotenza (medio) | lontano | SOC-21 | SLI, GD06, GD07 |
 | SOC-23 | Leggi, tasse e politiche personalizzabili. | 1, 2 | progettata | L | routine (medio) | medio | SOC-21 | APP, GD07 |
@@ -179,6 +181,8 @@ Dinastia ed eredi, altre famiglie, personaggi, popolazione per gruppi, mentalit�
 | SOC-27 | Fedeltà e fazioni: i gruppi possono essere fedeli a te o ad altre fazioni. | 1 | progettata | M | — | medio | SOC-07 | EP5, GD05, GD07 |
 | SOC-28 | Ideologie politiche che competono per il potere. | 1, 5 | idea | L | — | lontano | SOC-09 | GD06 |
 | SOC-29 | Fama dei personaggi illustri e loro eredità, che si diffondono come le idee. | 1, 6 | idea | M | — | medio | SOC-03, PRO-03 | APP |
+| SOC-30 | Attitudini e abilità: i personaggi importanti nascono con punti in 7 tipi di intelligenza (quelli di Gardner: linguistica, logico-matematica, musicale, corporea, spaziale, interpersonale, intrapersonale). Ogni intelligenza raggruppa varie abilità pratiche, che si allenano con scuola, studio e pratica: più un personaggio è portato, più crescono in fretta. La prima versione giocabile parte da 3 o 4 abilità legate ad azioni che esistono già. | 1, 3 | idea | L | confusione (medio) | medio | SOC-03 | APP, SLI, CHAT |
+| SOC-31 | Promesse e fiducia: un impegno preso resta registrato; mantenerlo aumenta la fiducia, romperlo la riduce, anche presso chi lo viene a sapere. Vale tra famiglie (per esempio un voto in consiglio in cambio di un prestito) e tra Stati. | 1, 3 | idea | M | casualità (basso) | vicino | SOC-03 | APP, CHAT |
 
 ## PRO – Progresso e idee
 
@@ -194,7 +198,7 @@ Tecniche e idee che nascono dal fare, studi, diffusione di tecniche, culture e r
 | PRO-06 | Religioni organizzate, missionari e conversioni. | 5 | progettata | L | — | lontano | PRO-03 | GD06 |
 | PRO-07 | Scrittura: report più accurati, archivi, confini interni tracciabili. | 3, 5 | progettata | M | — | medio | PRO-01, INF-04 | GD06 |
 | PRO-08 | Ere di gioco: tribù, villaggio, città, regno, età industriale e contemporanea; la complessità cresce con le ere (progressione descritta in 06_Tecnologia_Cultura). | 5, 6 | progettata | XL | — | lontano | — | GD06, GD11, OLTRE |
-| PRO-09 | Riferimento storico per le tecnologie: una linea del tempo del progresso, sul modello di "cavemen to cosmos". | 5 | idea | M | — | lontano | PRO-01 | PAR3.6 |
+| PRO-09 | Riferimento per i contenuti: liste di partenza di materiali, beni, edifici e tecniche (con la loro linea del tempo), prese da Civilization IV e, se si vogliono più dettagli, da Caveman2Cosmos ("cavemen to cosmos", una sua mod). Servono a scegliere cosa includere e a contenere le quantità; le regole vengono dai pilastri. | 2, 5 | idea | M | — | vicino | — | PAR3.6, APP |
 
 ## STO – Storia ed eventi
 
@@ -234,6 +238,9 @@ Gruppi rivali, eserciti, logistica militare, battaglie, trattati.
 | GUE-11 | Diplomazia: trattative, alleanze e dichiarazioni di guerra; i confini si tracciano per accordo. | 1, 4 | progettata | L | — | medio | MON-14 | GD06, GD08 |
 | GUE-12 | Tributi e sovranità: pagare per evitare guerre o alleanze, riconoscere la sovranità di un re con gradi di autonomia (anche tra le tribù di un popolo). | 1, 4 | idea | L | — | medio | GUE-11 | APP, SLI |
 | GUE-13 | Guerra delle età moderne: armi e tattiche migliori con la tecnologia, potenza di fuoco e logistica su larga scala, armi di distruzione di massa, diplomazia multilaterale. | 5 | idea | XL | — | lontano | PRO-01 | GD06, GD08 |
+| GUE-14 | Tenuta delle alleanze: quanto è forte un'alleanza, e se regge, dipende dallo sforzo di ciascuno per mantenerla, dalle promesse rispettate, dai rapporti con i nemici, dalla vicinanza fisica e da quella di idee. La vicinanza fisica conta in entrambi i sensi: ci si aiuta in tempo, ma si litiga per terre e risorse. | 1, 3 | idea | M | casualità (medio) | medio | GUE-11, SOC-31 | APP, CHAT |
+| GUE-15 | Piani di guerra condivisi: si chiede a un alleato di prepararsi alla guerra e si concorda dove e come attaccare, in cambio di promesse. | 1, 3 | idea | L | casualità (medio) | lontano | GUE-06, GUE-14 | APP |
+| GUE-16 | Pace trattata tra tutti: ogni alleato chiede la sua parte (terre, tributi, almeno denaro) in base a perdite e sforzo, e può pretendere più di quanto promesso; tu puoi fare lo stesso con lui. Chi resta a mani vuote perde fiducia. Vale anche dentro il paese: le famiglie che hanno messo uomini o denaro nella guerra vogliono la loro parte, e come possono ottenerla dipende dalla forma di governo (SOC-21, SOC-22). | 1, 4 | idea | M | casualità (basso) | medio | RIS-18, GUE-12, GUE-14 | APP, CHAT |
 
 ## INT – Interfaccia e tempo
 
