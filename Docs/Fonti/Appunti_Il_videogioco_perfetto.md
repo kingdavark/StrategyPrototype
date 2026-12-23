@@ -125,3 +125,40 @@ Precisazioni dello stesso giorno:
 
 * Intelligenze e campi di abilità: "Sono la stessa cosa: in ogni intelligenza rientrano poi varie abilità collegate"
 * Famiglie che dopo una guerra vogliono la loro parte: "dipende dalla forma di governo come questa pretesa può attuarsi nella pratica"
+
+---
+
+## Aggiunte del 23/12/2026
+
+Dalla chat della fase 3 (release e roadmap), con le parole di Davide. Le decisioni che ne sono uscite sono in `Docs/DECISIONI.md`.
+
+Dalla tribù a Roma:
+
+* "In questo modo possiamo anche man mano allargare il mondo uno step alla volta, quindi possiamo avere: tribù con cacciatori e raccoglitori che migra e poi (senza far passare i millenni) fonda un villaggio su una collina; nelle colline attorno ci sono altre tribù e villaggi; i villaggi si uniscono con la forza o meno e la prospettiva si ampia; nasce roma, al prospettiva ora è il lazio; poi diventa l'italia centrale ecc. e così via (e man mano che ampliamo la prospettiva di roma e le sue meccaniche, si possono amplaire anche per altri, magari tramite DLC non nel gioco stesso se è troppo, però appunto potresti avere le stesse dinamiche in egitto o per i sumeri oppure potresti partire facendo gli etruschi)"
+* "partire dalla tribù ma già inserire vari pilastri che poi si espanderanno, le info limitate, le risorse da gestire, le relazioni sociali con varie famiglie della tribù (e la tua può essere a capo o meno), le relazioni con altre tribù che possono portare alla creazione di tribù più grosse o a dover fuggire da un'area, fino ad arrivare allo stanziamento. Io per questo userei come guida le tecnologie di CIV IV (togliendo e aggiungendo quello che ci serve e adattando al realismo storico), e su ogni tecnologia e edifici e materiale impianterei dei sistemi adattati alla nostra visione. Noi poi distingueremo tecnologie anche per tipo e soprattutto da idee/filosofie/culture e religioni."
+
+Ipotesi da provare:
+
+* Release 1: "risorse limitate e che si consumano e che quindi vanno gestite sia una dinamica di gioco divertente (bisogna trovare il punto di equilibrio tra scelte con conseguenze e frustrazione)"
+* Diplomazia: "Una diplomazia non netta ma più realistica e sfumata è più intrigante e accattivante"
+* Progresso: "non può essere che semplicemente tecniche di allevamento e agricoltura (e militari) man mano migliorano? Tra cui anche i modi di interagire con le altre famiglie..."
+
+Prima visione delle release iniziali:
+
+* "è come se iniziassimo a testare i nostri pilastri in un contesto vuoto partendo dalla situazione più semplice possibile: una tribù che parte da piccola."
+* "la prima release deve partire che si raccoglie il cibo come l'attuale prototipo, solo gathering, ma che man mano si sbloccano: pesca e caccia. Le tecnologie di Realism Invictus selezionate sono: storytelling, fishing, toolmaking, archery, woodworking e stonecutting. Quindi la tribù parte che sa fare solo gathering, poi impara a usare tool prima di legno e poi di pietra per diventare più efficiente nella raccolta. Impara a pescare e cacciare (anche qui i tool rendono efficienti la raccolta). Quindi la tribù deve raccogliere legno e pietre (inizialmente a mano poi anche qui crea tool)."
+* "Pilastro 1: parti che guidi la tribù che è solo la tua famiglia, poi man mano si creano o si uniscono altre famiglie quindi potresti perdere la guida della tribù se la gente muore di fame. Puoi interagire con altre tribù e dover migrare perché cacciato o per scarsità di risorse o sconfiggendo le tribù"
+* "Pilastro 3: info ritardate (delle spedizioni magari e non info precisissime sulle risorse a disposizione, vediamo come renderlo non troppo confondente)"
+* "Pilastro 4: mi posso muovere dove voglio, così anche le altre tribù"
+
+Precisazioni dello stesso giorno:
+
+* Storytelling: "intendo avere una cultura e una religione, cosa fa a livello concreto nel gioco, dovremo capirlo"
+* Progresso: "più fai gathering più migliori in quello, più usi tool più migliori nel fare i tool finché non impari a farne di pietra"
+* Costo degli attrezzi: "chi fa gli atrezzi non raccoglie cibo, chi raccoglie i materiali per gli atrezzi non raccoglie cibo"
+* Caccia e attrezzi: "prima gathering, poi caccia con armi basiche che poi si evolvono. Toolmaking è anche fare ceste per trasportare più cibo e materiali per le spedizioni"
+* Previsioni e sciamano: "sai contare quel cibo per quanti giorni basterà? Quante persone può reggere la terra intorno? Puoi intuirlo, ma non sapere il numero preciso. Magari un primo ruolo all'interno della tribù oltre il leader vi è lo sciamano, collegato allo storytelling, che può aiutare nelle previsioni (se davvero abile e fedele)"
+* Mappa: "solo certe caselle danno cibo e non si sa perché, non ci sono fiumi. Mi piaceva l'idea di non farla a griglia (o meglio a griglia nascosta) e far sì che la fertilità del terreno dipenda anche dal tipo di terreno e dalla vicinanza per esempio dell'acqua"
+* Perché spostarsi: "dobbiamo far si che il cibo della zona si consumi, o facendo sì che la tribù cresce oltre quanto può reggersi (anche per il suo scarso livello di capacità di raccolta magari, che rende terreni molto fertili non così sfruttabili, o per eventi climatici o le stagioni)"
+* Eredi: "dobbiamo avere un sistema di famiglie già nella release 2"
+* Tempo: "La velocità di gioco la possiamo cambiare, possiamo anche fare diverse fasi con diverse velocità, possiamo adattarci come vogliamo"

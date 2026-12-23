@@ -29,8 +29,12 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 
 ### Come si definisce una release
 
-- **Obiettivo**: cosa vogliamo far provare ai tester e cosa vogliamo capire, in una frase.
-- **Sistemi presenti**: le voci del catalogo, con ID e nome.
+- **Obiettivo**: cosa vogliamo far provare ai tester e cosa vogliamo capire, in una frase con una sola domanda. Se non ci sta, sono troppe cose insieme: si divide.
+- **Ipotesi**: cosa crediamo che sia divertente e quale risultato la smentisce. Se cade, si rivede ciò che c'è prima di aggiungere altro.
+- **Pilastri**: quali in primo piano, quali in piccolo, quali rimandati (e a quale release), quali in tensione.
+- **Dentro**: le voci del catalogo, con ID e nome; se entrano in versione ridotta, cosa ne resta.
+- **Fuori**: ciò che ci si aspetterebbe e non c'è, con la release in cui arriva.
+- **Tagli**: quale esperienza si perde con ciascuno.
 - **Scelte del giocatore**: le decisioni che il giocatore può prendere.
 - **Domande per i tester**: quelle della visione (scelte difficili, cause comprensibili, cosa racconteresti della partita) più quelle specifiche della release.
 - **Criteri per dire che è pronta**: per esempio sistemi previsti giocabili, test di Davide superati, nessun bug bloccante.
@@ -39,8 +43,11 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 
 ### Come si definisce uno sprint
 
-- **Obiettivo**: la domanda da verificare, al servizio della release.
-- **Batch**: titolo, voci del catalogo servite, costo indicativo (S una sessione, M due o tre, L di più).
+- **Obiettivo**: la domanda da verificare, in una frase, al servizio della release.
+- **Cade se**: il risultato che smentisce l'ipotesi.
+- **Dentro e fuori**: le voci del catalogo che entrano, con ID e nome, e ciò che resta fuori o spento.
+- **Pilastri** serviti.
+- **Batch**: titolo, voci del catalogo servite, costo indicativo (S una sessione, M due o tre, L di più). Al massimo cinque: se sono di più, lo sprint si divide.
 - **Playtest di fine sprint**: cosa controllare, con il risultato che conferma il design.
 
 ## Regole di scope
@@ -49,6 +56,8 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 - Il costo che conta è il rischio di errori, che cresce con la complessità, più il lavoro di test e bilanciamento. La difficoltà di programmazione in sé non è un criterio.
 - Ogni taglio dice quale esperienza si perde. Se un taglio toglie un pilastro da una release, decide Davide.
 - In uno sprint entra solo ciò che serve il suo obiettivo; il resto resta nel catalogo, con il suo orizzonte.
+- L'ordine delle release cambia solo se un playtest smentisce un'ipotesi, o se lo decide Davide.
+- Si pianifica per numero di sprint, non per date: il progetto si sviluppa nel tempo libero.
 
 ## Planning
 
@@ -66,8 +75,8 @@ Controlli a ogni planning:
 Esiti:
 
 - `ROADMAP.md`: release (se nuova o cambiata), sprint con i suoi batch, backlog.
-- `CATALOGO.md`: orizzonte e ordine rivisti.
-- `STATO.md`: "Adesso" aggiornato; ogni riga aperta assegnata a uno sprint o a un batch.
+- `CATALOGO.md`: orizzonte (la release in cui la voce arriva) e ordine rivisti.
+- `STATO.md`: "Adesso" aggiornato, tenendo solo l'ultima voce di "Ultimo aggiornamento"; ogni riga aperta assegnata a uno sprint o a un batch.
 - `DECISIONI.md`: decisioni di scope, priorità e processo.
 - Il messaggio P1 per il Designer (vedi "Messaggi standard").
 

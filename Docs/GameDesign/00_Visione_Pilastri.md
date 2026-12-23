@@ -1,6 +1,6 @@
 # Visione e Pilastri
 
-*Aggiornato il 22/12/2026 (retrospettiva dello Sprint 1). Lo approva Davide: Producer e Designer propongono le modifiche. Le meccaniche sono elencate in `Docs/CATALOGO.md`.*
+*Aggiornato il 23/12/2026 (retrospettiva dello Sprint 1). Lo approva Davide: Producer e Designer propongono le modifiche. Le meccaniche sono elencate in `Docs/CATALOGO.md`.*
 
 ## Concept
 
@@ -32,8 +32,8 @@ Valgono sempre, ma descrivono la forma del gioco, non i suoi comandamenti.
 
 - **Tempo reale** continuo, senza turni, con pausa e velocità regolabili. Quanto dura un giorno, e come cambia la scala del tempo da un'era all'altra, è ancora da progettare (catalogo, INT-02).
 - **Mappa naturale, senza griglia visibile.** Sotto può esserci una griglia di calcolo, ma il giocatore non la vede e non la usa. La griglia di calcolo si sceglie con l'architettura del mondo (`STATO.md`, D5).
-- **Terra reale:** geografia, popoli, culture e religioni veri, rappresentati con cura.
-- **Una partita può attraversare tutta la storia;** le release possono essere scenari, cioè fette di storia.
+- **Terra reale:** geografia, popoli, culture e religioni veri, rappresentati con cura. Finché la tribù è nomade (Release 1-3) il mondo è inventato; luogo ed epoca entrano quando si ferma.
+- **Una partita può attraversare tutta la storia:** si parte da una piccola tribù e il mondo si allarga un passo alla volta, fino a Roma e oltre. Altri luoghi ed epoche (Egitto, Sumeri, Etruschi) semmai dopo, come espansioni.
 - **2D visto dall'alto;** il 3D non è una priorità.
 
 ## Esperienze da proteggere
