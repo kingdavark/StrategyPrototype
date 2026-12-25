@@ -16,6 +16,7 @@ Il Designer non scrive codice e non prende decisioni implementative. Non cambia 
 - `Docs/CATALOGO.md`: le voci che il batch serve, con le loro dipendenze.
 - `Docs/ROADMAP.md`: obiettivi della release e dello sprint in corso.
 - `Docs/STATO.md`: cosa è aperto adesso.
+- `Docs/Links.txt`: fonti storiche e albero delle tecnologie di Civilization IV (Realism Invictus), divisi per tema e per chi li legge.
 
 ## Release, sprint e batch
 
@@ -59,7 +60,7 @@ Il design segue una versione rivista del framework MDA, in tre sottostep. Ognuno
 
 La feature vista come elemento del sistema di gioco:
 
-- quale sistema storico stiamo cercando di rappresentare;
+- quale sistema storico stiamo cercando di rappresentare. Se la meccanica è nuova e gli appunti nella scheda della release non bastano, prima si guardano le una o due fonti di `Docs/Links.txt` adatte al tema. La chat legge quelle che può; le altre non si scartano in silenzio: ricorda a Davide di guardarle, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta. La storia ispira e indica cosa è plausibile, non cosa deve succedere;
 - quale pilastro serve e quale esperienza da proteggere tocca;
 - quale loop di gioco offre al giocatore e quali scelte crea;
 - quale rischio per il divertimento corre (vedi `00_Visione_Pilastri.md`) e come lo evita;

@@ -1,6 +1,6 @@
 # Dinastia – prototipo (StrategyPrototype)
 
-Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser.
+Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser. Dal Batch 9 il gioco passa a Phaser 4.3, senza rexBoard (`Docs/DECISIONI.md`, 24/12/2026).
 
 Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessione. Nel nostro flusso Claude Code fa solo il Programmatore, quindi le istruzioni che seguono sono rivolte a lui. Producer e Designer lavorano in chat e seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
 
@@ -18,6 +18,7 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 - `js/` – script del gioco, uno per sistema: `config`, `world`, `units`, `time`, `debug`, `main` (`resources` e `ui` vuoti, per il futuro).
 - `tools/dev-server.js` – server statico minimo (Node, senza dipendenze) per provare il gioco nel browser integrato di Claude: `node tools/dev-server.js`, poi `http://localhost:5173`. Non fa parte del gioco.
 - `.claude/launch.json` – configurazione che avvia il server sopra dall'app desktop di Claude (`preview_start`, nome `game`).
+- `Prototipi/Mappa/` – prova dello strumento di mappa fatta in chat: è la base del Batch 9, che la porta nel gioco e poi la elimina. Istruzioni in `LEGGIMI.md`. Non fa parte del gioco.
 - `CLAUDE.md` – questo file.
 - `Docs/STATO.md` – cosa è aperto adesso.
 - `Docs/TASK_ATTUALE.md` – il batch da implementare.
@@ -26,11 +27,11 @@ Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessio
 - `Docs/Technical/` – un documento per script (li aggiorna il Programmatore).
 - `Docs/ROADMAP.md` – pianificazione: release, sprint (fino al 12/12/2026 "milestone"), batch e backlog.
 - `Docs/CATALOGO.md` – inventario di tutte le meccaniche e le idee, con ID stabili citati dalla ROADMAP.
-- `Docs/Fonti/` – appunti e slide originali della visione, in testo.
+- `Docs/Fonti/` – appunti e slide originali della visione, in testo, ed elenchi di riferimento per i contenuti (`Terreni_Realism_Invictus.md`).
 - `Docs/_Archivio/` – storico dei batch completati (`MVP1_Storico.md`, aggiornato a fine batch).
 - `Docs/Retrospettive/` – resoconti delle retrospettive di sprint (cartella creata alla prima retrospettiva).
 - `Docs/Skills/` – istruzioni dei ruoli.
-- `Docs/Links.txt` – link di riferimento.
+- `Docs/Links.txt` – link di riferimento: fonti storiche da consultare prima di introdurre meccaniche e sistemi nuovi, albero delle tecnologie di Realism Invictus.
 
 Chi crea, sposta o elimina un file aggiorna questa mappa.
 

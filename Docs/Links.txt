@@ -1,16 +1,56 @@
-https://www.worldhistory.org/timeline/?timeline_search=timeline_search&tl_date_from=-250&tl_date_from_bc_ad=BC&tl_date_to=-125&tl_date_to_bc_ad=BC&tl_keywords=&timeline_types=9%2C5%2C10%2C11%2C12%2C7%2C13%2C1%2C4
+FONTI PER DECIDERE COSA ENTRA NEL GIOCO
 
-https://www.worldhistory.org/timeline/?timeline_search=timeline_search&tl_date_from=-250&tl_date_from_bc_ad=BC&tl_date_to=-125&tl_date_to_bc_ad=BC&tl_keywords=&timeline_types=9%2C5%2C10%2C11%2C12%2C7%2C13%2C1%2C4
+Servono a farsi ispirare dal corso della storia: dicono cosa è plausibile, non cosa deve succedere.
+
+QUANDO: al planning di una release, o quando Davide propone un sistema non ancora previsto (Producer). Allo Step 1.1, solo se la meccanica è nuova e gli appunti della release non bastano (Designer). Mai per correzioni, parti tecniche e interfaccia.
+QUALI: solo le una o due adatte al tema.
+CHI: [CHAT] la legge la chat, con una domanda mirata. [DAVIDE] la chat non riesce ad aprirla o a leggerla: ricorda a Davide di guardarla, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta. Se una fonte [CHAT] quel giorno non si apre, si segnala allo stesso modo.
+APPUNTI: ciò che si ricava si scrive nella scheda della release in ROADMAP.md, così la ricerca non si rifà.
 
 
-INVENZIONI
+TECNICHE, ATTREZZI, EDIFICI, MATERIALI
+
+[DAVIDE] Albero delle tecnologie di Civilization IV (mod Realism Invictus 3.6):
+https://forums.civfanatics.com/media/realism-invictus-3-6-tech-tree.7104/full
+
+[DAVIDE] Lo stesso albero con i prerequisiti, diviso per ere e più leggibile:
+https://forums.civfanatics.com/media/realism-invictus-3-6-tech-tree-flowchart-eras.7107/full
+
+[CHAT] Invenzioni, dal Paleolitico in poi (copre anche la preistoria, cioè la tribù delle prime release):
 https://en.wikipedia.org/wiki/Timeline_of_historic_inventions
+
+
+CULTI E RELIGIONI
+
+[CHAT] Religioni, da circa 100.000 anni fa a oggi:
 https://en.wikipedia.org/wiki/Timeline_of_religion
 
 
-Metodo: fatti elencare da deepseek il punto di arrivo partendo da data predefinita, poi da lì sviluppa invenzioni sociali e culturali appoggiandoti su albero civ iv mod realistiche
+POPOLI, COMMERCI, GUERRE, SOCIETÀ
 
-ALBERO TECNOLOGICO (Realism Invictus 3.6, mod di Civilization IV)
-https://forums.civfanatics.com/media/realism-invictus-3-6-tech-tree.7104/full
-Schema con i prerequisiti, diviso per ere e più leggibile:
-https://forums.civfanatics.com/media/realism-invictus-3-6-tech-tree-flowchart-eras.7107/full
+[CHAT] World History Encyclopedia, linea del tempo con oltre 16.000 eventi, da filtrare per periodo, parola e tema:
+https://www.worldhistory.org/timeline
+La chat vede gli eventi solo se il filtro è nell'indirizzo, come in questo esempio dal 250 al 125 a.C. Per altri periodi si cambiano le date nell'indirizzo:
+https://www.worldhistory.org/timeline/?timeline_search=timeline_search&tl_date_from=-250&tl_date_from_bc_ad=BC&tl_date_to=-125&tl_date_to_bc_ad=BC&tl_keywords=&timeline_types=9%2C5%2C10%2C11%2C12%2C7%2C13%2C1%2C4
+
+[CHAT] World History Encyclopedia in italiano, singole voci. Per esempio gli Etruschi:
+https://www.worldhistory.org/trans/it/1-206/la-civilta-etrusca/
+
+[DAVIDE] World History Encyclopedia in italiano, pagina iniziale:
+https://www.worldhistory.org/trans/it/
+
+
+LUOGHI E CONFINI: mappe interattive, dal 3000 a.C. circa
+Si guardano dalla Release 4, quando nel gioco entrano luogo ed epoca.
+
+[DAVIDE] World Timeline, imperi, confini ed eventi:
+https://www.worldtimeline.app/#-3000
+
+[DAVIDE] Running Reality, il mondo a una data precisa. Il link apre l'Italia centrale:
+https://www.runningreality.org/#01/01/3300BC&42.83330,12.83330&zoom=6
+
+[DAVIDE] GeaCron, atlante storico con i confini anno per anno:
+https://geacron.com/home-it/?lang=it
+
+
+Metodo: fatti elencare da deepseek il punto di arrivo partendo da data predefinita, poi da lì sviluppa invenzioni sociali e culturali appoggiandoti su albero civ iv mod realistiche

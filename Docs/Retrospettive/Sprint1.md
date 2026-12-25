@@ -37,10 +37,10 @@ Le due cose piaciute sono diventate le prime esperienze da proteggere in `Docs/G
 ## Punti aperti
 
 - D2 (vagare delle spedizioni automatiche), D3 (bilanciamento iniziale), D4 (recupero delle celle): fase 3.
-- D5 (motore e architettura del mondo): fase 4.
+- D5 (motore e architettura del mondo): fase 4. Chiusa il 24/12/2026: Phaser 4.3, griglia nascosta a quadrati da 250 metri, regole separate dal disegno.
 - B12 (safetyMultiplier ≤ 1): nel backlog come STR-02.
 
 ## Prossimi passi
 
-- Fase 3, chat di retrospettiva e planning con la skill del Producer: obiettivo e contenuto della Release 1, partenza della partita, priorità del catalogo.
-- Fase 4, chat straordinaria con la skill del Producer e una ricerca: motore e architettura del mondo, poi planning dello Sprint 2 e messaggio P1 per il Designer.
+- Fase 3, chat di retrospettiva e planning con la skill del Producer: obiettivo e contenuto della Release 1, partenza della partita, priorità del catalogo. Fatta il 23/12/2026.
+- Fase 4, chat straordinaria con la skill del Producer e una ricerca: motore e architettura del mondo, poi planning dello Sprint 2 e messaggio P1 per il Designer. Fatta il 24/12/2026.

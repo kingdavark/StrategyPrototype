@@ -2,7 +2,7 @@
 
 Inventario di tutte le meccaniche e le idee del gioco: quelle già fatte, quelle progettate e quelle solo immaginate. È un indice: i dettagli stanno nei documenti di Game Design (`Docs/GameDesign/`), la visione in `Docs/GameDesign/00_Visione_Pilastri.md`, il piano in `Docs/ROADMAP.md`.
 
-Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello Sprint 1). Orizzonti rivisti il 23/12/2026, nella fase 3 (planning della Release 1).
+Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello Sprint 1). Orizzonti rivisti il 23/12/2026, nella fase 3 (planning della Release 1), e il 24/12/2026, nella fase 4 (planning dello Sprint 2).
 
 ## Come si usa
 
@@ -55,9 +55,9 @@ Mappa, strati del territorio, insediamenti e città, strade, territorio e confin
 
 | ID | Meccanica | Pil. | Stato | Compl. | Rischio | Orizzonte | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MON-01 | Mappa naturale senza griglia visibile: il giocatore vede rilievi, coste, fiumi e territori, non celle. Scelta di formato. Si sceglie una zona, non una cella (RIS-12). | 4 | idea | L | confusione (basso) | 1 | MON-02 | EP6, APP, SLI, CHAT |
-| MON-02 | Strati del territorio: rilievo, acqua, suolo, clima e biomi, calcolati una volta; da lì derivano fertilità, boschi e selvaggina (per esempio la fertilità dalla distanza dall'acqua e dal tipo di suolo). Comprende i tipi di terreno. | 2, 4 | idea | L | — | 1 | — | CHAT, APP, SLI, GD02, SP2 |
-| MON-03 | Griglia esagonale da 1 km (quella attuale): celle visibili, ciascuna con la sua densità. Da rivedere con la griglia di calcolo nascosta (fase 4, D5 in STATO). | 4 | fatta (Batch 6.6.5) | — | — | 1 | — | GD01, GD02, DEC |
+| MON-01 | Mappa naturale senza griglia visibile: il giocatore vede rilievi, coste, fiumi e territori, non celle. Scelta di formato. Sotto c'è una griglia di calcolo a quadrati da 250 metri, che il giocatore non vede. Si sceglie una zona, non una cella (RIS-12). | 4 | idea | L | confusione (basso) | 1 | MON-02 | EP6, APP, SLI, CHAT |
+| MON-02 | Strati del territorio: rilievo, acqua, suolo, clima e biomi, calcolati una volta; da lì derivano fertilità, boschi e selvaggina (per esempio la fertilità dalla distanza dall'acqua e dal tipo di suolo). Nella Release 1 al posto del clima c'è una temperatura unica per tutta la mappa, che cala con la quota. Comprende i tipi di terreno (elenco e ordine di arrivo in `Docs/Fonti/Terreni_Realism_Invictus.md`), cosa può stare dove e come un terreno peggiora o migliora un passo alla volta: il bosco diventa macchia, poi pianura con sola erba, e deserto solo se manca l'acqua. | 2, 4 | idea | L | — | 1 | — | CHAT, APP, SLI, GD02, SP2 |
+| MON-03 | Griglia esagonale da 1 km (quella attuale): celle visibili, ciascuna con la sua densità. Dallo Sprint 2 la sostituisce la griglia nascosta (MON-01). | 4 | fatta (Batch 6.6.5) | — | — | 1 | — | GD01, GD02, DEC |
 | MON-04 | Simulazione e scala a livelli di dettaglio: vicino al giocatore il mondo si simula spesso e in dettaglio, lontano di rado, in forma aggregata e con celle più grandi; le aree inattive si aggiornano solo quando servono. | 6 | progettata | L | — | dopo | MON-02, STR-03 | GD02, GD11, CHAT |
 | MON-05 | Generazione della mappa con regole: il rilievo decide i fiumi; rilievo, acqua e suolo decidono boschi, cibo e selvaggina, così ogni zona rende per un motivo che si vede. Nella Release 1 genera tutto il mondo, che è inventato; con la Terra reale riempie i dettagli dove i dati non bastano. | 2, 4 | idea | L | — | 1 | MON-02 | BL6, APP |
 | MON-06 | Insediamento con un'area che cresce con la popolazione e copre le celle vicine (urbanizzazione). | 2, 4 | fatta | — | — | 4 | — | GD01, GD02, GD11 |
@@ -81,16 +81,16 @@ Estrazione, esaurimento e ricrescita, lavorazione, trasporto, mercati e commerci
 
 | ID | Meccanica | Pil. | Stato | Compl. | Rischio | Orizzonte | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RIS-01 | Esaurimento e ricrescita delle risorse naturali: calano dove si raccolgono e ricrescono con una curva logistica (lenta all'inizio, più veloce a metà, di nuovo lenta vicino al massimo); una zona esaurita riparte lentamente. Protegge l'esperienza 1. | 2, 6 | in parte (solo cibo vegetale, Batch 7) | M | routine (basso) | 1 | MON-02 | APP, SLI, EP2, GD02, GD03 |
-| RIS-02 | Risorse finite (miniere, cave): quantità limitata, resa che dipende da tecnica e lavoratori. La prima è la pietra, che sta in pochi posti. | 2 | idea | M | — | 1 | MON-02, RIS-12 | APP, SLI, EP2, GD06 |
+| RIS-01 | Esaurimento e ricrescita delle risorse naturali: calano dove si raccolgono e ricrescono con una curva logistica (lenta all'inizio, più veloce a metà, di nuovo lenta vicino al massimo); una zona esaurita riparte lentamente. Dove si sfrutta troppo peggiora anche il terreno (MON-02), che poi si riprende. Protegge l'esperienza 1. | 2, 6 | in parte (solo cibo vegetale, Batch 7) | M | routine (basso) | 1 | MON-02 | APP, SLI, EP2, GD02, GD03 |
+| RIS-02 | Risorse finite (miniere, cave): quantità limitata, resa che dipende da tecnica e lavoratori. La prima è la pietra, che sta in pochi posti, soprattutto in montagna ma non solo: quella presa si riduce e non torna. | 2 | idea | M | — | 1 | MON-02, RIS-12 | APP, SLI, EP2, GD06 |
 | RIS-03 | Raccolta locale del cibo vegetale con lavoratori assegnati alle celle del raggio locale; dalla Release 1 alle zone (RIS-12). | 2 | fatta | — | routine (medio) | 1 | MON-07 | GD03, GD05 |
-| RIS-04 | Bosco e legna: densità di alberi, taglio, ricrescita lenta, legna portata fisicamente a destinazione. | 2 | progettata | M | routine (basso) | 1 | MON-02, RIS-01 | GD01, GD02, MVP3 |
+| RIS-04 | Bosco e legna: densità di alberi, taglio (gli alberi tagliati spariscono dalla mappa), ricrescita lenta, legna portata fisicamente a destinazione. | 2 | progettata | M | routine (basso) | 1 | MON-02, RIS-01 | GD01, GD02, MVP3 |
 | RIS-05 | Piccola selvaggina: caccia e trappole, con ricrescita più rapida dove la vegetazione è fitta. Vive nei boschi: se si tagliano, se ne va. | 2 | progettata | S | — | 1 | RIS-01 | GD01, GD02 |
 | RIS-06 | Branchi di grandi animali in movimento: specie, capi, habitat, riproduzione; la caccia li insegue, rende di più ma è rischiosa e può estinguerli. | 2, 6 | progettata | L | — | 4 | RIS-01 | MVP2, GD01, GD02 |
 | RIS-07 | Pesca in fiumi, laghi e coste. | 2 | progettata | M | — | 1 | MON-02 | MVP2, GD02 |
 | RIS-08 | Fertilità del suolo e agricoltura: i campi consumano fertilità, il maggese la rigenera. | 2 | progettata | L | routine (medio) | 4 | MON-02, RIS-12 | GD02, GD06, OLTRE |
 | RIS-09 | Acqua come risorsa necessaria alla sopravvivenza. | 2 | idea | M | routine (medio) | dopo | MON-02 | PAR2.5 |
-| RIS-10 | Lande desolate: zone esaurite che non ripartono, o ripartono solo grazie alle vicine; eventi che azzerano una zona. | 2, 6 | idea | M | casualità (medio) | dopo | RIS-01 | PAR3.10, GD02 |
+| RIS-10 | Lande desolate: zone esaurite che non ripartono, o ripartono solo grazie alle vicine; eventi che azzerano una zona. Nella Release 1 solo la ripresa aiutata dalla terra vicina, se sta bene; il resto dopo. | 2, 6 | idea | M | casualità (medio) | 1 | RIS-01 | PAR3.10, GD02 |
 | RIS-11 | Tetto e velocità di ricrescita che dipendono da terreno e clima. | 2, 6 | progettata | M | — | 1 | RIS-01, MON-02 | BL5, GD02, SP2 |
 | RIS-12 | Siti produttivi: un campo, una miniera, un taglio di bosco, un villaggio, ciascuno con la sua area, che attingono dagli strati del territorio. Le scelte economiche riguardano i siti, non le celle. La forma più semplice è la zona di raccolta: si sceglie un posto e quante persone mandarci. | 2, 4 | idea | L | routine (medio) | 1 | MON-02 | CHAT, APP, SLI |
 | RIS-13 | Lavorazione e catene produttive: le materie prime diventano beni (per esempio legna → assi e strumenti) se ci sono tecnica, strutture e persone. | 2, 5 | progettata | L | routine (alto) | 4 | RIS-12, RIS-04 | APP, SLI, EP2, MVP3, GD06 |
@@ -202,7 +202,7 @@ Tecniche e idee che nascono dal fare, studi, diffusione di tecniche, culture e r
 | PRO-06 | Religioni organizzate, missionari e conversioni. | 5 | progettata | L | — | dopo | PRO-03 | GD06 |
 | PRO-07 | Scrittura: report più accurati, archivi, confini interni tracciabili. | 3, 5 | progettata | M | — | 7 | PRO-01, INF-04 | GD06 |
 | PRO-08 | Ere di gioco: tribù, villaggio, città, regno, età industriale e contemporanea; la complessità cresce con le ere (progressione descritta in 06_Tecnologia_Cultura). | 5, 6 | progettata | XL | — | dopo | — | GD06, GD11, OLTRE |
-| PRO-09 | Riferimento per i contenuti: liste di partenza di materiali, beni, edifici e tecniche (con la loro linea del tempo), prese da Civilization IV. La guida è l'albero delle tecnologie della mod Realism Invictus (link in `Docs/Links.txt`): ogni release parte da alcune sue tecnologie, togliendo e aggiungendo ciò che serve. Per più dettagli c'è Caveman2Cosmos ("cavemen to cosmos", un'altra mod). Le tecniche si distinguono da idee, filosofie, culture e religioni. Servono a scegliere cosa includere e a contenere le quantità; le regole vengono dai pilastri. | 2, 5 | idea | M | — | 1 | — | PAR3.6, APP |
+| PRO-09 | Riferimento per i contenuti: liste di partenza di materiali, beni, edifici e tecniche (con la loro linea del tempo), prese da Civilization IV. La guida è l'albero delle tecnologie della mod Realism Invictus (link in `Docs/Links.txt`; i terreni sono già elencati in `Docs/Fonti/Terreni_Realism_Invictus.md`): ogni release parte da alcune sue tecnologie, togliendo e aggiungendo ciò che serve. Per più dettagli c'è Caveman2Cosmos ("cavemen to cosmos", un'altra mod). Le tecniche si distinguono da idee, filosofie, culture e religioni. Servono a scegliere cosa includere e a contenere le quantità; le regole vengono dai pilastri. Per l'ispirazione dal corso della storia ci sono le fonti storiche, sempre in `Docs/Links.txt`. | 2, 5 | idea | M | — | 1 | — | PAR3.6, APP |
 | PRO-10 | Racconti e culti della tribù (Storytelling e Mysticism nell'albero di riferimento): ciò che la gente racconta e crede insieme, l'inizio di cultura e religione. Cosa fanno in concreto è da definire; prima ipotesi: chi li condivide accetta più facilmente la guida della tua famiglia. | 1, 5 | idea | M | progressi invisibili (medio) | 2 | SOC-02 | APP, CHAT |
 
 ## STO – Storia ed eventi
@@ -284,11 +284,11 @@ Strumenti per sviluppare, testare e bilanciare: non sono meccaniche di gioco.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | STR-01 | Pannello debug: ogni parametro di GameConfig modificabile in tempo reale, con la sua unità di misura. | — | fatta | — | — | 1 | — | GD09, DEC |
 | STR-02 | Protezione dei parametri non validi (per esempio un minimo per safetyMultiplier, B12 in STATO). | — | idea | S | — | 1 | STR-01 | BL13 |
-| STR-03 | Nucleo di simulazione separato dalla grafica: gira anche senza browser e avanza a passi fissi; base per test automatici e per un eventuale cambio di motore grafico (decisione nella fase 4, D5 in STATO). | — | idea | L | — | 1 | — | CHAT |
+| STR-03 | Nucleo di simulazione separato dalla grafica: gira anche senza browser e avanza a passi fissi; base per test automatici e per un eventuale cambio di motore grafico (oggi Phaser: vedi `DECISIONI.md`, 24/12/2026). Comincia nello Sprint 2 con il mondo e prosegue nello Sprint 3 con persone, fame e squadre. | — | idea | L | — | 1 | — | CHAT |
 | STR-04 | Import dei dati geografici della Terra reale (rilievo, fiumi, coste, clima) negli strati del territorio. | — | idea | M | — | 4 | MON-02 | CHAT |
 | STR-05 | Simulazioni automatiche per il bilanciamento: far girare anni di partita e confrontare scenari, anche con il metodo Monte Carlo (molte partite con piccole variazioni casuali), per esempio su provviste e scelta delle celle. | — | idea | M | — | 1 | STR-03 | PAR3.8, CHAT |
 | STR-06 | Parametri caricati da file (JSON preparato da Excel). | — | idea | S | — | dopo | STR-01 | PAR3.7 |
-| STR-07 | Pennello di mappa: dipingere terreno e densità nel gioco, con salvataggio su file nel progetto. Con i dati reali serve soprattutto per le correzioni. | — | progettata | M | — | 4 | MON-02 | SP2, DEC, GD02 |
+| STR-07 | Pennello di mappa: dipingere terreno e densità nel gioco, con salvataggio su file nel progetto. Si cambiano altitudine, acqua, terreno, boschi e pietra, e le regole ricalcolano il resto. Nella Release 1 è lo strumento con cui si fanno le mappe; con i dati reali servirà soprattutto per le correzioni. | — | progettata | M | — | 1 | MON-02 | SP2, DEC, GD02 |
 
 ## Appendice – Testi originali
 

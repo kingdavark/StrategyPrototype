@@ -15,6 +15,7 @@ Il Producer non progetta sistemi, formule o interfaccia, non scrive task e non s
 - `Docs/GameDesign/00_Visione_Pilastri.md`: pilastri, scelte di formato, esperienze da proteggere, cosa rende divertente il gioco, regole di visione (compresa la regola d'oro), core loop del gioco maturo. È il metro di ogni decisione.
 - `Docs/CATALOGO.md`: tutte le meccaniche e le idee, con stato, complessità, rischio, orizzonte e dipendenze.
 - `Docs/ROADMAP.md`: il piano (release, sprint, batch, backlog).
+- `Docs/Links.txt`: fonti storiche e albero delle tecnologie di Civilization IV (Realism Invictus), divisi per tema e per chi li legge.
 - `Docs/STATO.md`, `Docs/DECISIONI.md`, `Docs/Retrospettive/`.
 
 ## Release, sprint e batch
@@ -39,7 +40,7 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 - **Domande per i tester**: quelle della visione (scelte difficili, cause comprensibili, cosa racconteresti della partita) più quelle specifiche della release.
 - **Criteri per dire che è pronta**: per esempio sistemi previsti giocabili, test di Davide superati, nessun bug bloccante.
 - **Sito di pubblicazione**.
-- **Sprint che la compongono**.
+- **Sprint che la compongono**: quelli che servono, con cinque come numero di riferimento (vale lo stesso criterio dei batch, qui sotto).
 
 ### Come si definisce uno sprint
 
@@ -47,7 +48,7 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 - **Cade se**: il risultato che smentisce l'ipotesi.
 - **Dentro e fuori**: le voci del catalogo che entrano, con ID e nome, e ciò che resta fuori o spento.
 - **Pilastri** serviti.
-- **Batch**: titolo, voci del catalogo servite, costo indicativo (S una sessione, M due o tre, L di più). Al massimo cinque: se sono di più, lo sprint si divide.
+- **Batch**: titolo, voci del catalogo servite, costo indicativo (S una sessione, M due o tre, L di più). Sono quelli che servono per dividere in modo sensato il lavoro, con cinque come numero di riferimento: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere lo sprint.
 - **Playtest di fine sprint**: cosa controllare, con il risultato che conferma il design.
 
 ## Regole di scope
@@ -65,6 +66,7 @@ Si fa nella chat di retrospettiva e planning, con Opus al massimo: si definisce 
 
 Controlli a ogni planning:
 
+- se si definisce una release, o entra un sistema non ancora previsto, prima della proposta si sono guardate le fonti (vedi "Fonti storiche");
 - lo sprint rende giocabile o migliora almeno un pilastro e ci avvicina al core loop del gioco maturo;
 - le esperienze da proteggere restano;
 - per ogni voce scelta è chiaro il rischio per il divertimento e come lo si evita;
@@ -79,6 +81,16 @@ Esiti:
 - `STATO.md`: "Adesso" aggiornato, tenendo solo l'ultima voce di "Ultimo aggiornamento"; ogni riga aperta assegnata a uno sprint o a un batch.
 - `DECISIONI.md`: decisioni di scope, priorità e processo.
 - Il messaggio P1 per il Designer (vedi "Messaggi standard").
+
+## Fonti storiche
+
+Servono a farsi ispirare dal corso della storia quando si decide cosa entra nel gioco. I link sono in `Docs/Links.txt`.
+
+- **Quando**: al planning di una release, o quando Davide propone un sistema non ancora previsto. Non per correzioni, parti tecniche e interfaccia.
+- **Quali**: solo le una o due adatte al tema.
+- **Chi**: la chat legge quelle che può, con una domanda mirata. Le altre non si scartano in silenzio: la chat ricorda a Davide di guardarle, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta.
+- **Appunti**: ciò che si ricava si scrive nella scheda della release in `ROADMAP.md`, così la ricerca non si rifà.
+- La storia ispira e indica cosa è plausibile, non cosa deve succedere.
 
 ## Retrospettiva di sprint
 

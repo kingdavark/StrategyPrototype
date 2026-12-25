@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova di mappa</title>
+<meta name="claude:search" content="Prova tecnica di una mappa di gioco vista dall'alto, 60 per 40 chilometri, con montagne, fiumi, boschi, laghi e una zona arida, in colori piatti e icone. Chi la apre naviga con lo zoom, ritocca altezza, fiumi, terreno, boschi e pietra con un pennello, e la fertilità si ricalcola da sola. Editor di mappe, generatore di mappe, level editor per giochi di strategia.">
+<style>
+:root{color-scheme:light;--ink:#1d2b26;--soft:#55655e;--panel:#fff;--line:#dfe5df;--accent:#c8401a;--accent-soft:#fde6dc;--table:#24413c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--table);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.panel{position:fixed;background:var(--panel);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28);z-index:5}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:8px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{accent-color:var(--accent);width:100%;height:24px;margin:0;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{position:fixed;inset:0;touch-action:none}
+#game canvas{display:block}
+#wait{position:fixed;inset:0;display:grid;place-items:center;color:#d8e6df;font-size:17px;z-index:1}
+#scale{position:fixed;right:22px;bottom:22px;color:#fff;font-size:13px;font-weight:700;z-index:3;text-align:center;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#scale i{display:block;height:7px;border:2px solid #fff;border-top:0;margin-top:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+</style>
+<div id="wait">Preparo la mappa…</div>
+<div id="game" aria-label="Mappa"></div>
+<div id="scale"><span></span><i></i></div>
+
+<style>
+#tools{left:12px;top:12px;padding:8px;width:136px;max-height:calc(100% - 24px);overflow:auto}
+#tools h1{font-size:14px;line-height:1.2;margin:4px 6px 8px;font-weight:800}
+#tools h1 small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+#btns{display:grid;gap:2px}
+#tools button{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:8px;height:36px;padding:0 8px;text-align:left;font-size:14px;font-weight:600;width:100%}
+#tools button:hover{background:#eef3ee}
+#tools button[aria-pressed=true]{background:var(--accent);color:#fff}
+#tools svg{width:22px;height:22px;display:block}
+#brush{border-top:1px solid var(--line);margin-top:6px;padding:8px 6px 2px;font-size:13px;color:var(--soft)}
+</style>
+<nav id="tools" class="panel" aria-label="Strumenti">
+  <h1>Prova di mappa <small>60 × 40 km</small></h1>
+  <div id="btns"></div>
+  <div id="brush"><label for="size">Pennello <span id="sizeval">3 km</span></label><input id="size" type="range" min="0.4" max="4" step="0.1" value="1.5"></div>
+</nav>
+
+<style>
+#side{right:12px;top:12px;width:244px;padding:12px;max-height:calc(100% - 90px);overflow:auto}
+#views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e9efea;border-radius:10px;padding:4px}
+#views button{height:36px;font-size:14px;font-weight:700;border-radius:7px;padding:0 4px}
+#views button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(29,43,38,.3)}
+#legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:10px 0 0;font-size:13px;color:var(--soft)}
+#legend span{display:inline-flex;align-items:center;gap:5px}
+#legend i{width:14px;height:14px;border-radius:4px}
+#big{display:grid;gap:8px;margin-top:12px}
+#big button{min-height:42px;font-weight:800;padding:6px 8px;line-height:1.2;background:var(--ink);color:#fff}
+#big button:hover{background:#30463e}
+#big #demo{background:var(--accent-soft);color:#86290c}
+#big #demo:hover{background:#fbd6c6}
+#side summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 0 4px;border-radius:6px}
+#sets label{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px;font-size:14px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0}
+.check input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+#ms{margin:4px 0 0;font-size:13px;color:var(--soft)}
+#zoom{right:12px;bottom:64px;display:grid;overflow:hidden}
+#zoom button{width:44px;height:44px;border-radius:0;font-size:22px;font-weight:700;line-height:1}
+#zoom button:hover{background:#eef3ee}
+#zoom button+button{border-top:1px solid var(--line)}
+@media(min-width:901px) and (max-height:720px){
+  #tools{padding:6px}
+  #tools h1{margin:2px 6px 4px}
+  #tools button{height:30px}
+  #btns{gap:1px}
+  #brush{margin-top:4px;padding-top:4px}
+  #zoom{bottom:52px}
+  #zoom button{height:34px}
+  #scale{bottom:14px}
+}
+@media(max-width:900px){
+  #side{left:8px;right:8px;top:8px;width:auto;padding:8px}
+  #legend{margin-top:6px}
+  #big{grid-template-columns:1fr 1fr;margin-top:8px}
+  #side summary{padding:8px 0 0}
+  #tools{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;align-items:center}
+  #tools h1{display:none}
+  #btns{display:contents}
+  #tools button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;height:48px;padding:2px;font-size:13px;text-align:center}
+  #brush{border:0;margin:0;padding:0 6px;white-space:nowrap}
+  #zoom{right:8px;bottom:128px}
+  #scale{right:66px;bottom:130px}
+}
+@media(max-width:620px){
+  #tools{grid-template-columns:repeat(5,1fr)}
+  #brush{grid-column:span 2}
+  #zoom{bottom:178px}
+  #scale{bottom:180px}
+}
+</style>
+<aside id="side" class="panel" aria-label="Vista e impostazioni">
+  <div id="views" role="group" aria-label="Vista"></div>
+  <div id="legend"></div>
+  <div id="big"><button id="demo">Prova: un fiume nel deserto</button><button id="regen">Genera un'altra mappa</button></div>
+  <details id="more"><summary>Impostazioni della mappa</summary>
+    <div id="sets"></div>
+    <label class="check"><input type="checkbox" id="grid"> Mostra la griglia nascosta</label>
+    <p id="ms"></p>
+  </details>
+</aside>
+<div id="zoom" class="panel" role="group" aria-label="Zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button><button id="zall" aria-label="Mostra tutta la mappa" style="font-size:18px">⤢</button></div>
+
+<style>
+#tip{position:fixed;z-index:6;pointer-events:none;background:#16211d;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;max-width:260px;display:none}
+#tip b{font-weight:800}#tip div{color:#c8d8cf}
+#err{position:fixed;inset:0;display:none;place-items:center;background:var(--table);color:#fff;z-index:20;padding:24px;text-align:center;font-size:17px}
+</style>
+<div id="tip" role="status"></div>
+<div id="err">Questa prova ha bisogno della grafica accelerata del browser (WebGL), che qui non è disponibile.</div>
+
+<script src="phaser.min.js"></script>
+<script src="mapcore.js"></script>
+<script>
+{
+// ---- View: Phaser draws what the core has computed, and turns the mouse into edits of the core ----
+const PX = 32;                       // world pixels per km (drawing only)
+const { World, SOIL, clamp } = MapCore;
+const START = { seed: 5, relief: 0.5, rivers: 0.5, rain: 0.5, woods: 0.5 };
+let world = window.__makeWorld ? window.__makeWorld(World, START) : new World(60, 40, 0.25, START);
+const SDF = Math.round(world.cell / 0.0625);   // water texture: one point every 62.5 m, whatever the cell
+let view = 0, tool = 'move', radius = 1.5, scene, shader, low, high, trees = [], relief = [], ring, showGrid = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+const undoStack = [];
+const $ = id => document.getElementById(id);
+
+const FRAG = `
+#pragma phaserTemplate(shaderName)
+#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uC; uniform sampler2D uS;
+uniform vec2 uGrid; uniform float uCell; uniform float uView; uniform float uKmPx; uniform float uShow;
+varying vec2 outTexCoord;
+
+vec2 uvOf(vec2 c){ return vec2(c.x / uGrid.x, 1.0 - c.y / uGrid.y); }
+float h16(vec2 ij){ ij = clamp(ij, vec2(0.0), uGrid - 1.0); vec4 t = texture2D(uA, uvOf(ij + 0.5)); return floor(t.r * 255.0 + 0.5) / 255.0 + floor(t.g * 255.0 + 0.5) / 65025.0; }
+// smooth reading (cubic) from four linear readings: the cells disappear
+vec4 soft(sampler2D t, vec2 p){
+  p -= 0.5; vec2 f = fract(p); p -= f;
+  vec2 f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, a = p - 0.5 + w1 / g0, b = p + 1.5 + w3 / g1;
+  return (texture2D(t, uvOf(vec2(a.x, a.y))) * g0.x + texture2D(t, uvOf(vec2(b.x, a.y))) * g1.x) * g0.y
+       + (texture2D(t, uvOf(vec2(a.x, b.y))) * g0.x + texture2D(t, uvOf(vec2(b.x, b.y))) * g1.x) * g1.y;
+}
+float step1(float v, float t){ float w = max(fwidth(v), 1e-5) * 0.8; return smoothstep(t - w, t + w, v); }
+
+void main(){
+  vec2 cell = vec2(outTexCoord.x, 1.0 - outTexCoord.y) * uGrid;
+  // height with its slope, from nine cells
+  vec2 q = cell - 0.5, c = floor(q + 0.5), f = q - c;
+  vec3 wx = vec3(0.5 * (0.5 - f.x) * (0.5 - f.x), 0.75 - f.x * f.x, 0.5 * (0.5 + f.x) * (0.5 + f.x)), dx = vec3(f.x - 0.5, -2.0 * f.x, f.x + 0.5);
+  vec3 wy = vec3(0.5 * (0.5 - f.y) * (0.5 - f.y), 0.75 - f.y * f.y, 0.5 * (0.5 + f.y) * (0.5 + f.y)), dy = vec3(f.y - 0.5, -2.0 * f.y, f.y + 0.5);
+  vec3 r0 = vec3(h16(c + vec2(-1.0,-1.0)), h16(c + vec2(0.0,-1.0)), h16(c + vec2(1.0,-1.0)));
+  vec3 r1 = vec3(h16(c + vec2(-1.0, 0.0)), h16(c), h16(c + vec2(1.0, 0.0)));
+  vec3 r2 = vec3(h16(c + vec2(-1.0, 1.0)), h16(c + vec2(0.0, 1.0)), h16(c + vec2(1.0, 1.0)));
+  vec3 cx = vec3(dot(wx, r0), dot(wx, r1), dot(wx, r2));
+  float h = dot(wy, cx); vec2 g = vec2(dot(wy, vec3(dot(dx, r0), dot(dx, r1), dot(dx, r2))), dot(dy, cx)) / uCell;   // per km
+  vec4 B = soft(uB, cell), C = soft(uC, cell);
+  if (uShow > 0.5) { vec2 m = floor(cell); B = texture2D(uB, uvOf(m + 0.5)); C = texture2D(uC, uvOf(m + 0.5)); h = h16(m); g = vec2(0.0); }   // the bare cells, as the core sees them
+  float moist = C.b, sand = B.r, rock = B.g, wood = B.b, fert = C.r, stone = C.g;
+  float s = (texture2D(uS, outTexCoord).r - 0.5);                      // km from the water edge
+
+  // ground: one flat colour per kind of land
+  vec3 col = vec3(0.820, 0.812, 0.520);
+  col = mix(col, vec3(0.765, 0.800, 0.490), step1(moist, 0.40));
+  col = mix(col, vec3(0.655, 0.765, 0.435), step1(moist, 0.50));
+  col = mix(col, vec3(0.545, 0.710, 0.390), step1(moist, 0.66));
+  float dryland = step1(sand, 0.5) * (1.0 - step1(moist, 0.42));
+  col = mix(col, vec3(0.945, 0.818, 0.580), dryland);
+  float woodland = step1(wood, 0.34) * (1.0 - step1(rock, 0.6));
+  col = mix(col, vec3(0.435, 0.620, 0.365), woodland * 0.85);
+  col = mix(col, vec3(0.735, 0.690, 0.625), step1(rock, 0.5));
+  if (uView > 0.5 && uView < 1.5) {                                    // fertility
+    col = vec3(0.918, 0.859, 0.706);
+    col = mix(col, vec3(0.835, 0.812, 0.510), step1(fert, 0.10));
+    col = mix(col, vec3(0.655, 0.769, 0.400), step1(fert, 0.30));
+    col = mix(col, vec3(0.420, 0.655, 0.300), step1(fert, 0.52));
+    col = mix(col, vec3(0.216, 0.490, 0.227), step1(fert, 0.74));
+  } else if (uView > 1.5) {                                            // wood and stone
+    col = vec3(0.918, 0.902, 0.855);
+    col = mix(col, vec3(0.753, 0.820, 0.620), step1(wood, 0.18));
+    col = mix(col, vec3(0.522, 0.675, 0.420), step1(wood, 0.45));
+    col = mix(col, vec3(0.325, 0.510, 0.290), step1(wood, 0.72));
+    col = mix(col, vec3(0.800, 0.725, 0.690), step1(stone, 0.20));
+    col = mix(col, vec3(0.640, 0.545, 0.510), step1(stone, 0.50));
+  }
+  // height: flat steps, each one a sheet lying on the one below
+  float k = uView < 0.5 ? 1.0 : 0.55;
+  vec2 toLight = vec2(-0.707, -0.707); float reach = max(0.16, uKmPx * 4.5), rim = max(0.05, uKmPx * 1.6);
+  float hs = h + dot(g, toLight) * reach, hr = h + dot(g, toLight) * rim;
+  float T[5]; T[0] = 0.165; T[1] = 0.275; T[2] = 0.400; T[3] = 0.545; T[4] = 0.720;
+  for (int i = 0; i < 5; i++) {
+    float t = T[i], up = step1(h, t);
+    float shade = step1(hs, t) * (1.0 - up), light = up * (1.0 - step1(hr, t));
+    vec3 tint = i == 0 ? vec3(0.835, 0.830, 0.560) : i == 1 ? vec3(0.830, 0.775, 0.540) : i == 2 ? vec3(0.785, 0.700, 0.545) : i == 3 ? vec3(0.830, 0.800, 0.760) : vec3(0.965, 0.965, 0.955);
+    float amt = i == 0 ? 0.20 : i == 1 ? 0.26 : i == 2 ? 0.34 : i == 3 ? 0.60 : 0.92;
+    col = mix(col, tint, up * amt * k);
+    col *= 1.0 - 0.17 * shade; col = mix(col, vec3(1.0, 0.99, 0.94), light * 0.28);
+  }
+  // water
+  float px = uKmPx * 0.8;
+  float bank = 1.0 - smoothstep(0.045 - px, 0.045 + px, s); col = mix(col, vec3(0.240, 0.470, 0.590), bank * 0.55);
+  float wet = 1.0 - smoothstep(-px, px, s);
+  vec3 blue = mix(vec3(0.400, 0.690, 0.820), vec3(0.315, 0.590, 0.745), smoothstep(-0.12, -0.45, s) * step(0.12, -s));
+  col = mix(col, blue, wet);
+  if (uShow > 0.5) { vec2 e = abs(fract(cell) - 0.5); float w = uKmPx / uCell; float ln = max(smoothstep(0.5 - w, 0.5, e.x), smoothstep(0.5 - w, 0.5, e.y)); col = mix(col, vec3(0.10, 0.16, 0.14), ln * 0.30); }
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+// ---- Core data -> textures ----
+let texA, texB, texC, texS, imgA, imgB, imgC, imgS, sdf;
+function makeTextures() {
+    const W = world.W, H = world.H, t = scene.textures;
+    const mk = (key, w, h, near) => { const x = t.createCanvas(key, w, h); x.setFilter(near ? Phaser.Textures.FilterMode.NEAREST : Phaser.Textures.FilterMode.LINEAR); return x; };
+    texA = mk('A', W, H, true); texB = mk('B', W, H); texC = mk('C', W, H); texS = mk('S', W * SDF, H * SDF); mk('M', W, H);
+    imgA = new ImageData(W, H); imgB = new ImageData(W, H); imgC = new ImageData(W, H); imgS = new ImageData(W * SDF, H * SDF);
+    sdf = new Float32Array(W * SDF * H * SDF);
+    for (const im of [imgA, imgB, imgC, imgS]) for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255;
+}
+function splat(a, b, x0 = 0, y0 = 0) {            // water edge seen from a stretch of river
+    const u = world.cell / SDF, W = world.W * SDF, H = world.H * SDF, m = 0.52 + Math.max(a[2], b[2]);
+    const ix0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - m) / u)), ix1 = Math.min(W - 1, Math.ceil((Math.max(a[0], b[0]) + m) / u));
+    const iy0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - m) / u)), iy1 = Math.min(H - 1, Math.ceil((Math.max(a[1], b[1]) + m) / u));
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9;
+    for (let j = iy0; j <= iy1; j++) { const y = (j + 0.5) * u; for (let i = ix0; i <= ix1; i++) {
+        const x = (i + 0.5) * u, t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / L, 0, 1);
+        const d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - (a[2] + (b[2] - a[2]) * t), k = j * W + i; if (d < sdf[k]) sdf[k] = d; } }
+}
+function splatCells(cells) {                      // a lake that fills a hollow: from squares to a soft shore
+    const W = world.W * SDF, m = 3; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (const k of cells) { const x = k % world.W, y = Math.floor(k / world.W); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    x0 = Math.max(0, x0 - m) * SDF; y0 = Math.max(0, y0 - m) * SDF; x1 = Math.min(world.W, x1 + 1 + m) * SDF; y1 = Math.min(world.H, y1 + 1 + m) * SDF;
+    const w = x1 - x0, h = y1 - y0; let a = new Float32Array(w * h), b = new Float32Array(w * h);
+    for (const k of cells) { const cx = (k % world.W) * SDF - x0, cy = Math.floor(k / world.W) * SDF - y0; for (let j = 0; j < SDF; j++) for (let i = 0; i < SDF; i++) a[(cy + j) * w + cx + i] = 1; }
+    const r = 4, box = (s, d, n, len, st, sk) => { for (let q = 0; q < n; q++) { let v = 0; const o = q * sk; for (let i = -r; i <= r; i++) v += s[o + clamp(i, 0, len - 1) * st]; for (let i = 0; i < len; i++) { d[o + i * st] = v / (2 * r + 1); v += s[o + Math.min(len - 1, i + r + 1) * st] - s[o + Math.max(0, i - r) * st]; } } };
+    for (let t = 0; t < 2; t++) { box(a, b, h, w, 1, w); box(b, a, w, h, w, 1); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (y0 + j) * W + x0 + i, d = (0.42 - a[j * w + i]) * world.cell * 3.2; if (a[j * w + i] > 0.001 && d < sdf[k]) sdf[k] = d; }
+}
+function upload(waterToo) {
+    const n = world.n, a = imgA.data, b = imgB.data, c = imgC.data;
+    for (let k = 0, o = 0; k < n; k++, o += 4) {
+        const v = world.elev[k] * 255, hi = Math.floor(v); a[o] = hi; a[o + 1] = Math.floor((v - hi) * 255);
+        b[o] = world.sand[k] * 255; b[o + 1] = world.rock[k] * 255; b[o + 2] = world.wood[k] * 255;
+        c[o] = world.fert[k] * 255; c[o + 1] = world.stone[k] * 255; c[o + 2] = world.moist[k] * 255;
+    }
+    // fertility is zero under water: keep the bank's value there, so the river edge doesn't look barren
+    for (let k = 0, o = 0; k < n; k++, o += 4) if (world.water[k]) { let m = 0; for (const q of [k - 1, k + 1, k - world.W, k + world.W]) if (q >= 0 && q < n && !world.water[q]) m = Math.max(m, world.fert[q]); c[o] = m * 255; }
+    texA.context.putImageData(imgA, 0, 0); texA.refresh(); texB.context.putImageData(imgB, 0, 0); texB.refresh(); texC.context.putImageData(imgC, 0, 0); texC.refresh();
+    if (waterToo) {
+        sdf.fill(9);
+        for (const l of world.lines) { if (l.cells) splatCells(l.cells); for (let i = 0; i < l.pts.length; i++) splat(l.pts[i], l.pts[Math.min(i + 1, l.pts.length - 1)]); }
+        paintWater();
+    }
+    placeIcons();
+}
+function paintWater() { const s = imgS.data; for (let k = 0, o = 0; k < sdf.length; k++, o += 4) s[o] = clamp(sdf[k] + 0.5, 0, 1) * 255; texS.context.putImageData(imgS, 0, 0); texS.refresh(); }
+
+// ---- Icons: flat shapes drawn by code ----
+const ICON = 128;                     // icon pixels per km
+function drawIcons() {
+    const tex = scene.textures.createCanvas('icons', 1024, 512), g = tex.context, frames = {};
+    let cx = 4, cy = 4, rowH = 0;
+    const put = (name, wKm, hKm, fn) => { const w = Math.ceil(wKm * ICON), h = Math.ceil(hKm * ICON); if (cx + w + 4 > 1024) { cx = 4; cy += rowH + 4; rowH = 0; } g.save(); g.translate(cx, cy); fn(w, h); g.restore(); tex.add(name, 0, cx, cy, w, h); frames[name] = { w, h }; cx += w + 4; rowH = Math.max(rowH, h); };
+    const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+    const tree = (a, b) => (w, h) => { g.fillStyle = '#6b4f35'; g.fillRect(w * .45, h * .6, w * .1, h * .38); g.fillStyle = a; g.beginPath(); g.ellipse(w / 2, h * .4, w * .42, h * .38, 0, 0, 7); g.fill(); g.save(); g.beginPath(); g.rect(w * .54, 0, w, h); g.clip(); g.fillStyle = b; g.beginPath(); g.ellipse(w / 2, h * .4, w * .42, h * .38, 0, 0, 7); g.fill(); g.restore(); };
+    put('tree1', .46, .56, tree('#4d8a48', '#3e763c')); put('tree2', .40, .50, tree('#5b9850', '#4a8543'));
+    put('fir', .42, .68, (w, h) => { g.fillStyle = '#6b4f35'; g.fillRect(w * .44, h * .8, w * .12, h * .18); for (const [t, bt, s] of [[.02, .46, .30], [.22, .66, .39], [.42, .86, .46]]) { poly([[w / 2, h * t], [w * (.5 - s), h * bt], [w / 2, h * bt]], '#3f7a58'); poly([[w / 2, h * t], [w * (.5 + s), h * bt], [w / 2, h * bt]], '#30644a'); } });
+    put('hill', 1.5, .62, (w, h) => { g.fillStyle = '#b9b36f'; g.beginPath(); g.ellipse(w * .5, h, w * .47, h * .92, 0, Math.PI, 0); g.fill(); g.save(); g.beginPath(); g.moveTo(w * .56, 0); g.quadraticCurveTo(w * .62, h * .5, w * .52, h); g.lineTo(w, h); g.lineTo(w, 0); g.clip(); g.fillStyle = '#a39c5c'; g.beginPath(); g.ellipse(w * .5, h, w * .47, h * .92, 0, Math.PI, 0); g.fill(); g.restore(); });
+    const mount = snow => (w, h) => { poly([[w * .5, h * .03], [w * .02, h], [w * .56, h]], '#a89a8b'); poly([[w * .5, h * .03], [w * .98, h], [w * .56, h], [w * .47, h * .5]], '#8a7c70'); if (snow) { poly([[w * .5, h * .03], [w * .335, h * .36], [w * .43, h * .33], [w * .485, h * .42]], '#ffffff'); poly([[w * .5, h * .03], [w * .665, h * .36], [w * .57, h * .32], [w * .485, h * .42]], '#dfe6ea'); } };
+    put('mount', 1.7, 1.25, mount(false)); put('peak', 2.2, 1.75, mount(true));
+    put('dune', 1.3, .42, (w, h) => { g.fillStyle = '#d9b26c'; g.beginPath(); g.moveTo(0, h); g.quadraticCurveTo(w * .28, h * .05, w * .5, h * .12); g.quadraticCurveTo(w * .62, h * .6, w * .98, h); g.fill(); g.fillStyle = '#c49a55'; g.beginPath(); g.moveTo(w * .5, h * .12); g.quadraticCurveTo(w * .62, h * .6, w * .98, h); g.lineTo(w * .4, h); g.quadraticCurveTo(w * .56, h * .6, w * .5, h * .12); g.fill(); });
+    put('stone', .8, .52, (w, h) => { poly([[w * .06, h * .98], [w * .02, h * .62], [w * .2, h * .3], [w * .44, h * .36], [w * .52, h * .98]], '#8f8a88'); poly([[w * .44, h * .36], [w * .52, h * .98], [w * .3, h * .98], [w * .27, h * .56]], '#75706f'); poly([[w * .46, h * .98], [w * .42, h * .42], [w * .62, h * .05], [w * .86, h * .22], [w * .98, h * .98]], '#a5a09d'); poly([[w * .86, h * .22], [w * .98, h * .98], [w * .7, h * .98], [w * .68, h * .4]], '#85807e'); });
+    tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.LINEAR); return frames;
+}
+let frames;
+function makeIcons() {
+    frames = drawIcons(); const rnd = MapCore.rng(4242), K = ICON / PX;
+    low = scene.make.blitter({ key: 'icons', add: false }); high = scene.make.blitter({ key: 'icons', add: false });
+    scene.add.container(0, 0, [low, high]).setScale(1 / K);   // a Blitter ignores its own scale, a container's scale counts
+    const spots = (step, jit) => { const o = []; for (let y = step / 2; y < world.hKm; y += step) for (let x = step / 2; x < world.wKm; x += step) { const px = x + (rnd() - .5) * step * jit, py = y + (rnd() - .5) * step * jit; if (px > .2 && py > .4 && px < world.wKm - .2 && py < world.hKm - .05) o.push([px, py, rnd(), rnd()]); } return o.sort((a, b) => a[1] - b[1]); };
+    for (const p of spots(1.55, .75)) relief.push({ p, b: low.create(0, 0, 'hill') });
+    for (const p of spots(.44, .95)) trees.push({ p, b: high.create(0, 0, 'tree1') });
+}
+function waterAt(x, y) { const u = world.cell / SDF; return sdf[clamp(Math.floor(y / u), 0, world.H * SDF - 1) * world.W * SDF + clamp(Math.floor(x / u), 0, world.W * SDF - 1)]; }
+function placeIcons() {
+    const K = ICON, a = view === 0 ? 1 : view === 1 ? .28 : .55;
+    for (const o of relief) {
+        const [x, y, t, v] = o.p, k = world.idx(x, y), h = world.elev[k]; let f = null;
+        if (waterAt(x, y) > .55) {
+            const st = world.stone[k] > .3; if (st && (view === 2 ? t < .75 : v < .28 || world.stoneSet[k] > 0)) f = 'stone'; else if (h > .66) f = 'peak'; else if (h > .47) f = 'mount';
+            else if (h > .25 && t < .62 && world.wood[k] < .4) f = 'hill'; else if (world.sand[k] > .6 && world.moist[k] < .34 && t < .42) f = 'dune';
+        }
+        if (view === 2 && f !== 'stone') f = null;
+        o.b.visible = !!f; if (f) { o.b.setFrame(f); o.b.x = x * K - frames[f].w / 2; o.b.y = y * K - frames[f].h; o.b.alpha = f === 'stone' && view === 2 ? 1 : a; }
+    }
+    for (const o of trees) {
+        const [x, y, t, v] = o.p, k = world.idx(x, y), w = world.wood[k], ok = w > .16 + t * .74 && waterAt(x, y) > .16 && world.elev[k] < .70;
+        o.b.visible = ok; if (ok) { const f = world.elev[k] > .34 ? 'fir' : v < .5 ? 'tree1' : 'tree2'; o.b.setFrame(f); o.b.x = x * K - frames[f].w / 2; o.b.y = y * K - frames[f].h; o.b.alpha = a; }
+    }
+}
+
+// ---- Edits ----
+function snapshot() { undoStack.push(world.saveEdits()); if (undoStack.length > 30) undoStack.shift(); }
+function undo() { stopDemo(); const s = undoStack.pop(); if (!s) return; world.loadEdits(s); syncSets(); upload(true); note(); }
+// the retouches stay in this browser only: it's a test, the real tool will save files in the project folder
+const KEY = 'prova-mappa-1', LAYERS = [['dElev', 0], ['soilSet', SOIL.NONE], ['woodSet', -1], ['stoneSet', -1]];
+function pack() { const o = { s: world.settings, w: world.drawnWater.map(l => [+l.r.toFixed(4), l.lake ? 1 : 0, l.pts.map(p => [+p[0].toFixed(4), +p[1].toFixed(4)])]) }; for (const [n, none] of LAYERS) { const a = world[n], r = []; for (let k = 0; k < a.length; k++) if (a[k] !== none) r.push(k, +a[k].toFixed(5)); o[n] = r; } return o; }
+function unpack(o) { world.clearEdits(); for (const [n] of LAYERS) for (let i = 0; i < o[n].length; i += 2) world[n][o[n][i]] = o[n][i + 1]; world.drawnWater = o.w.map(l => ({ r: l[0], lake: !!l[1], pts: l[2] })); Object.assign(world.settings, o.s); world.generateBase(); world.recompute(); }
+let saving = 0; function keep() { clearTimeout(saving); saving = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* the page works without it */ } }, 700); }
+function note() { keep(); const t = world.time; $('ms').textContent = 'Ultimo ricalcolo: ' + Math.max(1, Math.round(t.total)) + ' millesimi di secondo'; }
+let stroke = null, demo = null;
+function beginStroke(x, y) {
+    snapshot(); stroke = { x, y };
+    if (tool === 'river' || tool === 'lake') { stroke.line = { lake: tool === 'lake', r: tool === 'lake' ? radius * .6 : clamp(radius * .09, .07, .26), pts: [[x, y]] }; world.drawnWater.push(stroke.line); }
+    paint(x, y);
+}
+function paint(x, y, power = 1) {
+    const R = radius;
+    if (stroke.line) {
+        const p = stroke.line.pts, q = p[p.length - 1], d = Math.hypot(x - q[0], y - q[1]);
+        if (d >= .22) { const m = [q[0] + (x - q[0]) * .75, q[1] + (y - q[1]) * .75]; p.push(m); splat([q[0], q[1], stroke.line.r], [m[0], m[1], stroke.line.r]); } else if (p.length === 1) splat([x, y, stroke.line.r], [x, y, stroke.line.r]);
+        world.genLines = world.genLines || []; world.recompute(true); paintWater(); upload(false);
+    } else {
+        const d = Math.hypot(x - stroke.x, y - stroke.y), n = Math.max(1, Math.ceil(d / (R * .4)));
+        for (let s = 1; s <= n; s++) {
+            const px = stroke.x + (x - stroke.x) * s / n, py = stroke.y + (y - stroke.y) * s / n;
+            const soft = q => (1 - q * q) * (1 - q * q);
+            if (tool === 'up') world.brush(px, py, R, (k, q) => { world.dElev[k] = clamp(world.dElev[k] + .016 * power * soft(q), -.9, .9); });
+            if (tool === 'down') world.brush(px, py, R, (k, q) => { world.dElev[k] = clamp(world.dElev[k] - .016 * power * soft(q), -.9, .9); });
+            if (tool === 'good') world.brush(px, py, R, k => { world.soilSet[k] = SOIL.FERTILE; });
+            if (tool === 'sand') world.brush(px, py, R, k => { world.soilSet[k] = SOIL.SAND; });
+            if (tool === 'rock') world.brush(px, py, R, k => { world.soilSet[k] = SOIL.ROCK; });
+            if (tool === 'wood') world.brush(px, py, R, (k, q) => { world.woodSet[k] = Math.max(world.woodSet[k], .95 - .45 * q * q); });
+            if (tool === 'cut') world.brush(px, py, R, k => { world.woodSet[k] = 0; });
+            if (tool === 'stone') world.brush(px, py, R, (k, q) => { world.stoneSet[k] = Math.max(world.stoneSet[k], .95 - .4 * q * q); });
+            if (tool === 'erase') { world.brush(px, py, R, k => { world.dElev[k] = 0; world.soilSet[k] = SOIL.NONE; world.woodSet[k] = -1; world.stoneSet[k] = -1; }); world.drawnWater = world.drawnWater.filter(l => !l.pts.some(p => Math.hypot(p[0] - px, p[1] - py) < R)); }
+        }
+        stroke.x = x; stroke.y = y;
+        if (tool === 'erase') { world.recompute(); upload(true); }                       // rubbing out a river changes the water at once
+        else { if (tool === 'up' || tool === 'down') { world.applyHeights(); stroke.relief = true; } world.recompute(true); upload(false); }
+    }
+    note();
+}
+function endStroke() { if (!stroke) return; const wasLine = stroke.line || stroke.relief; stroke = null; if (wasLine) {   // rivers find their new way when the button goes up
+     world.recompute(); upload(true); note(); } }
+
+// ---- What you read under the mouse ----
+const word = (v, a) => a[v < .10 ? 0 : v < .30 ? 1 : v < .52 ? 2 : v < .74 ? 3 : 4];
+function describe(x, y) {
+    if (x < 0 || y < 0 || x > world.wKm || y > world.hKm) return '';
+    const k = world.idx(x, y), h = world.elev[k], m = Math.round(h * 1600 / 10) * 10, s = waterAt(x, y);
+    if (s < 0) return '<b>' + (world.water[k] === 2 ? 'Lago' : 'Fiume') + '</b>';
+    const kind = h > .66 ? 'Alta montagna' : h > .47 ? 'Montagna' : h > .275 ? 'Collina' : world.sand[k] > .5 ? (world.moist[k] > .42 ? 'Riva fertile nel deserto' : 'Deserto') : world.wood[k] > .4 ? 'Bosco' : 'Pianura';
+    const why = []; const d = world.dist[k];
+    if (d < 2.2) why.push('acqua a ' + d.toFixed(1).replace('.', ',') + ' km'); else why.push('acqua lontana');
+    if (world.soil[k] === SOIL.FERTILE) why.push('terra buona'); if (world.soil[k] === SOIL.SAND) why.push('sabbia'); if (world.soil[k] === SOIL.ROCK) why.push('roccia'); if (world.slope[k] > .12) why.push('pendio ripido'); if (h > .4) why.push('quota alta');
+    const q = v => v < .16 ? 'nessuna' : v < .45 ? 'poca' : v < .72 ? 'media' : 'molta';
+    return '<b>' + kind + '</b>, ' + m + ' m<br>Fertilità ' + word(world.fert[k], ['quasi nulla', 'bassa', 'media', 'buona', 'alta']) + '<div>' + why.join(', ') + '</div>Legna: ' + q(world.wood[k]) + '. Pietra: ' + q(world.stone[k]);
+}
+
+// ---- Page controls ----
+const S = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+const TOOLS = [['move', 'Sposta', S('<path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>')],
+    ['up', 'Alza', S('<path d="m3 19 6-11 4 6 2-3 6 8z"/><path d="M18 3v5M15.500 5.500 18 3l2.500 2.500"/>')], ['down', 'Abbassa', S('<path d="M3 9c4 0 5 9 9 9s5-9 9-9"/><path d="M12 3v7M9.500 7.500 12 10l2.500-2.500"/>')],
+    ['river', 'Fiume', S('<path d="M7 3c0 5 9 5 9 9s-9 4-9 9"/>')], ['lake', 'Lago', S('<ellipse cx="12" cy="13" rx="9" ry="5.500"/><path d="M8 13h5"/>')],
+    ['good', 'Terra', S('<path d="M12 21v-9M12 12C7 12 5 9 5 5c5 0 7 3 7 7zM12 14c4 0 6-2 6-6-4 0-6 2-6 6z"/>')], ['sand', 'Sabbia', S('<path d="M2 18c4-7 7-9 10-9 2 4 5 7 10 9z"/>')], ['rock', 'Roccia', S('<path d="m4 19 2-9 6-5 6 4 2 10z"/>')],
+    ['wood', 'Bosco', S('<path d="M12 21v-5M12 3 6 11h3l-4 5h14l-4-5h3z"/>')], ['cut', 'Taglia', S('<path d="M7 20h10M9 20v-5h6v5"/><path d="m5 5 14 6M19 5 5 11"/>')], ['stone', 'Pietra', S('<path d="m3 19 2-6 4-2 3 8zM11 19l2-10 5 1 3 9z"/>')], ['erase', 'Gomma', S('<path d="m4 15 9-10 7 6-8 9H8z"/><path d="M9 9.500 16 16"/>')]];
+TOOLS.push(['undo', 'Annulla', S('<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10H9"/>')]);
+const HELP = { move: 'Sposta la mappa. Con la rotella si ingrandisce', up: 'Alza il terreno: tieni premuto', down: 'Abbassa il terreno: tieni premuto', river: 'Disegna un fiume', lake: 'Disegna un lago', good: 'Stende terra buona', sand: 'Stende sabbia', rock: 'Stende roccia', wood: 'Pianta un bosco', cut: 'Toglie il bosco', stone: 'Mette pietra da raccogliere', erase: 'Toglie i tuoi ritocchi e riporta la mappa di partenza', undo: 'Annulla l\'ultimo ritocco (Ctrl+Z)' };
+$('btns').innerHTML = TOOLS.map(t => `<button data-t="${t[0]}" title="${HELP[t[0]]}" aria-pressed="${t[0] === tool}">${t[2]}<span>${t[1]}</span></button>`).join('');
+function setTool(t) { tool = t; document.querySelectorAll('#btns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); $('game').style.cursor = t === 'move' ? 'grab' : 'crosshair'; }
+$('btns').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t === 'undo') undo(); else setTool(b.dataset.t); });
+const VIEWS = ['Mappa', 'Fertilità', 'Materiali'];
+const LEG = [[['#a7c36f', 'prato'], ['#edcf90', 'deserto'], ['#6f9e5d', 'bosco'], ['#bcb09f', 'roccia'], ['#66b0d1', 'acqua']], [['#eadbb4', 'quasi nulla'], ['#d5cf82', 'bassa'], ['#a7c466', 'media'], ['#6ba74d', 'buona'], ['#377d3a', 'alta']], [['#c0d19e', 'poca legna'], ['#53824a', 'molta legna'], ['#ccb9b0', 'poca pietra'], ['#a38b82', 'molta pietra']]];
+$('views').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}" aria-pressed="${i === 0}">${v}</button>`).join('');
+function setView(v) { view = v; document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v)); $('legend').innerHTML = LEG[v].map(l => `<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join(''); if (scene) placeIcons(); }
+$('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(+b.dataset.v); });
+const SETS = [['relief', 'Montagne'], ['rivers', 'Fiumi'], ['rain', 'Pioggia'], ['woods', 'Boschi']];
+$('sets').innerHTML = SETS.map(s => `<label for="s-${s[0]}">${s[1]}<input id="s-${s[0]}" type="range" min="0" max="1" step="0.02"></label>`).join('');
+function syncSets() { for (const s of SETS) $('s-' + s[0]).value = world.settings[s[0]]; }
+let setOpen = false;
+for (const s of SETS) { const el = $('s-' + s[0]); el.addEventListener('input', () => { if (!setOpen) { snapshot(); setOpen = true; } world.settings[s[0]] = +el.value; if (s[0] === 'relief' || s[0] === 'rain') world.generateBase(); world.recompute(); upload(true); note(); }); el.addEventListener('change', () => { setOpen = false; }); }
+$('size').addEventListener('input', e => { radius = +e.target.value; $('sizeval').textContent = (radius * 2).toFixed(1).replace('.', ',').replace(',0', '') + ' km'; });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
+$('grid').addEventListener('change', e => { showGrid = e.target.checked ? 1 : 0; });
+$('regen').addEventListener('click', () => { stopDemo(); snapshot(); world.clearEdits(); world.settings.seed = 1 + Math.floor(Math.random() * 9999); world.generateBase(); world.recompute(); upload(true); note(); fit(true); });
+
+// the example Davide gave: a river in the middle of the desert
+function desertPath() {
+    let sx = 0, sy = 0, n = 0; for (let k = 0; k < world.n; k++) if (world.sand[k] > .8 && world.dist[k] > 1.2) { sx += k % world.W; sy += Math.floor(k / world.W); n++; }
+    if (n < 200) return null; let cx = (sx / n + .5) * world.cell, cy = (sy / n + .5) * world.cell, best = null;
+    for (let a = 0; a < 18; a++) for (const off of [-3, 0, 3]) { const t = a * Math.PI / 18, ux = Math.cos(t), uy = Math.sin(t); let len = 0; for (let s = -14; s <= 14; s += .5) { const x = cx - uy * off + ux * s, y = cy + ux * off + uy * s; if (x < 1 || y < 1 || x > world.wKm - 1 || y > world.hKm - 1) continue; const k = world.idx(x, y); if (world.sand[k] > .7 && world.dist[k] > 1.4) len++; } if (!best || len > best.len) best = { len, ux, uy, x: cx - uy * off, y: cy + ux * off }; }
+    const pts = []; for (let s = -8; s <= 8; s += .3) pts.push([best.x + best.ux * s - best.uy * Math.sin(s * .75) * 1.0, best.y + best.uy * s + best.ux * Math.sin(s * .75) * 1.0]);
+    let run = [], long = [];                                 // the longest dry stretch, ending in the water it meets
+    for (const p of pts) { if (p[0] < .5 || p[1] < .5 || p[0] > world.wKm - .5 || p[1] > world.hKm - .5) { run = []; continue; } const wet = waterAt(p[0], p[1]) < 0; if (wet && run.length) { run.push(p); if (run.length > long.length) long = run; run = [p]; } else if (!wet) run.push(p); if (run.length > long.length) long = run.slice(); }
+    if (waterAt(long[0][0], long[0][1]) < 0) long.reverse();
+    if (waterAt(...long[long.length - 1]) < 0) long.pop();        // it stops at the bank: the old river comes to meet it
+    return long;
+}
+$('demo').addEventListener('click', () => {
+    if (demo) return;
+    const pts = desertPath(); if (!pts) { $('ms').textContent = 'Qui il deserto è troppo piccolo: genera un\'altra mappa.'; return; }
+    const cam = scene.cameras.main, mid = pts[Math.floor(pts.length / 2)], [padL, padR] = pads(), z = Math.min(cam.width - padL - padR, cam.height * 1.25) / (20 * PX);
+    cam.pan(mid[0] * PX - (padL - padR) / 2 / z, mid[1] * PX, 500, 'Sine.easeInOut'); cam.zoomTo(z, 500, 'Sine.easeInOut'); setView(1);
+    $('demo').disabled = true; demo = { pts, i: 0, t: -650 / 28, old: [tool, radius] };       // starts when the view has settled
+});
+function runDemo(delta) {                                // draws a stretch per frame, at the same pace on a fast or slow computer
+    demo.t += Math.min(delta, 90) / 28; if (demo.t < 0) return;
+    if (!stroke) { tool = 'river'; radius = 2; beginStroke(...demo.pts[0]); stroke.auto = true; }
+    const i = Math.min(demo.pts.length - 1, Math.floor(demo.t)); if (i > demo.i) { demo.i = i; paint(...demo.pts[i]); }
+    if (i === demo.pts.length - 1) stopDemo();
+}
+function stopDemo() { if (!demo) return; const old = demo.old; demo = null; if (stroke) endStroke(); radius = old[1]; setTool(old[0]); $('demo').disabled = false; }
+
+// ---- Phaser scene ----
+const narrow = () => innerWidth <= 900;
+const pads = () => (narrow() ? [8, 8] : [160, 268]).map(v => v * dpr);
+function fit(slow) {
+    const cam = scene.cameras.main, [padL, padR] = pads(), padT = (narrow() ? $('side').offsetHeight + 16 : 12) * dpr, padB = (narrow() ? $('tools').offsetHeight + 16 : 12) * dpr;
+    const w = cam.width - padL - padR, h = Math.max(120, cam.height - padT - padB), z = Math.min(w / (world.wKm * PX), h / (world.hKm * PX));
+    const x = world.wKm * PX / 2 - (padL - padR) / 2 / z, y = world.hKm * PX / 2 - (padT - padB) / 2 / z;
+    if (slow) { cam.pan(x, y, 350, 'Sine.easeInOut'); cam.zoomTo(z, 350, 'Sine.easeInOut'); } else { cam.setZoom(z); cam.centerOn(x, y); }
+}
+function zoomAt(px, py, k) {                           // the point under the pointer stays where it is
+    const cam = scene.cameras.main, a = cam.getWorldPoint(px, py); cam.setZoom(clamp(cam.zoom * k, .2 * dpr, 6 * dpr)); cam.preRender();
+    const b = cam.getWorldPoint(px, py); cam.scrollX += a.x - b.x; cam.scrollY += a.y - b.y;
+}
+$('zin').addEventListener('click', () => zoomAt(scene.cameras.main.width / 2, scene.cameras.main.height / 2, 1.4));
+$('zout').addEventListener('click', () => zoomAt(scene.cameras.main.width / 2, scene.cameras.main.height / 2, 1 / 1.4));
+$('zall').addEventListener('click', () => fit(true));
+function create() {
+    scene = this; if (this.renderer.type !== Phaser.WEBGL) { $('err').style.display = 'grid'; return; }
+    if (!window.__makeWorld) try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) unpack(o); } catch (e) { world.clearEdits(); world.generateBase(); world.recompute(); }
+    makeTextures();
+    const w = world.wKm * PX, h = world.hKm * PX;
+    shader = this.add.shader({ name: 'Terrain', fragmentSource: FRAG, initialUniforms: { uA: 0, uB: 1, uC: 2, uS: 3 },
+        setupUniforms: set => { set('uGrid', [world.W, world.H]); set('uCell', world.cell); set('uView', view); set('uKmPx', 1 / (PX * this.cameras.main.zoom)); set('uShow', showGrid); } }, w / 2, h / 2, w, h, ['A', 'B', 'C', 'S']);
+    makeIcons(); ring = this.add.graphics();
+    upload(true); setView(0); syncSets(); note(); fit();
+    this.input.mouse.disableContextMenu();
+    let drag = null, pinch = null; this.input.addPointer(1);
+    const tipAt = p => { const w0 = this.cameras.main.getWorldPoint(p.x, p.y), txt = p.event.target.tagName === 'CANVAS' ? describe(w0.x / PX, w0.y / PX) : '', tip = $('tip'), e = p.event.changedTouches ? p.event.changedTouches[0] : p.event; tip.innerHTML = txt; tip.style.display = txt ? 'block' : 'none'; tip.style.left = clamp(e.clientX + 18, 8, Math.max(8, innerWidth - 272)) + 'px'; tip.style.top = Math.min(innerHeight - 130, e.clientY + 18) + 'px'; };
+    this.input.on('pointerdown', p => {
+        if (p.event.target.tagName !== 'CANVAS' || (stroke && stroke.auto)) return;
+        const q1 = this.input.pointer1, q2 = this.input.pointer2; if (q1.isDown && q2.isDown) { if (stroke) { stroke = null; undo(); } drag = null; pinch = Math.hypot(q1.x - q2.x, q1.y - q2.y); return; }
+        if (tool === 'move' || p.rightButtonDown() || p.middleButtonDown()) { drag = { x: p.x, y: p.y, sx: this.cameras.main.scrollX, sy: this.cameras.main.scrollY }; $('game').style.cursor = 'grabbing'; }
+        else beginStroke(p.worldX / PX, p.worldY / PX);
+    });
+    this.input.on('pointermove', p => {
+        const cam = this.cameras.main, q1 = this.input.pointer1, q2 = this.input.pointer2;
+        if (pinch && q1.isDown && q2.isDown) { const d = Math.hypot(q1.x - q2.x, q1.y - q2.y); zoomAt((q1.x + q2.x) / 2, (q1.y + q2.y) / 2, d / pinch); pinch = d; return; }
+        if (drag) { cam.setScroll(drag.sx - (p.x - drag.x) / cam.zoom, drag.sy - (p.y - drag.y) / cam.zoom); $('tip').style.display = 'none'; return; }
+        const w0 = cam.getWorldPoint(p.x, p.y);
+        if (stroke && !stroke.auto) stroke.to = [w0.x / PX, w0.y / PX];
+        tipAt(p);
+    });
+    const up = p => { const tap = drag && Math.hypot(p.x - drag.x, p.y - drag.y) < 6; drag = null; pinch = null; setTool(tool); if (tap) tipAt(p); if (stroke && !stroke.auto) endStroke(); };
+    this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
+    this.input.on('wheel', (p, o, dx, dy) => zoomAt(p.x, p.y, Math.pow(1.0014, -dy)));
+    $('game').addEventListener('mouseleave', () => { $('tip').style.display = 'none'; });
+    $('wait').remove(); window.__ready = true;
+}
+function update(time, delta) {
+    if (demo) runDemo(delta);
+    if (stroke && !stroke.auto) {                      // one pass per frame; raising and lowering go on while the button is down
+        const hold = tool === 'up' || tool === 'down', to = stroke.to || (hold ? [stroke.x, stroke.y] : null); stroke.to = null;
+        if (to) paint(to[0], to[1], hold ? Math.min(3, delta / 33) : 1);
+    }
+    const km = 120 / (PX * this.cameras.main.zoom / dpr), nice = [0.5, 1, 2, 5, 10, 20].reduce((a, v) => v <= km ? v : a, 0.5), wide = nice * PX * this.cameras.main.zoom / dpr;
+    if (update.last !== wide) { update.last = wide; $('scale').querySelector('span').textContent = String(nice).replace('.', ',') + ' km'; $('scale').querySelector('i').style.width = wide + 'px'; }
+    if (!ring) return; ring.clear(); const p = this.input.activePointer, cam = this.cameras.main; if (tool === 'move' || !p) return;
+    const w = cam.getWorldPoint(p.x, p.y), r = (tool === 'river' ? clamp(radius * .09, .07, .26) + .1 : tool === 'lake' ? radius * .6 : radius) * PX;
+    ring.lineStyle(3 * dpr / cam.zoom, 0x1d2b26, .55); ring.strokeCircle(w.x, w.y, r); ring.lineStyle(1.5 * dpr / cam.zoom, 0xffffff, 1); ring.strokeCircle(w.x, w.y, r);
+}
+const game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', backgroundColor: '#24413c', banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.NONE, width: Math.round(innerWidth * dpr), height: Math.round(innerHeight * dpr), zoom: 1 / dpr }, scene: { create, update } });
+if (!narrow()) $('more').open = true;
+$('more').addEventListener('toggle', () => { if (scene && narrow()) fit(true); });
+addEventListener('resize', () => { game.scale.resize(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)); fit(); });
+window.__app = { get world() { return world; }, set world(w) { world = w; }, upload, setView, fit, desertPath, beginStroke, paint, endStroke, setTool, get scene() { return scene; }, PX, describe, set radius(r) { radius = r; }, set grid(g) { showGrid = g; } };
+}
+</script>
+</body>
+</html>

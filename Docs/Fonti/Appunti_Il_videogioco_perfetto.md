@@ -162,3 +162,25 @@ Precisazioni dello stesso giorno:
 * Perché spostarsi: "dobbiamo far si che il cibo della zona si consumi, o facendo sì che la tribù cresce oltre quanto può reggersi (anche per il suo scarso livello di capacità di raccolta magari, che rende terreni molto fertili non così sfruttabili, o per eventi climatici o le stagioni)"
 * Eredi: "dobbiamo avere un sistema di famiglie già nella release 2"
 * Tempo: "La velocità di gioco la possiamo cambiare, possiamo anche fare diverse fasi con diverse velocità, possiamo adattarci come vogliamo"
+
+---
+
+## Aggiunte del 24/12/2026
+
+Dalla chat della fase 4 (motore e planning dello Sprint 2), con le parole di Davide. Le decisioni che ne sono uscite sono in `Docs/DECISIONI.md`.
+
+Mappa e strumento:
+
+* Aspetto: "Colori e icone anche 2d e piatte ma che rendano facilmente riconoscibile altitudine, tipo di terreno, cosa c'è sopra e le info necessarie (quanto è fertile, quanto materiale contiene ecc.)"
+* Strumento: "io ho bisogno di un tool poi per modificarla se voglio, capito, facendo si che poi automaticamente rispetti le regole che daremo noi (cioè se creo un fiume in mezzo a un deserto, questo comunque aumenterà la fertilità intorno a sé)"
+
+Regole dei terreni, da definire con il Designer:
+
+* "dovremo definire le regole dei terreni e di come interagiscono tra di loro (alberi fino a un certo punto, acqua che occupa depressioni se le crei ecc.)"
+* "quando riduco la fertilità di un terreno non per forza diventa deserto, ma magari un bosco che andrà a morire, una pianura con solo erba vuota, una tundra insomma, ecc."
+* "estrarre i tipi di terreno che si hanno in civ e li userei come tipologie base + appunto quello che serve a noi (fertilità, legna e roccia e pietra che si trovano sulle montagne ma non solo, con il designer definiremo le regole per esempio fino a che altezza posso mettere gli alberi, se posso metterli sulla roccia e così via)"
+* Durante la partita: "dipende da come man mano cambiano le statistiche: se taglio gli alberi, questi scompaiono, se prendo la roccia questa si riduce, man mano che la fertilità si riduce il terreno scala e poi si riprende (anche sulla basse delle celle vicine, ma non so se è già in questa fase come regola)"
+
+Raccolta per zone (Sprint 3):
+
+* "va capito poi come si trasforma la distinzione tra lavoratori locali e spedizione (se cambia qualcosa)"
