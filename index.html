@@ -3,94 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dinastia - Prototype</title>
-    <link rel="stylesheet" href="css/style.css">
-    <!-- Load Phaser 3 from CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <title>Dinastia - Map editor</title>
+    <link rel="stylesheet" href="css/map.css">
 </head>
 <body>
-    <!-- The game canvas will be created here automatically by Phaser -->
-    <script src="js/config.js"></script>
-    <script src="js/world.js"></script>
-    <script src="js/units.js"></script>
-    <script src="js/resources.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/time.js"></script>
-    <script src="js/main.js"></script>
+    <!-- Map editor. Today's game is in game.html -->
+    <div id="wait">Preparing the map…</div>
+    <div id="game" aria-label="Map"></div>
+    <div id="scale"><span></span><i></i></div>
+    <div id="hint"><b>Right button</b>: move the map &nbsp;·&nbsp; <b>Wheel</b>: zoom &nbsp;·&nbsp; <b>Ctrl+Z</b>: undo</div>
+    <div id="message" role="status"></div>
 
-        <!-- Debug Panel (hidden by default) -->
-    <button id="debug-toggle" style="position:absolute; top:10px; right:10px; z-index:1000;">Debug</button>
-   <div id="debug-panel" style="display:none; position:absolute; top:40px; right:10px; width:360px; background:#222; color:#fff; padding:10px; border:1px solid #555; font-size:11px; z-index:999; max-height:80%; overflow-y:auto; overflow-x:hidden;">
-        <h3>Game Config</h3>
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Day cycle</h4>
-        <label title="Real seconds per in-game day.">Day Length (real s/day): <input type="number" id="cfg-dayLengthSeconds" step="0.5"></label><br>
-        <label title="Base food consumed per person per day.">Food/Person/Day (food/person/day): <input type="number" id="cfg-foodConsumptionPerPersonPerDay" step="0.001"></label><br>
+    <!-- Brushes -->
+    <nav id="tools" class="panel" aria-label="Brushes">
+        <h1>Map editor <small>60 × 40 km</small></h1>
+        <div id="btns"></div>
+        <div id="brush">
+            <div><label for="size">Size <span id="size-value"></span></label><input id="size" type="range" title="Width of the brush"></div>
+            <div id="intensity-row" hidden><label for="intensity">Intensity <span id="intensity-value"></span></label><input id="intensity" type="range" title="Raise and Lower: metres per second at the centre. Forest and Stone: amount at the centre"></div>
+        </div>
+    </nav>
 
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Expedition area &amp; cell choice</h4>
-        <label title="Expedition gathering area radius, in hours of walking (radius in km = walking speed * hours).">Area Radius (walking hours): <input type="number" id="cfg-areaRadiusHours" step="0.05"></label><br>
-        <label title="Seconds between cell evaluations.">Cell Eval Interval (s): <input type="number" id="cfg-cellEvaluationInterval" step="0.1"></label><br>
-        <label title="Horizon of the cell score: the expected net food per worker per day is compared over this many game hours (walking is paid once, the gain lasts while staying). Shorter horizon: distance weighs more.">Cell Score Horizon (game hours): <input type="number" id="cfg-cellScoreHorizonHours" step="1"></label><br>
-        <label title="Score multiplier to switch cells.">Cell Switch Score Threshold (ratio): <input type="number" id="cfg-cellSwitchScoreThreshold" step="0.05"></label><br>
+    <!-- Views, switches, settings and rules of the map -->
+    <aside id="side" class="panel" aria-label="View, settings and rules">
+        <div id="views" role="group" aria-label="View"></div>
+        <div id="legend"></div>
+        <div id="toggles">
+            <label title="One line every 100 metres of altitude"><input type="checkbox" id="t-contours"> Contour lines</label>
+            <label title="One symbol for each stone deposit"><input type="checkbox" id="t-icons"> Resource icons</label>
+            <label title="More values in the label under the mouse"><input type="checkbox" id="t-details"> Details</label>
+            <label title="The cells the rules work on, 250 metres wide"><input type="checkbox" id="t-grid"> Hidden grid</label>
+        </div>
+        <button id="new-map" class="action" title="Another random map. It removes your retouches, but you can undo it">New map</button>
+        <details id="box-settings"><summary>Map settings</summary><div id="settings"></div></details>
+        <details id="box-rules"><summary>Map rules</summary><div id="rules"></div><button id="reset-rules" class="action quiet" title="Only the rules: settings and retouches stay">Reset rules</button></details>
+        <p id="timing"></p>
+    </aside>
+    <div id="zoom" class="panel" role="group" aria-label="Zoom"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="zoom-all" title="Show the whole map" aria-label="Show the whole map">⤢</button></div>
 
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Expedition movement &amp; provisions</h4>
-        <label title="Consumption multiplier while gathering.">Gathering Cons. Multiplier (multiplier): <input type="number" id="cfg-gatheringConsumptionMultiplier" step="0.1"></label><br>
-        <label title="Inventory slots per worker.">Max Capacity/Worker (units/worker): <input type="number" id="cfg-maxCapacityPerWorker" step="0.5"></label><br>
-        <label title="Rest as a proportion of trip duration.">Rest Multiplier (fraction of trip duration): <input type="number" id="cfg-restMultiplier" step="0.1"></label><br>
-        <label title="Safety margin for provisions.">Safety Multiplier (multiplier): <input type="number" id="cfg-safetyMultiplier" step="0.05"></label><br>
-        <label title="Consumption multiplier while travelling.">Travel Cons. Multiplier (multiplier): <input type="number" id="cfg-travelConsumptionMultiplier" step="0.1"></label><br>
-        <label title="Walking speed in km/h.">Walking Speed (km/h): <input type="number" id="cfg-walkingSpeedKmh" step="0.5"></label><br>
+    <!-- Label under the mouse -->
+    <div id="tip"></div>
+    <div id="no-webgl">The map needs the accelerated graphics of the browser (WebGL), which is not available here.</div>
 
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Gathering</h4>
-        <label title="Food per second per worker at density 1.0.">Base Gather Rate (food/s per worker at density 1): <input type="number" id="cfg-baseGatherRate" step="0.1"></label><br>
-        <label title="Density removed per food gathered.">Density Reduction/Food (density/food): <input type="number" id="cfg-densityReductionPerFood" step="0.00005"></label><br>
-        <label title="Forage regrowth speed r: fraction of the cell cap regained per game day (logistic curve, fastest at half the cap).">Forage Regen Rate (fraction of cap/day): <input type="number" id="cfg-forageRegenRate" step="0.005"></label><br>
-
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Information</h4>
-        <label title="Density step between cell alert levels. Black below the local break-even density, red below +1 step, orange below +2 steps, yellow below +3 steps.">Alert Step (density 0-1): <input type="number" id="cfg-alertStepDensity" step="0.01"></label><br>
-
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Population</h4>
-        <label title="Switch: the tribe grows when the food reserve covers at least the growth reserve days. Off: no births.">Growth (on/off): <input type="checkbox" id="cfg-growthEnabled"></label><br>
-        <label title="Births per day as a fraction of the total population, while the reserve is large enough.">Growth Rate (fraction of pop/day): <input type="number" id="cfg-growthRatePerDay" step="0.005"></label><br>
-        <label title="Days of food reserve (stock / daily need of the total population) needed to grow.">Growth Reserve (days): <input type="number" id="cfg-growthReserveDays" step="0.5"></label><br>
-        <label title="Switch: people without a ration can die, at the settlement and in expeditions with no reserves. Off: nobody dies, the stock stays at 0.">Starvation (on/off): <input type="checkbox" id="cfg-starvationEnabled"></label><br>
-        <label title="Fraction of the unfed people who die per day (settlement: at the end of the day; expeditions: spread over time).">Starvation Death Rate (fraction of unfed/day): <input type="number" id="cfg-starvationDeathRate" step="0.05"></label><br>
-
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Settlement</h4>
-        <label title="Hours of walking for local radius.">Hours Walking Radius (walking hours): <input type="number" id="cfg-hoursWalkingRadius" step="0.1"></label><br>
-        <label title="Settlement area (km²) per person.">Settlement Growth/Person (km²/person): <input type="number" id="cfg-settlementGrowthPerPerson" step="0.0001"></label><br>
-        <label title="Minimum settlement area in km².">Settlement Min Area (km²): <input type="number" id="cfg-settlementMinAreaKm2" step="0.01"></label><br>
-        <label title="Minimum settlement visual radius (px).">Settlement Min Visual Radius (px): <input type="number" id="cfg-settlementMinVisualRadiusPx" step="1"></label><br>
-        <label title="Initial settlement X (pixels). Requires Apply & Reload.">Settlement X (px): <input type="number" id="cfg-settlementX" step="10"></label><br>
-        <label title="Initial settlement Y (pixels). Requires Apply & Reload.">Settlement Y (px): <input type="number" id="cfg-settlementY" step="10"></label><br>
-
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">Starting values</h4>
-        <label title="Workers taken for a new expedition.">Starting Expedition Workers (people): <input type="number" id="cfg-startingExpeditionWorkers" step="1"></label><br>
-        <label title="Initial food stock. Requires Apply & Reload.">Starting Food Stock (food): <input type="number" id="cfg-startingFoodStock" step="1"></label><br>
-        <label title="Initial unassigned population. Requires Apply & Reload.">Starting Unassigned Pop (people): <input type="number" id="cfg-startingUnassignedPopulation" step="1"></label><br>
-
-        <h4 style="margin:10px 0 4px; border-bottom:1px solid #555;">World &amp; grid</h4>
-        <label title="Km between adjacent hex centers. Requires Apply & Reload.">Hex Center Distance (km): <input type="number" id="cfg-hexCenterDistanceKm" step="0.1"></label><br>
-        <label title="Pixels per kilometer. Requires Apply & Reload.">Pixels per Km (px/km): <input type="number" id="cfg-pixelsPerKm" step="1"></label><br>
-        <label title="World height in pixels. Requires Apply & Reload.">World Height (px): <input type="number" id="cfg-worldHeight" step="10"></label><br>
-        <label title="World width in pixels. Requires Apply & Reload.">World Width (px): <input type="number" id="cfg-worldWidth" step="10"></label><br>
-        <hr>
-        <button id="debug-reset">Reset to Defaults</button>
-        <button id="debug-apply">Apply & Reload</button>
-    </div>  
-
-    <!-- Local cell worker panel -->
-    <div id="local-worker-panel" style="display:none; position:absolute; top:200px; left:10px; background:#222; color:#fff; padding:10px; border:1px solid #555; font-size:12px; z-index:1000;">
-        <span id="local-worker-info">Cell: -</span><br>
-        <button id="local-worker-add">+</button>
-        <button id="local-worker-remove">-</button>
-    </div>    
-
-    <!-- Game over panel (shown by triggerGameOver in main.js) -->
-    <div id="game-over-panel" style="display:none; position:absolute; top:360px; left:640px; transform:translate(-50%, -50%); background:#222; color:#fff; padding:20px 30px; border:2px solid #a33; font-size:18px; text-align:center; z-index:2000;">
-        <div id="game-over-text">The tribe has died out</div><br>
-        <button id="game-over-restart" style="font-size:14px; padding:4px 16px;">Restart</button>
-    </div>
-
-    <script src="js/debug.js"></script>
+    <!-- The order matters: each script uses the ones before it -->
+    <script src="lib/phaser-4.3.0.min.js"></script>
+    <script src="js/map/mapConfig.js"></script>
+    <script src="js/map/mapCore.js"></script>
+    <script src="js/map/mapView.js"></script>
+    <script src="js/map/mapEditor.js"></script>
+    <script src="js/map/mapMain.js"></script>
 </body>
 </html>

@@ -260,7 +260,7 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script dopo `time.js`.
+- `game.html` – carica lo script dopo `time.js`.
 - Phaser – chiama `preload`, `create`, `update`.
 - `js/debug.js` – chiama `updateInfoText`, `updateSettlementText`, `updateCellWorkerLabels` e legge `gameState`, `selectedLocalCell`.
 
@@ -269,7 +269,7 @@ Mostra o nasconde il pannello `local-worker-panel` in base a `selectedLocalCell`
 - `js/config.js` – per `GameConfig` (tutti i parametri usati dal rendering, dalla raccolta e dal ciclo giornaliero), `gameTimeSec`, `getSettlementRadiusPx()`, `getDistanceKm()`, `getProvisionsNeeded()`, `getMinDepartureProvisions()`, `getAlertLevelDensities()` (livello nero delle previsioni).
 - `js/world.js` – per `createGrid`, `initializeForageDensity`, `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `updateUrbanizedFractions`, `updateForageRegeneration`, `getCellAlertLevel`, `isCellProductive`, le funzioni di calcolo per cella (`getCellEquilibrium`, `getCellExploitLimit`, `getCellEquilibriumYield`, `getCellDailyTrend`, `getCellExtraWorkerYield`, `getCellDaysToDensity`, `getCellNetRate`, `getCellMaxSustainableYield`), `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS`.
 - `js/units.js` – per `settlement`, `expeditions`, `Pop`, `Expedition`, `getSettlementPopulation`, `getSettlementPresentPopulation`, `getReserveDays`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`, `Expedition.removeMembers`, `Expedition.isAway`, `Expedition.isStarving`.
-- `index.html` – pannello `game-over-panel` (con `game-over-text` e `game-over-restart`), usato da `triggerGameOver`.
+- `game.html` – pannello `game-over-panel` (con `game-over-text` e `game-over-restart`), usato da `triggerGameOver`.
 - `js/time.js` – per `TimeManager` (delta, velocità, pausa).
 - `js/debug.js` – per `updateLocalWorkerPanel`.
 - `Phaser.Math.Distance.Between` – per calcolo distanze.

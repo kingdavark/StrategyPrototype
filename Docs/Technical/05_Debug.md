@@ -4,7 +4,7 @@
 
 Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli input HTML ai parametri di `GameConfig` in tempo reale, e implementa l'assegnazione e la rimozione dei lavoratori locali sulle celle selezionate.
 
-È caricato in fondo al body di `index.html`, dopo gli elementi HTML che referenzia.
+È caricato in fondo al body di `game.html`, dopo gli elementi HTML che referenzia. Il pannello riguarda solo il gioco di oggi: i numeri della mappa nuova si cambiano nel pannello dell'editor (`12_MapEditor.md`).
 
 ## Elementi HTML gestiti
 
@@ -12,7 +12,7 @@ Gestisce il pannello di debug HTML e il pannello lavoratori locali. Collega gli 
 
 - `debug-toggle` – pulsante per mostrare/nascondere il pannello.
 - `debug-panel` – div contenitore del pannello.
-- `cfg-<nomeParametro>` – un input per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello): numerico per i parametri numerici, casella di spunta (`type="checkbox"`) per gli interruttori booleani (`starvationEnabled`, `growthEnabled`, sezione "Population"). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.". Il testo di ogni etichetta riporta, tra parentesi accanto al nome, l'unità di misura del parametro (in inglese, per esempio "(km/h)", "(walking hours)"). Se un parametro cambia unità o ne viene aggiunto uno, aggiornare l'etichetta in `index.html`. Le righe sono raggruppate in sezioni con un titolo (`<h4>`) e, dentro ogni sezione, ordinate alfabeticamente per testo dell'etichetta: un nuovo parametro va nella sezione che gli compete, al posto giusto in ordine alfabetico.
+- `cfg-<nomeParametro>` – un input per ogni parametro di `GameConfig` (oggi tutti i parametri sono presenti nel pannello): numerico per i parametri numerici, casella di spunta (`type="checkbox"`) per gli interruttori booleani (`starvationEnabled`, `growthEnabled`, sezione "Population"). Ogni riga ha un tooltip nativo (`title` sull'elemento `<label>`) con una breve descrizione; i parametri strutturali terminano con "Requires Apply & Reload.". Il testo di ogni etichetta riporta, tra parentesi accanto al nome, l'unità di misura del parametro (in inglese, per esempio "(km/h)", "(walking hours)"). Se un parametro cambia unità o ne viene aggiunto uno, aggiornare l'etichetta in `game.html`. Le righe sono raggruppate in sezioni con un titolo (`<h4>`) e, dentro ogni sezione, ordinate alfabeticamente per testo dell'etichetta: un nuovo parametro va nella sezione che gli compete, al posto giusto in ordine alfabetico.
 - `debug-reset` – pulsante "Reset to Defaults".
 - `debug-apply` – pulsante "Apply & Reload".
 
@@ -100,7 +100,7 @@ Il lavoratore tolto torna quindi popolazione non assegnata, non gatherer disponi
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script dopo i pannelli HTML.
+- `game.html` – carica lo script dopo i pannelli HTML.
 - `js/main.js` – chiama `updateLocalWorkerPanel()`.
 
 ## Dipendenze in uscita

@@ -2,15 +2,15 @@
 
 Inventario di tutte le meccaniche e le idee del gioco: quelle già fatte, quelle progettate e quelle solo immaginate. È un indice: i dettagli stanno nei documenti di Game Design (`Docs/GameDesign/`), la visione in `Docs/GameDesign/00_Visione_Pilastri.md`, il piano in `Docs/ROADMAP.md`.
 
-Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello Sprint 1). Orizzonti rivisti il 23/12/2026, nella fase 3 (planning della Release 1), e il 24/12/2026, nella fase 4 (planning dello Sprint 2).
+Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello Sprint 1). Orizzonti rivisti il 23/12/2026, nella fase 3 (planning della Release 1), e il 24/12/2026, nella fase 4 (planning dello Sprint 0.0.1 "La mappa").
 
 ## A colpo d'occhio
 
 | Simbolo | Significato | Voci |
 | --- | --- | --- |
-| ✅ | Fatta: sta nella tabella "Già nel gioco", in fondo | 12 |
-| 🟡 | In parte: lo stato dice cosa c'è già | 6 |
-| ⬜ | Da fare: "progettata" o "idea" | 160 |
+| ✅ | Fatta: sta nella tabella "Già nel gioco", in fondo | 14 |
+| 🟡 | In parte: lo stato dice cosa c'è già | 12 |
+| ⬜ | Da fare: "progettata" o "idea" | 152 |
 | ❌ | Superata: nome barrato, non si leggono | 0 |
 
 ## Come si usa
@@ -34,7 +34,7 @@ Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello S
 - **Stato**: fatta, in parte, progettata (descritta nei documenti ma non ancora nel codice), idea.
 - **Compl.** (complessità): S un batch, M due o tre batch, L uno sprint, XL più sprint, da scomporre. Tiene conto dei sistemi toccati e del bilanciamento: più è alta, più è facile che qualcosa vada storto. Trattino per le voci fatte.
 - **Rischio**: il rischio per il divertimento (vedi "Cosa rende divertente Dinastia" in `00_Visione_Pilastri.md`): impotenza, routine, casualità, confusione, progressi invisibili, gioco da solo; con livello basso, medio o alto. Trattino se non ce n'è.
-- **Orizzonte**: la release in cui la voce arriva, da 1 a 7 (`Docs/ROADMAP.md`, "Le release"), oppure "dopo". Dentro la stessa release l'ordine lo decide il Producer.
+- **Orizzonte**: la release in cui la voce arriva, da 1 a 7 (`Docs/ROADMAP.md`, "Le release"), oppure "dopo". La 1 corrisponde alla versione 0.1, la 2 alla 0.2 e così via. Dentro la stessa release l'ordine lo decide il Producer.
 - **Dipende da**: le voci che devono esistere prima.
 - **Origine**: da dove viene la voce (sigle sotto).
 
@@ -66,10 +66,10 @@ Mappa, strati del territorio, insediamenti e città, strade, territorio e confin
 
 |  | ID | Meccanica | Pil. | Stato | Compl. | Rischio | Orizzonte | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ⬜ | MON-01 | Mappa naturale senza griglia visibile: il giocatore vede rilievi, coste, fiumi e territori, non celle. Scelta di formato. Sotto c'è una griglia di calcolo a quadrati da 250 metri, che il giocatore non vede. Il rilievo è ombreggiato, senza icone di montagne e colline; alberi, sassi e dune sono disegnati sulla mappa. Si sceglie una zona, non una cella (RIS-12). | 4 | idea | L | confusione (basso) | 1 | MON-02 | EP6, APP, SLI, CHAT |
-| ⬜ | MON-02 | Strati del territorio: rilievo, acqua, suolo, clima e biomi, calcolati una volta; da lì derivano fertilità, boschi e selvaggina (per esempio la fertilità dalla distanza dall'acqua e dal tipo di suolo). Nella Release 1 al posto del clima c'è una temperatura unica per tutta la mappa, che cala con la quota. Comprende i tipi di terreno (elenco e ordine di arrivo in `Docs/Fonti/Terreni_Realism_Invictus.md`), cosa può stare dove e come un terreno peggiora o migliora un passo alla volta: il bosco diventa macchia, poi pianura con sola erba, e deserto solo se manca l'acqua. Da definire: affioramenti di roccia anche in pianura, niente bosco sulla roccia piena, palude dove è troppo umido, e se tagliare un bosco impoverisce il suolo. | 2, 4 | idea | L | — | 1 | — | CHAT, APP, SLI, GD02, SP2 |
+| 🟡 | MON-01 | Mappa naturale senza griglia visibile: il giocatore vede rilievi, coste, fiumi e territori, non celle. Scelta di formato. Sotto c'è una griglia di calcolo a quadrati da 250 metri, che il giocatore non vede. Il rilievo è ombreggiato, a fasce di colore per quota, senza icone di montagne e colline; gli alberi sono disegnati sulla mappa. Si sceglie una zona, non una cella (RIS-12). | 4 | in parte (Batch 0.0.0.1: mappa e aspetto; non ci si gioca ancora) | L | confusione (basso) | 1 | MON-02 | EP6, APP, SLI, CHAT |
+| 🟡 | MON-02 | Strati del territorio: rilievo, acqua, suolo, clima e biomi, calcolati una volta; da lì derivano fertilità, boschi e selvaggina (per esempio la fertilità dalla distanza dall'acqua e dal tipo di suolo). Nella Release 1 al posto del clima c'è una temperatura unica per tutta la mappa, che cala con la quota. Comprende i tipi di terreno (elenco e ordine di arrivo in `Docs/Fonti/Terreni_Realism_Invictus.md`), cosa può stare dove e come un terreno peggiora o migliora un passo alla volta: il bosco diventa macchia, poi pianura con sola erba, e deserto solo se manca l'acqua. Da definire: affioramenti di roccia anche in pianura, niente bosco sulla roccia piena, palude dove è troppo umido, e se tagliare un bosco impoverisce il suolo. | 2, 4 | in parte (Batch 0.0.0.1: rilievo, acqua, suolo, fertilità e boschi; mancano temperatura e tipi di terreno) | L | — | 1 | — | CHAT, APP, SLI, GD02, SP2 |
 | ⬜ | MON-04 | Simulazione e scala a livelli di dettaglio: vicino al giocatore il mondo si simula spesso e in dettaglio, lontano di rado, in forma aggregata e con celle più grandi; le aree inattive si aggiornano solo quando servono. | 6 | progettata | L | — | dopo | MON-02, STR-03 | GD02, GD11, CHAT |
-| ⬜ | MON-05 | Generazione della mappa con regole: il rilievo decide i fiumi; rilievo, acqua e suolo decidono boschi, cibo e selvaggina, così ogni zona rende per un motivo che si vede. Nella Release 1 genera tutto il mondo, che è inventato; con la Terra reale riempie i dettagli dove i dati non bastano. | 2, 4 | idea | L | — | 1 | MON-02 | BL6, APP |
+| 🟡 | MON-05 | Generazione della mappa con regole: il rilievo decide i fiumi; rilievo, acqua e suolo decidono boschi, cibo e selvaggina, così ogni zona rende per un motivo che si vede. Nella Release 1 genera tutto il mondo, che è inventato; con la Terra reale riempie i dettagli dove i dati non bastano. | 2, 4 | in parte (Batch 0.0.0.1: rilievo, fiumi, laghi, suolo, boschi, pietra e cibo; manca la selvaggina) | L | — | 1 | MON-02 | BL6, APP |
 | ⬜ | MON-08 | Insediamento mobile: l'accampamento si sposta (nomadismo, migrazione quando il territorio si esaurisce) e le spedizioni aggiornano il punto di ritorno. | 2, 4, 6 | idea | M | — | 1 | MON-06 | PAR2.4, PAR2.6, GD04, APP |
 | ⬜ | MON-09 | Fondare insediamenti e città dove si vuole. | 4 | idea | M | confusione (basso) | 4 | MON-06 | APP, SLI |
 | ⬜ | MON-10 | Crescita della città plasmata da terreno, strade, risorse, ostacoli e dalla direzione scelta dal giocatore; ciò che la città raggiunge viene inglobato, non distrutto. | 4, 6 | progettata | L | — | dopo | MON-06, MON-02 | GD11 |
@@ -259,10 +259,8 @@ Tempo e velocità, mappa e suoi livelli, pannelli, notifiche e avvisi.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | INT-02 | Scala del tempo: quanto dura un giorno di gioco e come cambia da un'era all'altra; una partita su tutta la storia richiede ere più rapide all'inizio. La velocità di gioco si può cambiare, anche a fasi con velocità diverse. Da decidere al planning della Release 2, dove servono eredi e vecchiaia; attenzione: più il tempo corre, meno si sentono la raccolta e le notizie in ritardo. | 6 | idea | M | routine (medio) | 2 | — | PAR3.1, GD05, CHAT |
 | 🟡 | INT-03 | Interfaccia minimale ma informativa: mappa al centro, pannelli essenziali (persone, risorse, tempo). | 3 | in parte | M | confusione (medio) | 1 | — | GD00 |
-| ⬜ | INT-05 | Livelli di visualizzazione della mappa (terreno, cibo e altre risorse), con icone delle risorse e linee di quota che si accendono e si spengono. | 2 | idea | S | — | 1 | MON-02 | SP2 |
-| ⬜ | INT-06 | Zoom e spostamento della mappa. | — | idea | S | — | 1 | — | SP2 |
 | ⬜ | INT-07 | Livelli di mappa schematici (città, provincia, regione) per gestire risorse, eserciti, edifici e amministrazione locale. | 3, 4 | idea | L | confusione (medio) | dopo | MON-16 | APP |
-| ⬜ | INT-08 | Tooltip per risorse e gruppi. Su una zona dicono perché rende (acqua vicina, suolo, bosco). Nello strumento di mappa mostrano tutti i fattori della cella. | 3 | progettata | S | — | 1 | — | GD09, MVP4 |
+| 🟡 | INT-08 | Tooltip per risorse e gruppi. Su una zona dicono perché rende (acqua vicina, suolo, bosco). Nello strumento di mappa mostrano tutti i fattori della cella. | 3 | in parte (Batch 0.0.0.1: etichetta con i fattori della cella nello strumento di mappa) | S | — | 1 | — | GD09, MVP4 |
 | 🟡 | INT-09 | Banner di notifica dismissibili, in colonna. La forma più semplice è un elenco degli ultimi messaggi. | 3 | in parte (messaggi temporanei) | M | confusione (medio) | 1 | — | BL7, STATO, GD09 |
 | ⬜ | INT-10 | Avvisi ed elenco delle spedizioni ferme, con il motivo e i ripieghi. | 2 | idea | S | routine (medio) | 1 | INT-09, RIS-22 | BL9, GD04, GD09 |
 | ⬜ | INT-11 | Conto alla rovescia del riposo delle spedizioni. | 2 | idea | S | — | dopo | RIS-21 | BL4 |
@@ -283,11 +281,11 @@ Strumenti per sviluppare, testare e bilanciare: non sono meccaniche di gioco.
 |  | ID | Meccanica | Pil. | Stato | Compl. | Rischio | Orizzonte | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | STR-02 | Protezione dei parametri non validi (per esempio un minimo per safetyMultiplier, B12 in STATO). | — | idea | S | — | 1 | STR-01 | BL13 |
-| ⬜ | STR-03 | Nucleo di simulazione separato dalla grafica: gira anche senza browser e avanza a passi fissi; base per test automatici e per un eventuale cambio di motore grafico (oggi Phaser: vedi `DECISIONI.md`, 24/12/2026). Comincia nello Sprint 2 con il mondo e prosegue nello Sprint 3 con persone, fame e squadre. | — | idea | L | — | 1 | — | CHAT |
+| 🟡 | STR-03 | Nucleo di simulazione separato dalla grafica: gira anche senza browser e avanza a passi fissi; base per test automatici e per un eventuale cambio di motore grafico (oggi Phaser: vedi `DECISIONI.md`, 24/12/2026). Comincia nello Sprint 0.0.1 con il mondo e prosegue nello Sprint 0.0.2 con persone, fame e squadre. | — | in parte (Batch 0.0.0.1: il mondo; mancano persone, fame, squadre e passi fissi) | L | — | 1 | — | CHAT |
 | ⬜ | STR-04 | Import dei dati geografici della Terra reale (rilievo, fiumi, coste, clima) negli strati del territorio. | — | idea | M | — | 4 | MON-02 | CHAT |
 | ⬜ | STR-05 | Simulazioni automatiche per il bilanciamento: far girare anni di partita e confrontare scenari, anche con il metodo Monte Carlo (molte partite con piccole variazioni casuali), per esempio su provviste e scelta delle celle. | — | idea | M | — | 1 | STR-03 | PAR3.8, CHAT |
 | ⬜ | STR-06 | Parametri caricati da file (JSON preparato da Excel). | — | idea | S | — | dopo | STR-01 | PAR3.7 |
-| ⬜ | STR-07 | Pennello di mappa: dipingere terreno e densità nel gioco, con salvataggio su file nel progetto. Si cambiano altitudine, acqua, terreno, boschi e pietra, e le regole ricalcolano il resto. Nella Release 1 è lo strumento con cui si fanno le mappe; con i dati reali servirà soprattutto per le correzioni. I pennelli hanno larghezza e intensità. L'acqua ha una profondità: se si modifica il terreno accanto, l'acqua segue la nuova forma. | — | progettata | M | — | 1 | MON-02 | SP2, DEC, GD02 |
+| 🟡 | STR-07 | Pennello di mappa: dipingere terreno e densità nel gioco, con salvataggio su file nel progetto. Si cambiano altitudine, acqua, terreno, boschi e pietra, e le regole ricalcolano il resto. Nella Release 1 è lo strumento con cui si fanno le mappe; con i dati reali servirà soprattutto per le correzioni. I pennelli hanno larghezza e intensità. L'acqua ha una profondità: se si modifica il terreno accanto, l'acqua segue la nuova forma. | — | in parte (Batch 0.0.0.1: pennelli con larghezza e intensità, Annulla, salvataggio nel browser; mancano il file nel progetto e la profondità dell'acqua) | M | — | 1 | MON-02 | SP2, DEC, GD02 |
 
 ## Già nel gioco
 
@@ -295,7 +293,7 @@ Voci completate, tenute per consultazione: altre voci dipendono da loro. Se una 
 
 |  | ID | Meccanica | Pil. | Stato | Compl. | Rischio | Orizzonte | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ | MON-03 | Griglia esagonale da 1 km (quella attuale): celle visibili, ciascuna con la sua densità. Dallo Sprint 2 la sostituisce la griglia nascosta (MON-01). | 4 | fatta (Batch 6.6.5) | — | — | 1 | — | GD01, GD02, DEC |
+| ✅ | MON-03 | Griglia esagonale da 1 km (quella attuale): celle visibili, ciascuna con la sua densità. Dallo Sprint 0.0.1 la sostituisce la griglia nascosta (MON-01). | 4 | fatta (Batch 6.6.5) | — | — | 1 | — | GD01, GD02, DEC |
 | ✅ | MON-06 | Insediamento con un'area che cresce con la popolazione e copre le celle vicine (urbanizzazione). | 2, 4 | fatta | — | — | 4 | — | GD01, GD02, GD11 |
 | ✅ | MON-07 | Raggio locale: l'area raggiungibile in un'ora e mezza di cammino dal bordo dell'insediamento, dove si lavora senza spedizioni. | 2 | fatta (Batch 6.6.7) | — | — | 1 | MON-06 | GD01, GD03, DEC |
 | ✅ | RIS-03 | Raccolta locale del cibo vegetale con lavoratori assegnati alle celle del raggio locale; dalla Release 1 alle zone (RIS-12). | 2 | fatta | — | routine (medio) | 1 | MON-07 | GD03, GD05 |
@@ -304,6 +302,8 @@ Voci completate, tenute per consultazione: altre voci dipendono da loro. Se una 
 | ✅ | SOC-12 | Demografia minima: consumo di cibo, fame con morti, crescita legata alla scorta, estinzione e fine della partita. | 2, 6 | fatta (Batch 8) | — | — | 1 | — | GD03, GD05 |
 | ✅ | INT-01 | Tempo reale con pausa e velocità regolabili. | — | fatta | — | — | 1 | — | EP3, GD01, MVP4 |
 | ✅ | INT-04 | Mappa che mostra lo stato delle risorse con i colori: si vede il territorio consumarsi e rinascere. Protegge l'esperienza 1. | 2, 6 | fatta (solo cibo) | — | — | 1 | RIS-01 | GD02, GD09 |
+| ✅ | INT-05 | Livelli di visualizzazione della mappa (terreno, cibo e altre risorse), con icone delle risorse e linee di quota che si accendono e si spengono. | 2 | fatta (Batch 0.0.0.1) | — | — | 1 | MON-02 | SP2 |
+| ✅ | INT-06 | Zoom e spostamento della mappa. | — | fatta (Batch 0.0.0.1) | — | — | 1 | — | SP2 |
 | ✅ | INT-14 | Allerte a quattro livelli sulle celle con lavoratori; soglie relative al tetto della cella da valutare con i terreni. Da adattare alle zone (RIS-12). | 2 | fatta (Batch 7) | S (soglie relative) | — | 1 | RIS-01 | GD03, GD09, PAR3.11 |
 | ✅ | INT-15 | Previsioni della cella, capacità sostenibile e giorni di scorta nel riepilogo e nella barra in alto. Dalla Release 1 i valori esatti restano nel debug e il giocatore vede stime (INF-14). | 2, 3 | fatta (Batch 7-8) | — | — | 1 | RIS-01 | GD03, GD09 |
 | ✅ | STR-01 | Pannello debug: ogni parametro di GameConfig modificabile in tempo reale, con la sua unità di misura. | — | fatta | — | — | 1 | — | GD09, DEC |

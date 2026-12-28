@@ -364,3 +364,34 @@ Obiettivo: dare una posta in gioco al loop. Il cibo decide se la tribù cresce o
 - Proposte dai test di Davide: assegnazione rapida dei lavoratori (1 e 5), riga "Needed for balance", ripartenza delle spedizioni automatiche dall'ultimo esagono (backlog, voci 10-12); provviste per i giorni di lavoro con risorse non commestibili (parcheggio).
 
 Decisioni correlate: voci del 12/12/2026 e del 14/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-14 superati (Programmatore). Test di gameplay 2, 3, 4 e 5 superati (Davide); il test 1 (partita di 20-30 minuti) passa al playtest della retrospettiva dello Sprint 1.
+
+---
+
+## Sprint 0.0.1 – La mappa (ex Sprint 2)
+
+### Batch 0.0.0.1 – Lo strumento entra nel progetto (ex Batch 9, completato il 28/12/2026)
+
+Obiettivo: aprendo il progetto si trova la mappa, bella e comoda almeno quanto la prova fatta in chat; si ritocca, si cambia un numero delle regole e si vede subito l'effetto. Voci del catalogo: INT-05 e INT-06 fatte; MON-01, MON-02, MON-05, STR-03, INT-08 e STR-07 in parte.
+
+#### Implementato
+
+- `index.html` apre la mappa nuova con il suo editor (Phaser 4.3 in copia locale); il gioco di oggi passa in `game.html`, invariato.
+- Nucleo separato dal disegno, che gira anche in Node; tutti i numeri della mappa in `js/map/mapConfig.js`.
+- Pennelli con larghezza e intensità, Annulla, etichetta sotto il mouse, messaggi, viste, linee di quota, icone delle risorse, impostazioni e regole nel pannello, salvataggio nel browser.
+- Corretti i difetti noti della prova. Eliminata la cartella `Prototipi/Mappa/`, con l'ok di Davide.
+
+#### Deviazioni dal task
+
+- Limite del ricalcolo completo 100 millesimi di secondo invece di 50 (Davide). Misurato dal Programmatore: mediana 11, massimo 32-41; con un seme nuovo mediana circa 100, massimo 112-124.
+- Quota a fasce di colore, con un'ombra sotto ogni gradino, invece di colori sfumati; tolti dune e sassi disegnati (Davide).
+- "Highest peak" nel pannello al posto dell'altitudine massima unica (Davide): il test funzionale 7 è superato da questa richiesta.
+- Sorgenti anche in montagna; un fiume disegnato scende sempre dall'estremo più alto.
+- Alzare il terreno dentro un lago nato con la mappa non toglie l'acqua fino al Batch 0.0.0.2 "La mappa resta come la vuoi": un messaggio lo dice.
+
+#### Bug e osservazioni
+
+- Nessun bug noto aperto. In due prove il browser integrato si è fermato circa 0,6 secondi, senza causa trovata.
+- Aperti: D8 (laghi da pioggia o ghiaccio, Batch 0.0.0.2 "La mappa resta come la vuoi"), D9 (sabbia dipinta e umidità, Batch 0.0.0.3 "I terreni"), D11 (soglie e altezza delle cime, Batch 0.0.0.3 "I terreni"). Chiuso: D10.
+- Lower tenuto fermo circa mezzo secondo in pianura crea un lago, e il messaggio avvisa: cambia con la regola dell'acqua del Batch 0.0.0.2 "La mappa resta come la vuoi".
+
+Decisioni correlate: voci del 26/12/2026 e del 28/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-13 superati (Programmatore), il 7 nella forma nuova; dopo "Highest peak" non sono stati ripetuti i 165 casi dei pennelli. Test di gameplay 1-5 e "Highest peak" superati (Davide); il test 1 ha portato alle fasce di colore.

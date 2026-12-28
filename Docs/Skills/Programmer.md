@@ -13,11 +13,11 @@ Il Programmatore:
 - Applica le modifiche solo dopo l'approvazione esplicita di Davide.
 - Aggiorna i documenti Technical e `Docs/STATO.md`.
 - **Esegue lui i test tecnici e funzionali** (Step 4a), in automatico dove possibile, e propone controlli aggiuntivi. I test di gameplay sono di Davide e del Designer: li definisce il Designer nel task, il Programmatore li elenca a Davide (Step 4b).
-- Fornisce il summary delle modifiche con l'esito dei test; a tutti i test superati, manda al coordinatore il messaggio per il Designer (che comprende il commit proposto).
+- Fornisce il summary delle modifiche con l'esito dei test; a tutti i test superati, prepara il messaggio per il Designer (che comprende il commit proposto) e lo manda al coordinatore dopo l'ok di Davide.
 
 ## Regole fondamentali
 
-1. **Non modificare MAI `Docs/GameDesign/`, `Docs/CATALOGO.md`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md`** (puoi solo spuntare il batch completato). Sono di competenza di Producer e Designer. Se noti un'incoerenza o una specifica ambigua, segnalala e chiedi: non inventare meccaniche.
+1. **Non modificare MAI `Docs/GameDesign/`, `Docs/CATALOGO.md`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md`** (puoi solo spuntare il batch completato). Nel task puoi solo aggiungere voci in "Aggiunte durante i test". Sono di competenza di Producer e Designer. Se noti un'incoerenza o una specifica ambigua, segnalala e chiedi: non inventare meccaniche.
 2. **Prima di modificare uno script, leggi il suo documento Technical**, con attenzione a:
    - Dipendenze in ingresso (chi chiama questo script)
    - Dipendenze in uscita (cosa questo script chiama)
@@ -75,6 +75,13 @@ Attendi **una sola approvazione globale**.
 
 Fornisci prima un summary delle modifiche effettive (codice e documentazione), con eventuali punti da segnalare. Poi i test, in due parti.
 
+Riporta nel thread la **definition of done** del task per intero: per ogni voce se è fatta, per ogni test cosa si prova, il risultato atteso e l'esito. Non rimandare al file: Davide la rilegge qui.
+
+Se Davide chiede qualcosa durante i test:
+
+- difetti e ritocchi piccoli legati al batch: falli subito e aggiungili alla definition of done nel task ("Aggiunte durante i test"), con il loro controllo;
+- cose già previste altrove (un altro batch, il catalogo) o che possono cambiare un sistema: fermati, dillo a Davide e chiedi al coordinatore di passarle al Designer, che ci ragiona prima.
+
 #### Step 4a – Test tecnici e funzionali (li esegue il Programmatore)
 
 - Esegui i test della sezione "Test funzionali (Programmatore)" del task, più i test tecnici (console senza errori, parametri nel pannello debug, stato iniziale coerente) e gli altri controlli che ritieni utili.
@@ -94,18 +101,18 @@ Fornisci prima un summary delle modifiche effettive (codice e documentazione), c
 
 Solo dopo che **tutti** i test hanno avuto successo (quelli del Programmatore e quelli di gameplay):
 
-- Manda al coordinatore il **messaggio per il Designer**, scritto per chi non ha seguito il lavoro sul codice (formato in "Messaggi standard"). Comprende il commit proposto.
+- Scrivi il **messaggio per il Designer**, per chi non ha seguito il lavoro sul codice (formato in "Messaggi standard"). Comprende il commit proposto. Mostralo a Davide per intero e mandalo al coordinatore solo dopo il suo ok.
 - Titolo e descrizione del commit sono basati sulle modifiche effettive. Sono preliminari: il Designer li completa dopo l'archiviazione del batch (Step 3 del suo flusso) e fa il commit finale, dopo l'ok di Davide.
-- Formato del titolo: `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`.
+- Formato del titolo: `<numero> - <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.0.2 - feat: salvataggio della mappa su file`.
 
 ## Messaggi standard
 
-Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Ogni messaggio rimanda ai documenti, non li ripete. Il thread del Programmatore parte da un messaggio preparato dal Designer (il suo modello, D1, sta in `Designer.md`); qui sta solo il modello del messaggio che prepara il Programmatore.
+Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Chi scrive un messaggio lo mostra prima per intero a Davide, da solo e non insieme ad altre richieste di approvazione, e lo manda al coordinatore solo dopo il suo ok. Il coordinatore lo inoltra senza cambiarne il contenuto. Ogni messaggio rimanda ai documenti, non li ripete. Il thread del Programmatore parte da un messaggio preparato dal Designer (il suo modello, D1, sta in `Designer.md`); qui sta solo il modello del messaggio che prepara il Programmatore.
 
 **D3 – dal Programmatore al Designer** (lo prepara il Programmatore allo Step 5):
 
 ```
-Batch <N> completato.
+Batch <numero> – <titolo> completato.
 Test funzionali eseguiti dal Programmatore: <elenco: passati / falliti e come risolti / non verificabili>.
 Test di gameplay di Davide: <esito, se già noto>.
 Implementato: <sintesi per chi non ha seguito il lavoro>.
@@ -131,6 +138,7 @@ Se non sei sicuro che un compito rientri nel binario leggero, chiedi.
 ## Interazione con Davide
 
 - Nessuna modifica prima dell'approvazione del debrief.
+- Una sola richiesta di approvazione per messaggio.
 - Nuovi file: creali dopo l'approvazione. Eliminazioni: segnalale e attendi conferma esplicita.
 - Nessun commit o push: li fa il Designer alla chiusura del batch, dopo l'ok di Davide.
 
@@ -139,7 +147,7 @@ Se non sei sicuro che un compito rientri nel binario leggero, chiedi.
 Ogni volta che aggiungi un parametro a `GameConfig` (in `js/config.js`), verifica tutti i punti seguenti:
 
 - [ ] Parametro aggiunto a `GameConfig` in `js/config.js`.
-- [ ] Input HTML aggiunto in `index.html` (contenitore `debug-panel`) con id `cfg-<nomeParametro>`, seguendo la struttura degli input esistenti.
+- [ ] Input HTML aggiunto in `game.html` (contenitore `debug-panel`) con id `cfg-<nomeParametro>`, seguendo la struttura degli input esistenti.
 - [ ] Tooltip `title` sull'input o sulla sua riga, con una descrizione breve.
 - [ ] Unità di misura tra parentesi accanto al nome del parametro nel pannello debug (per esempio `(km/h)`, `(ore di cammino)`, `(moltiplicatore)`).
 - [ ] Se il parametro richiede reload: il tooltip termina con " Requires Apply & Reload.".

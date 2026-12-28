@@ -153,7 +153,7 @@ Previsti dal Game Design, non presenti nel codice:
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script dopo `config.js`.
+- `game.html` – carica lo script dopo `config.js`.
 - `js/units.js` – usa `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`, `HEX_VERTICAL_SPACING_PX`, `GRID_COLS`, `GRID_ROWS` per la raccolta e la ricerca celle delle spedizioni.
 - `js/main.js` – usa `getCell`, `cellToWorld`, `worldToCell`, `reduceCellDensity`, `updateUrbanizedFractions`, `hexBoard`, `HEX_WIDTH_PX`, `HEX_HEIGHT_PX`, `GRID_COLS`, `GRID_ROWS` per il rendering, la raccolta locale e le previsioni. Chiama `createGrid(scene)`, `initializeForageDensity()`, `updateUrbanizedFractions()` e `updateForageRegeneration()`; per allerte e pannelli usa `getCellAlertLevel`, `isCellProductive` e le funzioni di calcolo per cella (`getCellEquilibrium`, `getCellDaysToDensity`, `getCellMaxSustainableYield`, ecc.).
 - `js/debug.js` – usa `getCell` per l'assegnazione e rimozione dei lavoratori locali.

@@ -16,7 +16,7 @@ Nessuna. File vuoto.
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script per ordine di caricamento. Attualmente non contiene codice.
+- `game.html` – carica lo script per ordine di caricamento. Attualmente non contiene codice.
 
 ## Dipendenze in uscita
 

@@ -5,8 +5,9 @@
 Il lavoro segue un modello agile a tre livelli. Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livello serve a raggiungere quello del livello sopra.
 
 - **Release**: un traguardo che si pubblica su un sito gratuito, dove altri giocatori possono provare il gioco e lasciare feedback. Ne discendono gli sprint.
-- **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release (può essere tecnico, come lo Sprint 2, se serve a quelli dopo). Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
-- **Batch**: un'unità di lavoro implementata in un thread del Programmatore (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
+- **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release (può essere tecnico, come lo Sprint 0.0.1 "La mappa", se serve a quelli dopo). Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
+- **Batch**: un'unità di lavoro implementata in un thread del Programmatore (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit.
+- **Numeri**: release, sprint e batch hanno un numero di versione (vedi "Numerazione").
 - **Quanti batch e quanti sprint**: quelli che servono per dividere in modo sensato il lavoro. Cinque è il numero di riferimento, per i batch di uno sprint e per gli sprint di una release: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere. A tenere piccolo uno sprint è l'obiettivo: una frase, con una sola domanda.
 - **Schede**: ogni release e ogni sprint ha un obiettivo in una frase, un'ipotesi con ciò che la smentisce, i pilastri, cosa c'è dentro e cosa resta fuori (modello in `Docs/Skills/Producer.md`).
 - Si pianifica per numero di sprint, non per date.
@@ -24,6 +25,34 @@ Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è
 
 A fine batch, dopo i test, il batch completato passa da questa pagina a `Docs/_Archivio/MVP1_Storico.md` (storico dei batch completati, anche degli sprint successivi). I resoconti delle retrospettive sono in `Docs/Retrospettive/`.
 
+### Numerazione
+
+Ogni lavoro ha un numero `X.R.S.B`, che indica la versione raggiunta quando è finito. Accanto al numero si scrive il titolo; nelle tabelle basta il numero.
+
+- **X**: versione ufficiale. Resta 0 fino alla fine dell'accesso anticipato.
+- **R**: release. **S**: sprint della release. **B**: batch dello sprint.
+- Esempio: i batch dello sprint in corso sono 0.0.0.1, 0.0.0.2 e così via; finito lo sprint la versione è 0.0.1; il primo batch dello sprint dopo è 0.0.1.1. Con la Release 1 si pubblica la 0.1.
+- Il numero è definitivo quando il lavoro inizia. Se si inserisce uno sprint o un batch in mezzo, quelli successivi non ancora iniziati scalano.
+- I fix sono batch dello sprint in corso e prendono il primo numero libero.
+
+Nomi usati fino al 28/12/2026, che si trovano ancora nelle voci vecchie di `DECISIONI.md`, nei resoconti e in qualche commento del codice:
+
+| Nome vecchio | Numero | Titolo |
+| --- | --- | --- |
+| Batch 9 | 0.0.0.1 | Lo strumento entra nel progetto |
+| Batch 10 | 0.0.0.2 | La mappa resta come la vuoi |
+| Batch 11 | 0.0.0.3 | I terreni |
+| Batch 12 | 0.0.0.4 | Come interagiscono i terreni |
+| Sprint 2 | 0.0.1 | La mappa |
+| Sprint 3 | 0.0.2 | La raccolta per zone |
+| Sprint 4 | 0.0.3 | Gli attrezzi |
+| Sprint 5 | 0.0.4 | Caccia e pesca |
+| Sprint 6 | 0.0.5 | Il campo si sposta |
+| Sprint 7 | 0.0.6 | Pronti per i tester |
+| Release 1-7 | 0.1-0.7 | vedi "Le release" |
+
+Lo Sprint 1 e i batch fino all'8 tengono il nome vecchio. L'ultimo sprint della Release 1 (0.0.6) si chiude con la pubblicazione della 0.1.
+
 ---
 
 ## Le release
@@ -38,13 +67,13 @@ Dalla Release 2 in poi contenuto e numero di sprint sono una proposta, da rivede
 
 | Release | Obiettivo | Tecnologie e idee | Pilastri | Sprint |
 | --- | --- | --- | --- | --- |
-| 1 – La terra | Far crescere la tua famiglia su una terra che si esaurisce, scegliendo ogni volta se imparare a usarla meglio o andare altrove. | Toolmaking, Woodworking, Stonecutting, Archery, Fishing | 2 in primo piano; 1, 3, 4 e 5 in piccolo | 6 |
-| 2 – Le famiglie | Restare alla guida di una tribù che non è più solo la tua famiglia. | Storytelling, Mysticism | 1 | circa 4 |
-| 3 – I vicini | Contendersi la terra con tribù di cui sai solo ciò che vedi o ti raccontano. | quelle della 1 | 3 e 4 | circa 3 |
-| 4 – Il colle | Fermarsi e investire su una terra invece di sfruttarla e andarsene. | Agriculture, Weaving, Pottery, The Wheel, Animal Husbandry | 4 e 5 | da stimare |
-| 5 – La parola data | Superare un anno cattivo con scambi e promesse. | Metal Lore, Roadbuilding, Sailing, Trade | 2 e 3 | da stimare |
-| 6 – Le razzie | Difendere ciò che hai accumulato o prendere quello degli altri. | Bronze Working, Weapon Smithing | 4 | da stimare |
-| 7 – Nasce Roma | Unire i villaggi, con la forza o con i patti. | Sculpture, Architecture, Writing, Priesthood | 6 | da stimare |
+| 1 – La terra (0.1) | Far crescere la tua famiglia su una terra che si esaurisce, scegliendo ogni volta se imparare a usarla meglio o andare altrove. | Toolmaking, Woodworking, Stonecutting, Archery, Fishing | 2 in primo piano; 1, 3, 4 e 5 in piccolo | 6 |
+| 2 – Le famiglie (0.2) | Restare alla guida di una tribù che non è più solo la tua famiglia. | Storytelling, Mysticism | 1 | circa 4 |
+| 3 – I vicini (0.3) | Contendersi la terra con tribù di cui sai solo ciò che vedi o ti raccontano. | quelle della 1 | 3 e 4 | circa 3 |
+| 4 – Il colle (0.4) | Fermarsi e investire su una terra invece di sfruttarla e andarsene. | Agriculture, Weaving, Pottery, The Wheel, Animal Husbandry | 4 e 5 | da stimare |
+| 5 – La parola data (0.5) | Superare un anno cattivo con scambi e promesse. | Metal Lore, Roadbuilding, Sailing, Trade | 2 e 3 | da stimare |
+| 6 – Le razzie (0.6) | Difendere ciò che hai accumulato o prendere quello degli altri. | Bronze Working, Weapon Smithing | 4 | da stimare |
+| 7 – Nasce Roma (0.7) | Unire i villaggi, con la forza o con i patti. | Sculpture, Architecture, Writing, Priesthood | 6 | da stimare |
 
 ### Appunti per il planning delle prossime release
 
@@ -100,22 +129,22 @@ Le ipotesi delle release 5, 6 e 7 si scrivono al loro planning.
 
 **Obiettivo (domanda da verificare)**: gestire raccolta locale e spedizioni per non morire di fame crea decisioni interessanti per 20-30 minuti di gioco?
 
-- [x] **Retrospettiva Sprint 1**: playtest di Davide (20-30 minuti, con note), revisione completa (Opus al massimo), planning dello Sprint 2 e obiettivo della Release 1.
-  - Stato al 24/12/2026: chiusa. Fatti il playtest e le quattro fasi della riorganizzazione: visione, catalogo, ruoli, release, motore e architettura del mondo (D5), planning dello Sprint 2. Resoconto in `Docs/Retrospettive/Sprint1.md`, decisioni in `DECISIONI.md`.
+- [x] **Retrospettiva Sprint 1**: playtest di Davide (20-30 minuti, con note), revisione completa (Opus al massimo), planning dello Sprint 0.0.1 "La mappa" e obiettivo della Release 1.
+  - Stato al 24/12/2026: chiusa. Fatti il playtest e le quattro fasi della riorganizzazione: visione, catalogo, ruoli, release, motore e architettura del mondo (D5), planning dello Sprint 0.0.1 "La mappa". Resoconto in `Docs/Retrospettive/Sprint1.md`, decisioni in `DECISIONI.md`.
   - Il playtest sostituisce il test di gameplay 1 del Batch 8 (partita di 20-30 minuti), saltato alla chiusura del batch.
-  - Controlli previsti per il playtest, con il risultato che conferma il design. I numeri non sono stati rilevati: D2, D3 e D4 passano allo Sprint 6.
+  - Controlli previsti per il playtest, con il risultato che conferma il design. I numeri non sono stati rilevati: D2, D3 e D4 passano allo Sprint 0.0.5 "Il campo si sposta".
     - D3 (bilanciamento iniziale): la pressione sul raggio locale arriva tra il minuto 10 e il 25; se il giocatore reagisce, il calo dopo il picco non dimezza la popolazione in meno di 10 giorni.
     - Carestia con una spedizione forzata fuori: nessun morto nella squadra finché ha riserve.
     - Più spedizioni in attesa quando la scorta risale: partono una dopo l'altra, nessuna resta bloccata, nessuna parte sotto il minimo.
     - Clic destro su una squadra a riposo verso un punto lontano con poca scorta: resta in attesa con il messaggio, non parte per morire di fame.
     - D2 (vagare delle spedizioni automatiche) e D4 (recupero delle celle e pressione sul territorio).
-  - Le voci 10-13 del vecchio backlog (rifiniture emerse nei test del Batch 8) sono assegnate agli sprint 4 e 6.
+  - Le voci 10-13 del vecchio backlog (rifiniture emerse nei test del Batch 8) sono assegnate agli sprint 0.0.3 e 0.0.5.
 
 ---
 
-## Sprint 2 – La mappa
+## Sprint 0.0.1 – La mappa
 
-Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine sprint la mappa nuova si guarda e si modifica; ci si gioca dallo Sprint 3, e fino ad allora il gioco di oggi resta apribile a parte.
+Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine sprint la mappa nuova si guarda e si modifica; ci si gioca dallo Sprint 0.0.2 "La raccolta per zone", e fino ad allora il gioco di oggi resta apribile a parte.
 
 - **Obiettivo**: cambiare la mappa da soli, con il gioco che ricalcola da sé cosa ci cresce e quanto rende.
 - **Cade se**: per avere una mappa che piace a Davide bisogna ancora chiedere modifiche al codice, o se dopo un ritocco la terra intorno non cambia.
@@ -129,22 +158,18 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
   - RIS-11 – fertilità e velocità di ricrescita secondo il terreno e la vicinanza dell'acqua;
   - INT-05 – viste della mappa (terreno, fertilità, legna e pietra);
   - INT-08 – passando su un punto si legge cosa c'è e perché rende.
-- **Fuori**: campo, raccolta e squadre sulla mappa nuova (Sprint 3); terreni che cambiano durante la partita (sprint 3 e 4); raccogliere legna e pietra (Sprint 4); giungla, oasi, savana e gli altri terreni dell'elenco; stagioni, zone climatiche e mappa vera (Release 4); lo strumento nella versione per i tester.
+- **Fuori**: campo, raccolta e squadre sulla mappa nuova (Sprint 0.0.2 "La raccolta per zone"); terreni che cambiano durante la partita (sprint 0.0.2 e 0.0.3); raccogliere legna e pietra (Sprint 0.0.3 "Gli attrezzi"); giungla, oasi, savana e gli altri terreni dell'elenco; stagioni, zone climatiche e mappa vera (Release 4); lo strumento nella versione per i tester.
 - **Pilastri**: 2 e 4.
 - **Da proteggere**: altitudine, terreno e cosa c'è sopra si riconoscono a colpo d'occhio. Se il pennello rifiuta qualcosa, dice perché.
 - **Batch**:
-  - [ ] **Batch 9 – Lo strumento entra nel progetto** – M (circa tre sessioni) – STR-03, MON-01, MON-05, INT-06, INT-05; in parte INT-08 e STR-07
-    - Aprendo il progetto si trova la mappa di prova (`Prototipi/Mappa/`), nel codice del gioco: Phaser 4.3, nucleo separato dal disegno, tutto in inglese. Il gioco di oggi si apre da una pagina a parte.
-    - Editor con impostazioni e numeri delle regole, distinto dal pannello di bilanciamento; pennelli con larghezza e intensità, comandi sistemati, effetto di ogni gesto visibile.
-    - Rilievo ombreggiato, linee di quota e icone delle risorse da accendere e spegnere, valori della cella sotto il mouse.
-    - Fuori: salvataggio su file, regola dell'acqua, tipi di terreno.
-  - [ ] **Batch 10 – La mappa resta come la vuoi** – M – STR-07
+  - [x] **Batch 0.0.0.1 – Lo strumento entra nel progetto** – completato il 28/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
+  - [ ] **Batch 0.0.0.2 – La mappa resta come la vuoi** – M – STR-07
     - Salvataggio su file nel progetto, e fiumi creati dalle regole che si possono spostare o togliere.
-    - Acqua con una profondità (intensità di River e Lake): se il terreno accanto cambia, l'acqua lo segue. Una conca si riempie solo se le arriva acqua da un fiume o da un lago. Da ricontrollare il costo allo Step 0.
-  - [ ] **Batch 11 – I terreni** – M – MON-02, RIS-11, INT-08
+    - Acqua con una profondità (intensità di River e Lake): se il terreno accanto cambia, l'acqua lo segue. Una conca si riempie solo se le arriva acqua da un fiume o da un lago. Da decidere: laghi nati da sola pioggia o ghiaccio (D8). Da ricontrollare il costo allo Step 0.
+  - [ ] **Batch 0.0.0.3 – I terreni** – M – MON-02, RIS-11, INT-08
     - Quali esistono e come si riconoscono: prateria, pianura, tundra, deserto, roccia e palude, con sopra bosco o macchia; colori, icone e temperatura unica. I tipi stanno in un file di dati.
-    - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; se le dune servono ancora; colori definitivi dei suoli.
-  - [ ] **Batch 12 – Come interagiscono i terreni** – M – MON-02, STR-07
+    - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; colori definitivi dei suoli; soglie di roccia, neve e pietra con cime di altezza diversa (D11); sabbia dipinta e umidità (D9).
+  - [ ] **Batch 0.0.0.4 – Come interagiscono i terreni** – M – MON-02, STR-07
     - Cosa può stare dove (alberi, pietra anche fuori dalle montagne), terreni che peggiorano o migliorano un passo alla volta, pennello che rispetta le regole.
     - Da decidere: niente bosco sulla roccia piena, e se tagliare un bosco impoverisce il suolo.
 - **Playtest di fine sprint**, con il risultato che conferma l'obiettivo:
@@ -155,7 +180,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ---
 
-## Sprint 3 – La raccolta per zone
+## Sprint 0.0.2 – La raccolta per zone
 
 - **Obiettivo**: capire a colpo d'occhio dove conviene raccogliere, e perché.
 - **Cade se**: per scegliere servono i numeri, o si va a caso.
@@ -165,7 +190,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
   - RIS-10, solo in parte – la ripresa è più facile se la terra vicina sta bene;
   - INT-04 – la zona cambia colore mentre si consuma e quando rinasce;
   - STR-03 – nel nucleo entrano persone, fame e squadre, con ogni persona legata a una famiglia; il campo passa sulla mappa nuova.
-- **Fuori**: legna, pietra, attrezzi, caccia, pesca, campo mobile. La ricerca automatica delle spedizioni resta spenta fino allo Sprint 6: le squadre fanno avanti e indietro con la zona scelta.
+- **Fuori**: legna, pietra, attrezzi, caccia, pesca, campo mobile. La ricerca automatica delle spedizioni resta spenta fino allo Sprint 0.0.5 "Il campo si sposta": le squadre fanno avanti e indietro con la zona scelta.
 - **Da capire nel design**: come si trasforma la distinzione tra lavoratori locali e spedizioni, se cambia qualcosa (D6 in `STATO.md`); come si adatta alle zone la regola fissa della raccolta puntuale, che oggi riduce solo la cella esatta (`CLAUDE.md`).
 - **Pilastri**: 2 e 4.
 - **Da proteggere**: poche azioni con un effetto diretto. Senza celle visibili, a cambiare davanti al giocatore è la zona.
@@ -173,7 +198,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ---
 
-## Sprint 4 – Gli attrezzi
+## Sprint 0.0.3 – Gli attrezzi
 
 - **Obiettivo**: decidere quante persone togliere al cibo di oggi per produrre di più domani.
 - **Cade se**: farli conviene sempre, o mai.
@@ -190,7 +215,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ---
 
-## Sprint 5 – Caccia e pesca
+## Sprint 0.0.4 – Caccia e pesca
 
 - **Obiettivo**: scegliere tra fonti di cibo diverse, ognuna legata al suo posto.
 - **Cade se**: una fonte è sempre la migliore.
@@ -205,7 +230,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ---
 
-## Sprint 6 – Il campo si sposta
+## Sprint 0.0.5 – Il campo si sposta
 
 - **Obiettivo**: decidere quando partire e dove andare senza numeri certi.
 - **Cade se**: ci si sposta sempre nello stesso momento, o mai.
@@ -222,7 +247,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ---
 
-## Sprint 7 – Pronti per i tester
+## Sprint 0.0.6 – Pronti per i tester
 
 - **Obiettivo**: far giocare mezz'ora chi non conosce il gioco, senza spiegazioni a voce.
 - **Cade se**: qualcuno si blocca e deve chiedere.
@@ -240,19 +265,19 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 Voci pronte ma non assegnate a uno sprint.
 
-1. **MON-17 – Clima e stagioni** – M – riserva per lo Sprint 6: entra prima della Release 4 solo se la crescita non basta a spingere la tribù a spostarsi.
+1. **MON-17 – Clima e stagioni** – M – riserva per lo Sprint 0.0.5 "Il campo si sposta": entra prima della Release 4 solo se la crescita non basta a spingere la tribù a spostarsi.
 2. **INT-11 – Conto alla rovescia del riposo delle spedizioni** – S – fa capire perché una squadra è ferma.
 3. **RIS-25 – Creare una spedizione automatica direttamente dal campo**, senza assegnare prima un'area – S – utile se le spedizioni automatiche diventano tante; riapre la decisione del Batch 6.6.5, che aveva tolto quelle create con il clic destro sul campo.
 
 Dove sono finite le altre voci del backlog del 19/12/2026 (tra parentesi il vecchio numero):
 
-- Sprint 2: RIS-11 – terreno e ricrescita (5), MON-05 – generazione della mappa (6).
-- Sprint 4: RIS-23 – riassegnare i lavoratori (2), RIS-24 – scegliere quanti mandarne (3), INT-12 – persone e lavori (10), STR-02 – margine delle provviste (13).
-- Sprint 6: INT-13 – riga "Needed for balance", solo nel debug (11), RIS-26 – ripartenza dall'ultimo posto valido (12).
-- Sprint 7: INT-09 – messaggi (7), INT-10 – spedizioni ferme (9).
+- Sprint 0.0.1: RIS-11 – terreno e ricrescita (5), MON-05 – generazione della mappa (6).
+- Sprint 0.0.3: RIS-23 – riassegnare i lavoratori (2), RIS-24 – scegliere quanti mandarne (3), INT-12 – persone e lavori (10), STR-02 – margine delle provviste (13).
+- Sprint 0.0.5: INT-13 – riga "Needed for balance", solo nel debug (11), RIS-26 – ripartenza dall'ultimo posto valido (12).
+- Sprint 0.0.6: INT-09 – messaggi (7), INT-10 – spedizioni ferme (9).
 - Release 2: SOC-13 – demografia completa (1).
 
-Il vecchio Sprint 2 (ex M2, "Terreno come base di level design") è superato: terreni, cibo ricavato dal terreno, zoom e pennello di mappa (STR-07) sono nel nuovo Sprint 2. Con la mappa vera, nella Release 4, il pennello servirà per le correzioni.
+Il vecchio Sprint 2 (ex M2, "Terreno come base di level design") è superato: terreni, cibo ricavato dal terreno, zoom e pennello di mappa (STR-07) sono nello Sprint 0.0.1 – La mappa. Con la mappa vera, nella Release 4, il pennello servirà per le correzioni.
 
 ---
 

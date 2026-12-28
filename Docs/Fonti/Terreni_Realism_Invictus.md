@@ -12,12 +12,12 @@ I valori sono cibo / produzione / commercio di Civilization IV; Realism Invictus
 
 | Terreno | Nome originale | Valori | Da noi |
 | --- | --- | --- | --- |
-| Prateria | Grassland | 2 / 0 / 0 | Sprint 2 |
-| Pianura | Plains | 1 / 1 / 0 | Sprint 2 |
-| Tundra | Tundra | 1 / 0 / 0 | Sprint 2, con una temperatura unica per tutta la mappa |
-| Deserto | Desert | 0 / 0 / 0 | Sprint 2 |
+| Prateria | Grassland | 2 / 0 / 0 | Sprint 0.0.1 |
+| Pianura | Plains | 1 / 1 / 0 | Sprint 0.0.1 |
+| Tundra | Tundra | 1 / 0 / 0 | Sprint 0.0.1, con una temperatura unica per tutta la mappa |
+| Deserto | Desert | 0 / 0 / 0 | Sprint 0.0.1 |
 | Ghiaccio | Ice | 0 / 0 / 0 | Per ora solo come neve sulle cime |
-| Lago | Lake | 2 / 0 / 2 | Sprint 2 (c'è già nella prova di mappa) |
+| Lago | Lake | 2 / 0 / 2 | Sprint 0.0.1 (c'è già nella prova di mappa) |
 | Costa | Coast | 1 / 0 / 2 | Release 4, con la mappa vera |
 | Oceano | Ocean | 1 / 0 / 1 | Release 4, con la mappa vera |
 
@@ -27,18 +27,18 @@ I fiumi non sono un terreno: in Civilization IV scorrono tra una casella e l'alt
 
 | Rilievo | Nome originale | Cosa fa lì | Da noi |
 | --- | --- | --- | --- |
-| Piano | Flatland | Niente | Sprint 2, dall'altitudine |
-| Collina | Hill | -1 cibo, +1 produzione | Sprint 2, dall'altitudine |
-| Montagna | Peak | Non si attraversa e non rende | Sprint 2, dall'altitudine |
+| Piano | Flatland | Niente | Sprint 0.0.1, dall'altitudine |
+| Collina | Hill | -1 cibo, +1 produzione | Sprint 0.0.1, dall'altitudine |
+| Montagna | Peak | Non si attraversa e non rende | Sprint 0.0.1, dall'altitudine |
 
 ## Cosa c'è sopra
 
 | Nome | Nome originale | Origine | Cosa fa lì | Da noi |
 | --- | --- | --- | --- | --- |
-| Foresta | Forest | Civ IV | +1 produzione, rallenta chi passa, protegge chi si difende, fa bene alla salute delle città vicine | Sprint 2 |
-| Macchia | Scrubland | Realism Invictus | Compare nei deserti | Sprint 2, con un ruolo nostro: è il bosco che si impoverisce |
-| Palude | Marsh | Realism Invictus | Non rende quasi nulla, fa male alla salute delle città vicine e indebolisce chi ci si difende; con una tecnologia avanzata si bonifica | Sprint 2; la bonifica più avanti |
-| Piana alluvionale | Flood Plains | Civ IV | Solo nel deserto lungo un fiume: +3 cibo, ma fa male alla salute | Sprint 2 in parte (rive fertili); le piene con le stagioni, Release 4 |
+| Foresta | Forest | Civ IV | +1 produzione, rallenta chi passa, protegge chi si difende, fa bene alla salute delle città vicine | Sprint 0.0.1 |
+| Macchia | Scrubland | Realism Invictus | Compare nei deserti | Sprint 0.0.1, con un ruolo nostro: è il bosco che si impoverisce |
+| Palude | Marsh | Realism Invictus | Non rende quasi nulla, fa male alla salute delle città vicine e indebolisce chi ci si difende; con una tecnologia avanzata si bonifica | Sprint 0.0.1; la bonifica più avanti |
+| Piana alluvionale | Flood Plains | Civ IV | Solo nel deserto lungo un fiume: +3 cibo, ma fa male alla salute | Sprint 0.0.1 in parte (rive fertili); le piene con le stagioni, Release 4 |
 | Terre fertili: terra nera e terra vulcanica | Fertile soils: chernozem, andosol | Realism Invictus | Rare: +1 cibo, e ci si possono avviare nuove colture | Release 4, con i campi (terre vulcaniche ci sono anche nel Lazio, sui Colli Albani) |
 | Giungla | Jungle | Civ IV | -1 cibo, rallenta chi passa, protegge chi si difende, fa male alla salute | Dopo |
 | Savana | Savannah | Realism Invictus | Bosco rado vicino all'equatore, una foresta più leggera: si può tagliare | Dopo |

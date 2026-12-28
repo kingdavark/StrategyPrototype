@@ -7,15 +7,30 @@ Questo documento descrive lo stack tecnologico, la struttura dei file, le conven
 ## Stack tecnologico
 
 - Linguaggio: JavaScript (ES6+)
-- Motore di rendering 2D: Phaser 3 (caricato da CDN)
-- Plugin rexBoard (griglia esagonale) caricato da CDN nella `preload()` di `main.js`
-- Gestione moduli: inizialmente script globali concatenati; possibile migrazione a moduli ES6 con Vite in futuro
+- Gestione moduli: script globali, nessun build; possibile migrazione a moduli ES6 con Vite in futuro
+
+Il progetto ha due pagine indipendenti, che si aprono con doppio clic e non condividono script né dati:
+
+| Pagina | Cosa apre | Motore |
+| --- | --- | --- |
+| `index.html` | La mappa nuova e il suo editor (dal Batch 0.0.0.1) | Phaser 4.3 in copia locale (`lib/`), senza rexBoard |
+| `game.html` | Il gioco di oggi, invariato fino allo Sprint 0.0.2 | Phaser 3 da CDN, più il plugin rexBoard caricato nella `preload()` di `main.js` |
 
 ## Struttura file
 
-Codice:
+Mappa nuova (`index.html`):
 
-- `index.html` – punto di ingresso, carica Phaser e gli script
+- `css/map.css` – stili della pagina della mappa
+- `lib/phaser-4.3.0.min.js` – copia locale di Phaser 4.3
+- `js/map/mapConfig.js` – tutti i numeri della mappa
+- `js/map/mapCore.js` – dati e regole della mappa, senza disegno; gira anche in Node
+- `js/map/mapView.js` – disegno
+- `js/map/mapEditor.js` – pennelli, pannelli, Annulla, etichetta e messaggi
+- `js/map/mapMain.js` – avvio di Phaser, vista e mouse
+
+Gioco di oggi (`game.html`):
+
+- `game.html` – pagina del gioco e pannelli HTML, carica Phaser e gli script
 - `css/style.css` – stili per UI HTML sovrapposta
 - `js/config.js` – parametri di gioco centralizzati nell'oggetto `GameConfig`
 - `js/world.js` – griglia esagonale spaziale, layer di densità, query spaziali
@@ -37,10 +52,19 @@ Documentazione tecnica (uno per script):
 - `Docs/Technical/06_Time.md` – `js/time.js`
 - `Docs/Technical/07_Resources.md` – `js/resources.js`
 - `Docs/Technical/08_UI.md` – `js/ui.js`
+- `Docs/Technical/09_MapConfig.md` – `js/map/mapConfig.js`
+- `Docs/Technical/10_MapCore.md` – `js/map/mapCore.js`
+- `Docs/Technical/11_MapView.md` – `js/map/mapView.js`
+- `Docs/Technical/12_MapEditor.md` – `js/map/mapEditor.js`
+- `Docs/Technical/13_MapMain.md` – `js/map/mapMain.js`
 
 ## Ordine di caricamento degli script
 
-L'ordine di caricamento in `index.html` è importante perché gli script sono globali e dipendono l'uno dall'altro:
+Gli script sono globali e dipendono l'uno dall'altro, quindi l'ordine conta.
+
+In `index.html`: Phaser, `mapConfig.js`, `mapCore.js`, `mapView.js`, `mapEditor.js`, `mapMain.js`. Ognuno usa solo quelli che lo precedono.
+
+In `game.html`:
 
 1. Phaser (CDN)
 2. `config.js` (definisce GameConfig e funzioni derivate)
@@ -54,7 +78,13 @@ L'ordine di caricamento in `index.html` è importante perché gli script sono gl
 
 ## Architettura ad alto livello
 
-Il prototipo è organizzato in moduli con responsabilità separate:
+### Mappa nuova
+
+Le dipendenze vanno in una sola direzione: `mapMain` passa mouse e tempo a `mapEditor`, che modifica il mondo di `mapCore` e chiede a `mapView` di ridisegnarlo. Il nucleo non conosce gli altri. I ritocchi a mano sono separati dalla base generata, quindi restano quando cambiano regole e impostazioni.
+
+### Gioco di oggi
+
+Il gioco è organizzato in moduli con responsabilità separate:
 
 - **Configurazione**: `GameConfig` centralizza tutti i parametri di gioco. Nessuna costante di gioco hardcoded nel resto del codice.
 - **Mondo**: la griglia esagonale spaziale (via rexBoard) e i layer di densità vivono in `world.js`. Espone funzioni di query e modifica (es. `getCell`, `worldToCell`, `cellToWorld`, `reduceCellDensity`).
@@ -66,7 +96,9 @@ Il prototipo è organizzato in moduli con responsabilità separate:
 
 ## Ciclo di aggiornamento (game loop)
 
-Phaser chiama `update(time, delta)` in `main.js` a ogni frame. Tutta la logica usa il tempo di gioco (delta scalato dalla velocità), non il numero di frame. Il dettaglio è in `04_Main.md`.
+Nella mappa nuova il ciclo è in `13_MapMain.md`: la mappa si ricalcola solo quando qualcosa cambia, non a ogni frame.
+
+Nel gioco di oggi Phaser chiama `update(time, delta)` in `main.js` a ogni frame. Tutta la logica usa il tempo di gioco (delta scalato dalla velocità), non il numero di frame. Il dettaglio è in `04_Main.md`.
 
 1. **Tempo**: `TimeManager` calcola il delta di gioco (`delta reale * velocità`, 0 in pausa) e il tempo cumulativo `gameTimeSec`.
 2. **Urbanizzazione**: se la popolazione del settlement è cambiata, vengono ricalcolate le frazioni urbanizzate delle celle.

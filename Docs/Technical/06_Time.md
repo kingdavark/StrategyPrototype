@@ -59,7 +59,7 @@ Restituisce un'etichetta leggibile per la velocità corrente:
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script dopo `ui.js`.
+- `game.html` – carica lo script dopo `ui.js`.
 - `js/main.js` – usa `TimeManager.getGameDelta`, `togglePause`, `setSpeedIndex`, `increaseSpeed`, `decreaseSpeed`, `getSpeedLabel`. Al game over mette in pausa con `setSpeedIndex(0)` e blocca i tasti di velocità.
 
 ## Dipendenze in uscita

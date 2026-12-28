@@ -223,7 +223,7 @@ Il comportamento progettato per ciascuno stato è descritto nel documento di Gam
 
 ## Dipendenze in ingresso
 
-- `index.html` – carica lo script dopo `world.js`.
+- `game.html` – carica lo script dopo `world.js`.
 - `js/main.js` – crea le spedizioni (click destro su mappa), imposta `pendingTarget` o la nuova area (clic destro su una spedizione), le richiama (R), le scioglie (C), cambia modalità (F, A), le disegna e chiama `exp.update(delta)` ogni frame (su una copia dell'elenco). Usa `settlement`, `getSettlementPopulation`, `getSettlementPresentPopulation`, `getReserveDays`, `getEffectiveLocalGatherRadiusKm`, `isInsideLocalRadius`, `Expedition.getSearchCircle`, `Expedition.removeMembers`, `Expedition.isAway`, `Expedition.isStarving`, `waitingForProvisions`. Il costruttore di `Expedition` è `(id, popType, workerCount, startX, startY, areaX, areaY, settlementRef)`: il raggio non si passa più.
 - `js/debug.js` – modifica Pop e settlement tramite l'assegnazione e la rimozione di lavoratori locali.
 - `js/world.js` – legge `settlement.x`/`settlement.y` in `updateUrbanizedFractions`.

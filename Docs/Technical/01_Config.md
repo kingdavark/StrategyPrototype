@@ -220,7 +220,7 @@ Eliminati nel Batch 8: `cellAbandonThreshold`, `cellScoreDensityWeight`, `cellSc
 
 ## Dipendenze in ingresso
 
-Nessuna. Questo script viene caricato direttamente da `index.html`.
+Nessuna. Questo script viene caricato direttamente da `game.html`.
 
 ## Dipendenze in uscita
 
@@ -235,7 +235,7 @@ Nessuna. Questo script non chiama altri moduli.
 
 ## Note per modifiche
 
-- Ogni nuovo parametro di gioco va aggiunto a `GameConfig` e contestualmente esposto nel pannello di debug (in `index.html` con id `cfg-<nomeParametro>`, gestito da `05_Debug.md`).
+- Ogni nuovo parametro di gioco va aggiunto a `GameConfig` e contestualmente esposto nel pannello di debug (in `game.html` con id `cfg-<nomeParametro>`, gestito da `05_Debug.md`).
 - I parametri derivati non vanno mai salvati come costanti: vanno ricalcolati ogni volta che servono.
 - I parametri strutturali (`hexCenterDistanceKm`, `pixelsPerKm`, `worldWidth`, `worldHeight`) richiedono il reload della pagina perché la griglia è costruita all'avvio con costanti derivate in `world.js`.
 - Modifiche a questo file possono impattare tutti gli altri script, perché tutti leggono da `GameConfig`.

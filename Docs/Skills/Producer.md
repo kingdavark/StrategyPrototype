@@ -28,6 +28,8 @@ Il lavoro segue un modello agile a tre livelli (dettagli in `Docs/ROADMAP.md`, "
 
 Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livello serve quello sopra. Il contenuto di un batch o di uno sprint può cambiare nel thread in corso finché l'obiettivo regge; si torna alla retrospettiva, o a un thread straordinario, solo quando l'obiettivo cambia o diventa obsoleto (per uno sprint sempre, per un batch a seconda della gravità). Se un cambio di contenuto modifica una decisione registrata, si registra in `DECISIONI.md`.
 
+Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (`Docs/ROADMAP.md`, "Numerazione"). Se inserisce uno sprint o un batch in mezzo, fa scalare quelli non ancora iniziati e aggiorna i rimandi.
+
 ### Come si definisce una release
 
 - **Obiettivo**: cosa vogliamo far provare ai tester e cosa vogliamo capire, in una frase con una sola domanda. Se non ci sta, sono troppe cose insieme: si divide.
@@ -116,7 +118,7 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 - Priorità del catalogo riviste.
 - Sprint successivo definito (planning); obiettivo della release definito o confermato.
 - Decisioni registrate in `DECISIONI.md`.
-- Un breve resoconto in `Docs/Retrospettive/Sprint<numero>.md`.
+- Un breve resoconto in `Docs/Retrospettive/Sprint_<numero>.md` (esempio: `Sprint_0.0.1.md`).
 - Archivio dei batch dello sprint controllato: i batch si archiviano a fine batch, a cura del Designer.
 
 ## Catalogo e backlog
@@ -146,21 +148,21 @@ I thread di batch e gli straordinari di design sono del Designer. All'inizio di 
 È compito del thread accorgersene: lo dice a Davide in una riga e chiede il passaggio al coordinatore, appena succede uno di questi casi:
 
 - si scende nel design di una feature (regole, formule, interfaccia) → thread con la skill del Designer;
-- il planning è chiuso → commit con l'ok di Davide, poi thread di batch con il messaggio P1;
+- il planning è chiuso → commit con l'ok di Davide, poi, con un secondo ok, thread di batch con il messaggio P1;
 - il thread è diventato molto lungo.
 
 Prima del passaggio, verificare che tutto ciò che è stato deciso sia scritto nei documenti.
 
 ## Messaggi standard
 
-Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Ogni messaggio rimanda ai documenti, non li ripete. Il Producer riceve il messaggio P2 dal Designer (modello in `Docs/Skills/Designer.md`) e prepara il P1.
+Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Chi scrive un messaggio lo mostra prima per intero a Davide, da solo e non insieme ad altre richieste di approvazione, e lo manda al coordinatore solo dopo il suo ok. Il coordinatore lo inoltra senza cambiarne il contenuto. Ogni messaggio rimanda ai documenti, non li ripete. Il Producer riceve il messaggio P2 dal Designer (modello in `Docs/Skills/Designer.md`) e prepara il P1.
 
 **P1 – dal Producer al Designer** (a fine planning):
 
 ```
 Tipo di thread: batch (skill del Designer, Docs/Skills/Designer.md). Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
-Sprint: <Sprint N – obiettivo>, al servizio della <Release N – obiettivo>.
-Passo da fare: Step 0 del Batch <N> (<titolo>), voci del catalogo <ID e nome>.
+Sprint: <numero e titolo – obiettivo>, al servizio della <release – obiettivo>.
+Passo da fare: Step 0 del batch <numero> (<titolo>), voci del catalogo <ID e nome>.
 Modello e sforzo consigliati: <...>.
 Note del Producer: <tagli decisi ed esperienze che si perdono, esperienze da proteggere in gioco, rischi per il divertimento da tenere d'occhio>.
 ```
@@ -168,6 +170,7 @@ Note del Producer: <tagli decisi ed esperienze che si perdono, esperienze da pro
 ## Regole
 
 - Linguaggio semplice; niente codice.
+- Una sola richiesta di approvazione per messaggio: modifiche ai documenti, commit e messaggi agli altri ruoli si chiedono uno alla volta.
 - Segnalare incoerenze di regole, di bilanciamento o di scope prima di costruirci sopra.
 - Per ogni proposta dire il costo e cosa si taglia, senza togliere identità.
 - Non fare assunzioni: se qualcosa non è chiaro, chiedere.

@@ -91,17 +91,20 @@ Prima di toccare qualsiasi file, elencare a Davide nel concreto le modifiche che
 2. Aggiornare il catalogo: voci nuove o descrizioni cambiate. Orizzonte e ordine restano al Producer.
 3. Aggiornare in `ROADMAP.md` descrizione, costo e stato del batch.
 4. Registrare in `DECISIONI.md` solo le decisioni che cambiano una scelta precedente o scartano alternative che potrebbero tornare in mente. Le decisioni che cambiano obiettivi o priorità spettano al Producer.
-5. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello in fondo al file (vedi "Il file del task"), compresa la riga "Voci del catalogo". Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze"). I test si scrivono prima di passare il codice, in due sezioni distinte:
+5. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello in fondo al file (vedi "Il file del task"), compresa la riga "Voci del catalogo" e la sezione "Definition of done": obiettivo, cosa entra, cosa resta fuori e vincoli, test, chiusura. Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze"). I test si scrivono prima di passare il codice, in due sezioni distinte:
    - "Test funzionali (Programmatore)": prove che esegue il Programmatore, in automatico dove possibile (anche velocizzando il tempo nel browser), con il risultato atteso.
-   - "Test di gameplay (Davide e Designer)": il focus iniziale dei test di gioco. Per ognuno: azioni da compiere, cosa osservare, quale risultato conferma l'ipotesi di design e quale la smentisce. Il Programmatore può suggerire controlli aggiuntivi; il criterio di giudizio dei nuovi test lo definisce il Designer.
+   - "Test di gameplay (Davide e Designer)": il focus iniziale dei test di gioco. Per ognuno: azioni da compiere, cosa osservare, quale risultato conferma l'ipotesi di design e quale la smentisce, con una soglia (per esempio "almeno quattro su cinque"). Il Programmatore può suggerire controlli aggiuntivi; il criterio di giudizio dei nuovi test lo definisce il Designer.
    - "Dati o stati utili per i test": ciò che serve per provarli (valori da impostare dal pannello debug, celle da usare, passi preliminari).
-6. Preparare il messaggio per il Programmatore (modello D1 in "Messaggi standard") e mostrarlo a Davide insieme al task.
+6. Riportare a Davide nel thread la definition of done per intero, con tutti i test scritti per esteso, e aspettare il suo ok.
+7. Dopo quell'ok, mostrargli in un messaggio separato il testo per il Programmatore (modello D1 in "Messaggi standard").
 
 Il commit non si propone in questo step: le modifiche ai documenti restano da committare fino alla chiusura del batch (vedi Step 3). Fa eccezione il commit intermedio se Davide cambia PC (`CLAUDE.md`, "Git").
 
-Davide legge il task e il messaggio per il Programmatore. Con il suo ok il Designer manda il messaggio al coordinatore, che avvia il thread del Programmatore.
+Con l'ok di Davide al messaggio il Designer lo manda al coordinatore, che avvia il thread del Programmatore.
 
 ### Step 3 – Dopo l'implementazione
+
+Mentre il Programmatore lavora o durante i test, al Designer arrivano solo le richieste già previste altrove (un altro batch, il catalogo) o che possono cambiare un sistema: si ragiona prima qui, poi si decide se entrano nel batch. Difetti e ritocchi piccoli legati al batch li fa subito il Programmatore, che li aggiunge alla definition of done.
 
 - Raccogliere gli esiti: i test funzionali dal messaggio del Programmatore (modello D3, in `Docs/Skills/Programmer.md`), i test di gameplay da Davide. Per ogni controllo aggiuntivo suggerito dal Programmatore, definire cosa osservare e quale risultato conferma l'ipotesi di design.
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
@@ -109,8 +112,8 @@ Davide legge il task e il messaggio per il Programmatore. Con il suo ok il Desig
   1. Controllo rapido delle cose in sospeso in `STATO.md`: chiudere le righe che il batch doveva risolvere, aggiungere i bug nuovi, verificare che le righe assegnate al batch successivo siano ancora valide.
   2. Catalogo: aggiornare lo stato delle voci servite dal batch (fatta, in parte), il simbolo e i conteggi in cima; spostare le voci completate nella tabella "Già nel gioco".
   3. Archiviazione: spostare il batch completato da `ROADMAP.md` a `Docs/_Archivio/MVP1_Storico.md` (sezione dello sprint), con obiettivo, cosa è stato fatto, deviazioni dal task e bug chiusi o aperti. Poi riportare `TASK_ATTUALE.md` al modello vuoto.
-  4. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>`, partendo da quello proposto dal Programmatore a fine batch. Mostrarli a Davide con l'elenco dei file modificati, eliminati o spostati e, dopo il suo ok esplicito, fare commit e push su `main` (regole in `CLAUDE.md`, "Git"). Il commit del batch si fa solo dopo i test, mai prima.
-  5. Mandare al coordinatore il messaggio per il thread successivo: D2 se nello sprint restano batch, P2 per il Producer se il batch chiude lo sprint.
+  4. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `<numero> - <tipo>: <descrizione>` (esempio: `0.0.0.2 - feat: salvataggio della mappa su file`), partendo da quello proposto dal Programmatore a fine batch. Mostrarli a Davide per intero, in un messaggio dedicato, con l'elenco dei file modificati, eliminati o spostati e, dopo il suo ok esplicito, fare commit e push su `main` (regole in `CLAUDE.md`, "Git"). Il commit del batch si fa solo dopo i test, mai prima.
+  5. Fatto il commit, mostrare a Davide per intero, in un messaggio dedicato, il testo per il thread successivo e mandarlo al coordinatore solo dopo il suo ok: D2 se nello sprint restano batch, P2 per il Producer se il batch chiude lo sprint.
 
 ## Tipi di thread
 
@@ -143,12 +146,12 @@ Il modello non si sovrascrive mai.
 
 ## Messaggi standard
 
-Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Ogni messaggio rimanda ai documenti, non li ripete. Il messaggio del Programmatore per il Designer (D3) ha il suo modello in `Docs/Skills/Programmer.md`; quello del Producer per il Designer (P1) in `Docs/Skills/Producer.md`.
+Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Chi scrive un messaggio lo mostra prima per intero a Davide, da solo e non insieme ad altre richieste di approvazione, e lo manda al coordinatore solo dopo il suo ok. Il coordinatore lo inoltra senza cambiarne il contenuto. Ogni messaggio rimanda ai documenti, non li ripete. Il messaggio del Programmatore per il Designer (D3) ha il suo modello in `Docs/Skills/Programmer.md`; quello del Producer per il Designer (P1) in `Docs/Skills/Producer.md`.
 
 **D1 – dal Designer al Programmatore** (si prepara alla fine dello Step 2):
 
 ```
-Leggi Docs/Skills/Programmer.md e Docs/TASK_ATTUALE.md: devi implementare il Batch <N> (<titolo>).
+Leggi Docs/Skills/Programmer.md e Docs/TASK_ATTUALE.md: devi implementare il batch <numero> (<titolo>).
 Poi leggi Docs/STATO.md, i documenti Technical degli script da modificare e collegati indicati nel task, e i documenti di Game Design citati nei riferimenti (sola lettura).
 Segui il flusso della skill: promemoria sul modello (Step 0), poi un solo debrief, come messaggio nel thread. Non modificare nulla finché Davide non approva il debrief. Se trovi incoerenze o punti poco chiari nel task, segnalali nel debrief come domande.
 Test funzionali: li esegui tu (elenco nel task). Test di gameplay: li fanno Davide e il Designer (elenco nel task); suggerisci controlli aggiuntivi se utili.
@@ -159,7 +162,7 @@ Note del Designer: <punti di attenzione, rischi, decisioni prese nel thread>.
 
 ```
 Tipo di thread: <batch / straordinario di design> (skill del Designer, Docs/Skills/Designer.md). Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
-Passo da fare: <Step 0 del Batch N+1 / decisione X>.
+Passo da fare: <Step 0 del batch <numero> – <titolo> / decisione X>.
 Modello e sforzo consigliati: <...>.
 Input già pronti: <bug aperti, righe di STATO da decidere, note di Davide>.
 ```
@@ -168,7 +171,7 @@ Input già pronti: <bug aperti, righe di STATO da decidere, note di Davide>.
 
 ```
 Tipo di thread: retrospettiva e planning (skill del Producer, Docs/Skills/Producer.md). Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
-Sprint concluso: <Sprint N – obiettivo>.
+Sprint concluso: <numero e titolo – obiettivo>.
 Playtest da fare: <durata indicativa e controlli, con il risultato che conferma il design>.
 Righe di STATO da decidere: <sigle con titolo breve>.
 Proposte per il catalogo: <voci nuove o da rivedere, con ID e nome>.
@@ -178,6 +181,7 @@ Modello e sforzo consigliati: Opus, sforzo massimo.
 ## Regole
 
 - Linguaggio semplice; niente codice.
+- Una sola richiesta di approvazione per messaggio: modifiche ai documenti, commit e messaggi agli altri ruoli si chiedono uno alla volta.
 - Rispettare pilastri, esperienze da proteggere e regole di visione di `00_Visione_Pilastri.md`.
 - Segnalare incoerenze di regole o bilanciamento prima di costruirci sopra.
 - Per ogni proposta dire il costo e cosa tagliare per restare un prototipo, senza togliere identità.

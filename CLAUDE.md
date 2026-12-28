@@ -1,6 +1,6 @@
 # Dinastia – prototipo (StrategyPrototype)
 
-Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser. Dal Batch 9 `index.html` apre la mappa nuova, con Phaser 4.3 e senza rexBoard; il gioco di oggi resta com'è in una pagina a parte fino allo Sprint 3 (`Docs/DECISIONI.md`, 24 e 26/12/2026).
+Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre la pagina nel browser. Dal Batch 0.0.0.1 "Lo strumento entra nel progetto" `index.html` apre la mappa nuova, con Phaser 4.3 in copia locale e senza rexBoard; il gioco di oggi resta com'è in `game.html` fino allo Sprint 0.0.2 "La raccolta per zone" (`Docs/DECISIONI.md`, 24 e 26/12/2026).
 
 Questo file viene letto automaticamente all'inizio di ogni thread del progetto su claude.ai, qualunque sia il ruolo. "Chi fa cosa", "Come si lavora", "Struttura del progetto" e "Git" valgono per tutti; "Da dove partire", "Regole fisse" e "A fine batch" sono rivolte al Programmatore. Producer e Designer seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
 
@@ -14,7 +14,10 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 
 ## Come si lavora
 
-- Ogni ruolo lavora in un thread proprio. A fine lavoro manda al coordinatore il messaggio di passaggio (P1, P2, D1, D2, D3) e lui avvia o avvisa il thread giusto. Davide non copia messaggi.
+- Ogni ruolo lavora in un thread proprio. A fine lavoro scrive il messaggio di passaggio (P1, P2, D1, D2, D3), lo mostra per intero a Davide nel proprio thread e lo manda al coordinatore solo dopo il suo ok. Il coordinatore avvia o avvisa il thread giusto e inoltra il messaggio senza cambiarne il contenuto. Davide non copia messaggi.
+- **Una approvazione per messaggio**: le approvazioni si chiedono una alla volta, ognuna in un messaggio proprio: prima le modifiche ai documenti, poi il commit, poi il messaggio per un altro ruolo. Si passa alla successiva solo dopo la risposta di Davide e il lavoro che ne segue.
+- **Definition of done**: ogni batch ha, nel task, l'elenco di ciò che lo rende finito: obiettivo, cosa entra, cosa resta fuori e vincoli, test con risultato atteso, chiusura. La scrive il Designer; Davide la approva nel thread del Designer prima che parta il Programmatore e la rivede con gli esiti nel thread del Programmatore.
+- **Numeri**: release, sprint e batch seguono lo schema `X.R.S.B` (`Docs/ROADMAP.md`, "Numerazione").
 - I passaggi non sostituiscono le approvazioni di Davide: design, elenco delle modifiche ai documenti, debrief del Programmatore, test di gameplay, commit e push.
 - Nella cartella scrive un solo thread alla volta.
 - La continuità sta nei documenti, non nei thread.
@@ -23,19 +26,22 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 
 - Si lavora solo sul ramo `main`.
 - Davide usa due PC. Prima di iniziare si controlla che la cartella sia allineata a GitHub e senza modifiche in sospeso di altri; se è solo indietro si scaricano gli aggiornamenti, in ogni altro caso ci si ferma e si chiede.
-- Commit e push li fa Claude a fine lavoro: prima mostra a Davide file modificati, titolo e descrizione, poi aspetta il suo ok esplicito. Un ok vale solo per quel commit.
+- Commit e push li fa Claude a fine lavoro: prima mostra a Davide, per intero, file modificati, titolo e descrizione, poi aspetta il suo ok esplicito. Un ok vale solo per quel commit.
 - A fine batch il commit lo fa il Designer, dopo i test e l'archiviazione. Il Programmatore lo propone soltanto.
 - Se Davide cambia PC con un lavoro a metà, si propone un commit intermedio: ciò che non è su GitHub sull'altro PC non c'è.
 - Mai push forzati, né comandi che scartano modifiche o riscrivono la storia senza l'ok esplicito di Davide.
 
 ## Struttura del progetto
 
-- `index.html` – pagina del gioco e pannelli HTML (debug, lavoratori locali).
-- `css/style.css` – stili.
-- `js/` – script del gioco, uno per sistema: `config`, `world`, `units`, `time`, `debug`, `main` (`resources` e `ui` vuoti, per il futuro).
+- `index.html` – la mappa nuova e il suo editor (Phaser 4.3).
+- `js/map/` – script della mappa: `mapConfig` (tutti i numeri), `mapCore` (dati e regole, gira anche in Node), `mapView` (disegno), `mapEditor` (pennelli e pannelli), `mapMain` (avvio, vista, mouse).
+- `css/map.css` – stili della pagina della mappa.
+- `lib/phaser-4.3.0.min.js` – copia locale di Phaser 4.3, usata solo dalla mappa.
+- `game.html` – pagina del gioco di oggi e pannelli HTML (debug, lavoratori locali), con Phaser 3 e rexBoard da CDN.
+- `css/style.css` – stili del gioco di oggi.
+- `js/` – script del gioco di oggi, uno per sistema: `config`, `world`, `units`, `time`, `debug`, `main` (`resources` e `ui` vuoti, per il futuro).
 - `tools/dev-server.js` – server statico minimo (Node, senza dipendenze) per provare il gioco nel browser integrato di Claude: `node tools/dev-server.js`, poi `http://localhost:5173`. Non fa parte del gioco.
 - `.claude/launch.json` – configurazione che avvia il server sopra dall'app desktop di Claude (`preview_start`, nome `game`).
-- `Prototipi/Mappa/` – prova dello strumento di mappa fatta in chat: è la base del Batch 9, che la porta nel gioco e poi la elimina. Istruzioni in `LEGGIMI.md`. Non fa parte del gioco.
 - `CLAUDE.md` – questo file.
 - `Docs/STATO.md` – cosa è aperto adesso.
 - `Docs/TASK_ATTUALE.md` – il batch da implementare.
@@ -79,4 +85,5 @@ Il thread parte di norma da un messaggio preparato dal Designer e passato dal co
 1. Aggiorna i documenti Technical degli script toccati.
 2. Aggiorna `Docs/STATO.md` (Adesso, lavori a metà, bug trovati) e spunta il batch in `ROADMAP.md`.
 3. Esegui tu i test tecnici e funzionali (nel browser integrato con `tools/dev-server.js`, più `node --check`), correggendo e ripetendo se falliscono; elenca poi a Davide i test di gameplay del task, che fa lui con il Designer. Dettagli in `Programmer.md` (Step 4a e 4b). Se Node manca, ricorda a Davide di installarlo.
-4. A tutti i test superati, manda al coordinatore il messaggio per il Designer, con il commit proposto nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").
+4. Riporta a Davide la definition of done con l'esito di ogni test, per esteso.
+5. A tutti i test superati, mostra a Davide il messaggio per il Designer (D3) e mandalo al coordinatore solo dopo il suo ok. Il commit proposto usa il formato `<numero> - <tipo>: <descrizione>` (esempio: `0.0.0.2 - feat: salvataggio della mappa su file`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").

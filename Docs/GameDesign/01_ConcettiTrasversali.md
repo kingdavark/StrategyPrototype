@@ -69,7 +69,7 @@ Questo documento raccoglie i concetti condivisi tra tutti i sistemi di gioco. Se
 
 ## Griglia esagonale
 
-Vale per il gioco di oggi. La mappa nuova usa una griglia nascosta a quadrati, e il gioco ci passa nello Sprint 3 (vedi `02_Mappa_Risorse.md`, "Griglia di calcolo").
+Vale per il gioco di oggi. La mappa nuova usa una griglia nascosta a quadrati, e il gioco ci passa nello Sprint 0.0.2 "La raccolta per zone" (vedi `02_Mappa_Risorse.md`, "Griglia di calcolo").
 
 La mappa è composta da una griglia di esagoni point-top (vertice in alto). Ogni esagono rappresenta un'area di riferimento con distanza tra centri adiacenti pari a 1 km.
 
