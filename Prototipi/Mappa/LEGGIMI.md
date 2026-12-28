@@ -8,6 +8,8 @@ Si apre con doppio clic su `index.html`, in un browser con WebGL (la grafica acc
 
 - `mapcore.js` – il nucleo: dati e regole, nessun disegno. Gira anche in Node, con `require('./mapcore.js')`.
 - `index.html` – il disegno, con Phaser 4.3, e i comandi: legge il nucleo e gli passa i ritocchi.
+- `rilievo.html` – la stessa prova con il rilievo ombreggiato approvato il 26/12/2026 e le linee di quota ogni 100 metri sempre accese. È un riferimento visivo: cambia solo il disegno.
+- `rilievo_riferimento.png` – come deve apparire: sopra senza linee, sotto con le linee.
 - `phaser.min.js` – Phaser 4.3.0, copia locale.
 
 ## Com'è fatta

@@ -27,7 +27,7 @@ La città cresce in **area occupata**, misurata in km². Per il prototipo la cre
 
 `areaCittaKm2 = popolazione * settlementGrowthPerPerson`
 
-con `settlementGrowthPerPerson` (default 0.001 km²/persona) e area minima `settlementMinAreaKm2` (default 0.01 km²).
+con `settlementGrowthPerPerson` (km² per persona) e area minima `settlementMinAreaKm2` (km²); i valori sono in `config.js`.
 
 ### Come si espande
 

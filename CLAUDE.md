@@ -1,6 +1,6 @@
 # Dinastia – prototipo (StrategyPrototype)
 
-Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser. Dal Batch 9 il gioco passa a Phaser 4.3, senza rexBoard (`Docs/DECISIONI.md`, 24/12/2026).
+Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser. Dal Batch 9 `index.html` apre la mappa nuova, con Phaser 4.3 e senza rexBoard; il gioco di oggi resta com'è in una pagina a parte fino allo Sprint 3 (`Docs/DECISIONI.md`, 24 e 26/12/2026).
 
 Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessione. Nel nostro flusso Claude Code fa solo il Programmatore, quindi le istruzioni che seguono sono rivolte a lui. Producer e Designer lavorano in chat e seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
 
@@ -48,7 +48,7 @@ La sessione parte di norma da un messaggio preparato dal Designer (il modello D1
 
 - Non modificare mai `Docs/GameDesign/`, `Docs/CATALOGO.md`, `Docs/DECISIONI.md` né la pianificazione in `ROADMAP.md` (puoi solo spuntare il batch completato). Se trovi incoerenze, segnalale a Davide.
 - Codice, commenti e nomi in inglese; documenti in italiano.
-- Ogni nuovo parametro va in `GameConfig` e nel pannello debug (checklist in `Programmer.md`).
+- Ogni nuovo parametro del gioco va in `GameConfig` e nel pannello debug (checklist in `Programmer.md`). I parametri della mappa vanno invece nel file di configurazione della mappa; nel pannello dell'editor vanno quelli indicati dal task.
 - La logica ragiona in km e ore di gioco; i pixel servono solo per disegnare.
 - Delta time per tutto ciò che cambia nel tempo.
 - Raggi e aree: ogni cella va selezionata con un test di distanza circolare.

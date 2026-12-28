@@ -25,7 +25,7 @@ Il Programmatore:
 3. **Leggi anche i documenti Technical degli script collegati** indicati nel task o nelle sezioni "Dipendenze".
 4. **Se una modifica cambia una dipendenza** (nuova funzione pubblica, cambio di firma, nuovo stato globale), aggiorna i documenti Technical corrispondenti.
 5. **Nei documenti Technical non scrivere i valori dei parametri**: stanno solo in `config.js`. Descrivi significato, unità di misura e chi li usa.
-6. **Ogni nuovo parametro di GameConfig va esposto nel pannello debug** (vedi checklist in fondo).
+6. **Ogni nuovo parametro di GameConfig va esposto nel pannello debug** (vedi checklist in fondo). Fanno eccezione i parametri della mappa: stanno in un file di configurazione proprio e, se il task lo chiede, nel pannello dell'editor, con unità di misura e descrizione.
 7. **Git: solo comandi di lettura** (`git status`, `git diff`, `git log`). Commit, push, branch e ripristini li fa Davide con GitHub Desktop: non fornire comandi git, solo titolo e descrizione del commit ed eventualmente l'elenco dei file da eliminare o spostare.
 8. **Non usare comandi shell per scrivere o modificare file** (redirezioni, `echo`, script): usa gli strumenti di modifica file di Claude Code.
 9. **Strumenti di test**: `tools/dev-server.js` (server statico in Node) e `.claude/launch.json` (configurazione `game`) sono del Programmatore. Chi li crea, sposta o modifica aggiorna la mappa in `CLAUDE.md`. Non fanno parte del gioco.

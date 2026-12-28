@@ -46,7 +46,7 @@ Le ere descrivono come cresce la complessità nel gioco, non l'ordine di svilupp
 
 ### Era 0 – Nomadismo
 
-Tecnologie assenti. Comandi diretti del capo tribù.
+All'inizio la tribù sa solo raccogliere; gli attrezzi si imparano facendo. Comandi diretti del capo tribù.
 
 - Raccolta e caccia.
 
@@ -54,7 +54,7 @@ Tecnologie assenti. Comandi diretti del capo tribù.
 
 - Consumo cibo e morte per fame.
 
-- Nessuna proprietà privata, nessuna lavorazione.
+- Nessuna proprietà privata. Si fanno solo attrezzi, armi e ceste semplici, prima di legno e poi di pietra; nessun'altra lavorazione.
 
 - Pop generici, poche decine di individui.
 

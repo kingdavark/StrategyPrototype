@@ -2,11 +2,86 @@
 
 ## Scopo
 
-Questo documento descrive la struttura della mappa, la griglia esagonale, i layer di densità delle risorse naturali e le regole di sfruttamento e rigenerazione. Include anche la visione futura sulla simulazione persistente a livelli di dettaglio.
+Questo documento descrive la struttura della mappa, la griglia di calcolo, i layer di densità delle risorse naturali e le regole di sfruttamento e rigenerazione. Include anche la visione futura sulla simulazione persistente a livelli di dettaglio.
 
 ---
 
-## Griglia esagonale
+## Griglia di calcolo
+
+La mappa nuova (Sprint 2) è naturale: il giocatore non vede celle. Sotto c'è una griglia di calcolo nascosta a **quadrati da 250 metri** di lato, che serve solo a fare i conti. Motivi e alternative scartate sono in `DECISIONI.md` (24/12/2026).
+
+Le distanze si misurano sempre in km tra i centri delle celle, quindi muoversi in diagonale non è avvantaggiato. Raggi e aree si selezionano con un test di distanza circolare.
+
+Nota sul codice attuale: il gioco di oggi usa ancora gli esagoni e resta apribile a parte fino allo Sprint 3, quando campo, squadre e raccolta passano sulla mappa nuova. Le sezioni di questo documento che parlano di esagoni descrivono il gioco di oggi.
+
+---
+
+## Mappa generata: dalle cause agli effetti
+
+Nota sul codice attuale: queste regole entrano con il Batch 9, a partire dalla prova di mappa. Il gioco di oggi non le usa.
+
+Le cause iniziali sono due, **altitudine** e **pioggia**. Tutto il resto si ricava da lì, in quest'ordine, e si ricalcola a ogni modifica. I valori vanno da 0 a 1, tranne l'altitudine (metri), la pendenza (metri di dislivello per km) e le distanze (km). I valori dei parametri stanno nel file di configurazione della mappa e si cambiano dal pannello dell'editor (vedi `09_UI.md`, "Strumento di mappa").
+
+| Valore | Cosa lo determina | Cosa si può impostare | Su cosa influisce |
+| --- | --- | --- | --- |
+| Altitudine | Seme e impostazione "Montagne", più i ritocchi | Montagne, alza, abbassa | Pendenza, fiumi, suolo, fertilità, bosco |
+| Pendenza | Differenza di altitudine tra celle vicine | Solo tramite l'altitudine | Fa scendere qualità del suolo e fertilità |
+| Pioggia | Impostazione "Pioggia" (una per tutta la mappa) e differenze locali decise dal seme: una zona arida, un po' di più sulle montagne generate, piccole variazioni | Pioggia | Fa salire umidità e fiumi; dove è poca il suolo è sabbia |
+| Fiumi e laghi | L'altitudine decide il percorso; pioggia e impostazione "Fiumi" ne aumentano numero e larghezza | Fiumi, lunghezza minima, pennelli | Fanno salire l'umidità e la qualità del suolo vicino |
+| Umidità | Sale con la pioggia, scende con la distanza dall'acqua | I due pesi e le due distanze | Fa salire fertilità e bosco |
+| Qualità del suolo | Il tipo di suolo | Pennelli del suolo | Fertilità, in proporzione esatta; anche bosco e pietra |
+| Fertilità | Qualità del suolo, umidità, pendenza e quota | Le due perdite massime; non si dipinge | Fa salire il cibo |
+| Bosco | Umidità, suolo, quota e impostazione "Boschi" | Boschi, pennelli | Fa salire un po' il cibo; dà la legna |
+| Pietra | A chiazze decise dal seme, solo su roccia | Pennello | Materiale, dallo Sprint 4 |
+| Cibo | Fertilità e bosco | Niente di diretto | Raccolta, dallo Sprint 3 |
+
+### Fiumi e laghi
+
+- Ogni cella raccoglie acqua, di più se piove di più. L'acqua scende verso il basso e si somma lungo la strada: dove supera una soglia nasce un fiume. Più acqua si somma, più il fiume è largo.
+- I fiumi seguono il rilievo, quindi cambiano se cambia l'altitudine. Quelli disegnati a mano restano dove sono, anche in salita, e il terreno gli si adatta.
+- I laghi generati si scelgono una volta sola, quando nasce la mappa: un ritocco non li sposta.
+- Una conca chiusa, abbastanza profonda ed estesa, si riempie d'acqua. Dal Batch 10 si riempie solo se le arriva acqua da un fiume o da un lago, e l'acqua segue le modifiche del terreno.
+
+### Umidità
+
+`umidità = umiditàMassimaDallaPioggia * pioggia + umiditàMassimaDallAcqua * vicinanza` (massimo 1)
+
+- `vicinanza` è massima sulla riva, un po' più bassa per i fiumi piccoli, e cala allontanandosi. Il parametro della distanza indica dove l'effetto è sceso a circa un terzo; ce n'è uno per i fiumi piccoli e uno per fiumi grandi e laghi.
+- I due massimi dicono quanta umidità può dare ciascuna fonte da sola.
+
+### Qualità del suolo
+
+Dice quanto è buona la terra in sé, senza contare quanta acqua ha. Dal migliore al peggiore:
+
+- **terra migliore**: vicino all'acqua, in piano e a bassa quota, dove i fiumi depositano terra fertile;
+- **terra normale**: tutto il resto;
+- **sabbia**: dove piove poco;
+- **roccia**: in alto o sui pendii ripidi, dove la pioggia porta via la terra. Gli affioramenti in pianura si possono dipingere; generati dalle regole arrivano con i batch 11 e 12.
+
+### Fertilità
+
+`fertilità = qualitàDelSuolo * effettoUmidità * riduzionePendenza * riduzioneQuota`
+
+- È una moltiplicazione perché basta un fattore pessimo a rovinare tutto: terra ottima senz'acqua non rende.
+- `effettoUmidità` è zero sotto una soglia, pieno sopra un'altra, e sale gradualmente in mezzo. Oltre il pieno non si guadagna altro; oggi il troppo umido non fa danni (la palude arriva con il Batch 11).
+- Pendenza e quota non tolgono nulla fino a una soglia, poi tolgono sempre di più fino alla perdita massima, che è un parametro.
+
+### Bosco, pietra e cibo
+
+- **Bosco**: indica quanto è fitto e quanta legna c'è. Vuole umidità, è più rado in pianura, si dirada in alto fino a sparire, non cresce sulla sabbia e poco sulla roccia.
+- **Pietra**: indica quanto è ricco il giacimento, non quanta superficie copre.
+- **Cibo**: soprattutto dalla fertilità, con un'aggiunta dal bosco se il terreno è umido. È il tetto a cui la cella ricresce e prenderà il posto della densità iniziale di oggi. Le celle nuove sono molto più piccole degli esagoni: il consumo per cella va ritarato nello Sprint 3.
+
+### Ritocchi
+
+- La mappa generata e i ritocchi stanno separati: cambiando impostazioni o regole i ritocchi restano. "Nuova mappa" li cancella, ma si può annullare.
+- Il valore dipinto (suolo, bosco, pietra) sostituisce quello calcolato, e tutto ciò che ne dipende si aggiorna.
+- Alzare e abbassare agisce in metri al secondo: conta quanto si tiene premuto, non la velocità del computer né del mouse.
+- Le altitudini si salvano in metri, tra zero (livello del mare) e un massimo modificabile. Alzare il massimo non cambia le mappe già fatte.
+
+---
+
+## Griglia esagonale (gioco di oggi)
 
 La mappa è composta da una griglia di **esagoni point-top** (vertice in alto). Ogni esagono è un'unità spaziale identificata dalle sue coordinate nella griglia (colonna, riga).
 
@@ -24,9 +99,9 @@ La mappa del prototipo è limitata alla finestra di gioco; la sua superficie in 
 
 ---
 
-## Perché esagoni
+## Perché esagoni (gioco di oggi)
 
-La scelta della griglia esagonale deriva da tre motivi:
+La scelta della griglia esagonale, fatta nel Batch 6.6.5 e superata dal 24/12/2026, derivava da tre motivi:
 
 1. **Distanze uniformi**: ogni esagono ha 6 vicini equidistanti. Non esiste il bias diagonale dei quadrati (dove muoversi in diagonale costa `√2` volte un passo ortogonale).
 2. **Realismo geometrico**: le aree di influenza (raggio locale, area di raccolta) sono più realistiche come esagoni che come rettangoli o cerchi sovrapposti a griglia quadrata.
@@ -214,7 +289,7 @@ La vegetazione raccoglibile si rigenera lentamente verso un tetto. Il giocatore 
 
 ### Obiettivo di bilanciamento
 
-A parità di tecnologia, più cresce la popolazione e più crescono i suoi bisogni, più il giocatore è costretto a sfruttare le risorse oltre il loro ritmo di rigenerazione, fino a dover ampliare il territorio, migrare o innovare. La crescita della popolazione è prevista per M3: in M1 la pressione si ottiene alzando la popolazione iniziale dal pannello debug.
+A parità di tecnologia, più cresce la popolazione e più crescono i suoi bisogni, più il giocatore è costretto a sfruttare le risorse oltre il loro ritmo di rigenerazione, fino a dover ampliare il territorio, migrare o innovare. La popolazione cresce dal Batch 8 (vedi `05_Popolazione.md`).
 
 ### Sviluppi futuri
 
@@ -224,7 +299,7 @@ Esempi indicativi, non valori decisi.
 - **Velocità di recupero da terreno e clima**: terreno, clima e stagioni modificheranno `r` (la forma della curva resta questa).
 - **Lande desolate**: una cella esaurita potrebbe non ripartire, oppure la ripartenza potrebbe dipendere dalle celle vicine.
 - **Eventi** che forzano la densità a zero.
-- **Strumenti di mappa** (M2): chi imposta la densità di una cella deve impostarne anche il tetto.
+- **Strumenti di mappa** (Sprint 2): chi imposta la densità di una cella deve impostarne anche il tetto.
 
 ---
 
@@ -245,11 +320,11 @@ Tutte le celle hanno uno stato persistente. Cambia solo la frequenza e il dettag
 
 Il mondo non può avere la stessa risoluzione ovunque. La visione è:
 
-- **Regioni attive** (dove gioca il giocatore e i rivali): celle piccole (1 km²).
+- **Regioni attive** (dove gioca il giocatore e i rivali): celle piccole (quadrati da 250 metri).
 - **Regioni di interesse** (fazioni lontane, eventi globali): celle medie (25-100 km²).
 - **Regioni remote** (oceani, continenti non abitati): celle grandi, simulazione aggregata.
 
-La scelta della scala per il prototipo è **fissa a 1 km²**. La scala variabile verrà introdotta in futuro, quando la mappa crescerà oltre la dimensione iniziale.
+Per ora la scala è **unica, a quadrati da 250 metri**. La scala variabile verrà introdotta in futuro, quando la mappa crescerà oltre la dimensione iniziale.
 
 ---
 

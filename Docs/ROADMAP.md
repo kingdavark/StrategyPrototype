@@ -121,7 +121,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 - **Cade se**: per avere una mappa che piace a Davide bisogna ancora chiedere modifiche al codice, o se dopo un ritocco la terra intorno non cambia.
 - **Dentro**:
   - STR-03 – nucleo di simulazione separato dalla grafica, per ora solo il mondo: mappa, regole, ritocchi, salvataggio;
-  - MON-01 – mappa naturale in colori piatti e icone, con griglia nascosta a quadrati al posto delle celle visibili (MON-03);
+  - MON-01 – mappa naturale con rilievo ombreggiato e icone, con griglia nascosta a quadrati al posto delle celle visibili (MON-03);
   - MON-05 – mappa generata da regole: rilievo, fiumi, pianure, colline e boschi;
   - INT-06 – mappa più grande di oggi, con zoom e spostamento;
   - STR-07 – pennello di mappa: si cambiano altitudine, acqua, terreno, boschi e pietra, con annulla e salvataggio su file nel progetto;
@@ -133,14 +133,20 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 - **Pilastri**: 2 e 4.
 - **Da proteggere**: altitudine, terreno e cosa c'è sopra si riconoscono a colpo d'occhio. Se il pennello rifiuta qualcosa, dice perché.
 - **Batch**:
-  - [ ] **Batch 9 – Lo strumento entra nel progetto** – M – STR-03, MON-01, MON-05, INT-06, INT-05
-    - Aprendo il progetto si trova la mappa di prova (`Prototipi/Mappa/`), nel codice del gioco: Phaser 4.3, nucleo separato dal disegno, numeri delle regole nel pannello debug.
+  - [ ] **Batch 9 – Lo strumento entra nel progetto** – M (circa tre sessioni) – STR-03, MON-01, MON-05, INT-06, INT-05; in parte INT-08 e STR-07
+    - Aprendo il progetto si trova la mappa di prova (`Prototipi/Mappa/`), nel codice del gioco: Phaser 4.3, nucleo separato dal disegno, tutto in inglese. Il gioco di oggi si apre da una pagina a parte.
+    - Editor con impostazioni e numeri delle regole, distinto dal pannello di bilanciamento; pennelli con larghezza e intensità, comandi sistemati, effetto di ogni gesto visibile.
+    - Rilievo ombreggiato, linee di quota e icone delle risorse da accendere e spegnere, valori della cella sotto il mouse.
+    - Fuori: salvataggio su file, regola dell'acqua, tipi di terreno.
   - [ ] **Batch 10 – La mappa resta come la vuoi** – M – STR-07
     - Salvataggio su file nel progetto, e fiumi creati dalle regole che si possono spostare o togliere.
+    - Acqua con una profondità (intensità di River e Lake): se il terreno accanto cambia, l'acqua lo segue. Una conca si riempie solo se le arriva acqua da un fiume o da un lago. Da ricontrollare il costo allo Step 0.
   - [ ] **Batch 11 – I terreni** – M – MON-02, RIS-11, INT-08
     - Quali esistono e come si riconoscono: prateria, pianura, tundra, deserto, roccia e palude, con sopra bosco o macchia; colori, icone e temperatura unica. I tipi stanno in un file di dati.
+    - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; se le dune servono ancora; colori definitivi dei suoli.
   - [ ] **Batch 12 – Come interagiscono i terreni** – M – MON-02, STR-07
-    - Cosa può stare dove (alberi, pietra anche fuori dalle montagne, acqua nelle conche), terreni che peggiorano o migliorano un passo alla volta, pennello che rispetta le regole.
+    - Cosa può stare dove (alberi, pietra anche fuori dalle montagne), terreni che peggiorano o migliorano un passo alla volta, pennello che rispetta le regole.
+    - Da decidere: niente bosco sulla roccia piena, e se tagliare un bosco impoverisce il suolo.
 - **Playtest di fine sprint**, con il risultato che conferma l'obiettivo:
   - in mezz'ora Davide ottiene una mappa che gli piace, senza chiedere modifiche al codice;
   - di cinque punti a caso riconosce a occhio terreno e altitudine di almeno quattro;

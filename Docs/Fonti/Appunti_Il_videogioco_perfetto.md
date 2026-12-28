@@ -184,3 +184,19 @@ Regole dei terreni, da definire con il Designer:
 Raccolta per zone (Sprint 3):
 
 * "va capito poi come si trasforma la distinzione tra lavoratori locali e spedizione (se cambia qualcosa)"
+
+---
+
+## Aggiunte del 26/12/2026
+
+Dalla chat del Batch 9, con le parole di Davide. Le decisioni che ne sono uscite sono in `Docs/DECISIONI.md`.
+
+* Montagne: "L'icona delle montagne mi confonde, forse meglio rimuoverla e lasciare solo i rilievi"
+* Pennelli: "oltre la larghezza bisognerebbe aggiungere l'intensità"; per fiumi e laghi "deciderebbe quanto sono profondi"
+* Acqua: "se io abbasso il terreno di fianco, in teoria l'acqua finisce lì, no? (non si può avere un lago con di fianco una depressione per esempio e l'acqua che magicamente rimane in sospeso)"
+* Roccia: "perché per forza dove è alto e ripido, non può esserci anche in pianura (seppur effettivamente si vede di più in montagna)?"
+* Bosco su roccia: "dovremo capire perché un bosco non può nascere su una zona 100% di roccia (e questo ha anche conseguenze sulla fertilità, no?)"
+* Troppa acqua: "più piove e più si è vicini a un fiume più è fertile il terreno (a meno che non diventi [...] troppo umido e quindi insalubre?)"
+* Risorse: "si potrebbe fare come in civ, delle icone visibili per le risorse che si attivano e disattivano"; "Però il bosco non lo rimuoverei mai, perché è una caratteristica visibile della mappa"
+* Dune: "forse aiutano a distinguere la sabbia dall'erba morta (tipo quando un campo diventa poco fertile)"
+* Stile: "non puntiamo al realismo, ma così è meglio, perché prima le varie altezze sembravano scollegate"

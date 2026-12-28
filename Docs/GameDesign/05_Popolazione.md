@@ -108,7 +108,7 @@ Dopo una spedizione, i lavoratori devono riposare. Il tempo di riposo è proporz
 
 `restDuration = tripDurationSec * restMultiplier`
 
-Il riposo si applica alla spedizione, non ai singoli lavoratori. Terminato il riposo, la spedizione può ripartire se ci sono ancora lavoratori disponibili nel Pop.
+Il riposo si applica alla spedizione, non ai singoli lavoratori. Terminato il riposo, la spedizione riparte con la propria squadra.
 
 Squadre fisse (deciso nel Batch 8, chiude B3): la spedizione riparte sempre con i propri lavoratori, che restano nella spedizione e tornano al Pop solo sciogliendola (tasto C). Così una spedizione che rientra riparte sempre. A riposo la squadra mangia dalla razione del settlement.
 

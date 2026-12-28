@@ -45,8 +45,7 @@ Questo documento raccoglie i concetti condivisi tra tutti i sistemi di gioco. Se
 - Ha un inventario con cibo raccolto e provviste.
 - Può avere un'area di raccolta assegnata o cercare liberamente entro un raggio mobile (modalità automatica). In entrambi i casi non lavora negli esagoni del raggio locale.
 - Consuma provviste durante il viaggio e la raccolta.
-- Dopo il rientro, i lavoratori rientrano nel Pop e la spedizione riposa prima di ripartire.
-  - Nota sul codice attuale: i lavoratori restano nella spedizione, che riparte sempre con gli stessi; tornano al Pop solo sciogliendola (tasto C). Comportamento da decidere.
+- Dopo il rientro la spedizione riposa e poi riparte sempre con la propria squadra: i lavoratori tornano al Pop solo sciogliendola (tasto C).
 
 ### Hex (Cella esagonale)
 
@@ -69,6 +68,8 @@ Questo documento raccoglie i concetti condivisi tra tutti i sistemi di gioco. Se
 ---
 
 ## Griglia esagonale
+
+Vale per il gioco di oggi. La mappa nuova usa una griglia nascosta a quadrati, e il gioco ci passa nello Sprint 3 (vedi `02_Mappa_Risorse.md`, "Griglia di calcolo").
 
 La mappa è composta da una griglia di esagoni point-top (vertice in alto). Ogni esagono rappresenta un'area di riferimento con distanza tra centri adiacenti pari a 1 km.
 

@@ -107,7 +107,7 @@ Davide legge il task e il messaggio per il Programmatore e, se vanno bene, apre 
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
 - Quando tutti i test sono superati, in quest'ordine:
   1. Controllo rapido delle cose in sospeso in `STATO.md`: chiudere le righe che il batch doveva risolvere, aggiungere i bug nuovi, verificare che le righe assegnate al batch successivo siano ancora valide.
-  2. Catalogo: aggiornare lo stato delle voci servite dal batch (fatta, in parte).
+  2. Catalogo: aggiornare lo stato delle voci servite dal batch (fatta, in parte), il simbolo e i conteggi in cima; spostare le voci completate nella tabella "Già nel gioco".
   3. Archiviazione: spostare il batch completato da `ROADMAP.md` a `Docs/_Archivio/MVP1_Storico.md` (sezione dello sprint), con obiettivo, cosa è stato fatto, deviazioni dal task e bug chiusi o aperti. Poi riportare `TASK_ATTUALE.md` al modello vuoto.
   4. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>`, partendo da quello proposto da Claude Code a fine batch. Il commit si dà solo dopo i test, mai prima. Davide usa GitHub Desktop: niente comandi git, al massimo l'elenco dei file da eliminare o spostare.
   5. Preparare il messaggio per la chat successiva: D2 se nello sprint restano batch, P2 per il Producer se il batch chiude lo sprint.

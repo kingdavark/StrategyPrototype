@@ -13,9 +13,9 @@ Chi aggiorna cosa:
 ## Adesso
 
 - **Sprint in corso**: Sprint 2 – La mappa, sprint tecnico: cambiare la mappa da soli, con il gioco che ricalcola da sé cosa ci cresce e quanto rende. Serve la Release 1 – La terra. Lo Sprint 1 è chiuso.
-- **Batch in corso**: nessuno. Il prossimo è il Batch 9 – Lo strumento entra nel progetto.
-- **Prossimo passo**: Step 0 del Batch 9, in una chat di batch nuova con la skill del Designer e il messaggio P1. La base è la prova in `Prototipi/Mappa/`.
-- **Ultimo aggiornamento** (si tiene solo l'ultima voce: la storia sta in `DECISIONI.md`, nell'archivio e nei resoconti): 24/12/2026 – Fase 4 chiusa. Motore e architettura del mondo decisi (Phaser 4.3, griglia nascosta a quadrati da 250 metri, regole separate dal disegno), Sprint 2 pianificato in quattro batch, raccolta per zone nel nuovo Sprint 3, sprint successivi rinumerati.
+- **Batch in corso**: Batch 9 – Lo strumento entra nel progetto. Design approvato e task pronto in `TASK_ATTUALE.md`.
+- **Prossimo passo**: implementazione in Claude Code, con il messaggio D1. Poi i test di gameplay di Davide e la chiusura con il Designer.
+- **Ultimo aggiornamento** (si tiene solo l'ultima voce: la storia sta in `DECISIONI.md`, nell'archivio e nei resoconti): 26/12/2026 – Batch 9 progettato: regole della mappa documentate, rilievo ombreggiato, due pannelli distinti, regola dell'acqua assegnata al Batch 10. Catalogo riordinato con i simboli.
 
 ## Lavori a metà
 
@@ -25,7 +25,6 @@ Cose iniziate e non finite, o in sospeso senza un batch assegnato.
 | ---- | ----------- | ---- | ---------------- |
 | Banner di notifica | Descritti nel Game Design. La liberazione dei lavoratori c'è con messaggi temporanei: dalle celle totalmente urbanizzate (Batch 7) e dalle celle uscite dal raggio locale (Batch 8). Manca il banner dismissibile, che sostituirà i messaggi temporanei. Il messaggio temporaneo ha un solo spazio: con più eventi nello stesso istante (per esempio fame e liberazione) a schermo resta l'ultimo, in console ci sono tutti. | Funzionalità prevista, parzialmente implementata | Sprint 7 (INT-09, elenco degli ultimi messaggi) |
 | Area occupata in km² nel pannello del settlement | Prevista nel Game Design, non mostrata. | Funzionalità prevista, non implementata | Release 4 (INT-16), quando c'è un villaggio che si allarga |
-| Frasi superate nei documenti di Game Design | `01`: le squadre che restano nella spedizione sono "da decidere", ma è deciso dal Batch 8 (B3, squadre fisse). `02`: la crescita della popolazione è "prevista per M3", ma c'è dal Batch 8. `05`: dopo il riposo la spedizione riparte "se ci sono ancora lavoratori disponibili nel Pop", in contrasto con le squadre fisse. `06`: nell'Era 0 non c'è lavorazione, mentre nella Release 1 la tribù fa attrezzi. Dal 24/12/2026 anche `02`: esagoni e scala fissa a 1 km², sostituiti dalla griglia nascosta a quadrati da 250 metri. | Documentazione | Designer, Step 0 del Batch 9 |
 
 ## Bug e comportamenti da decidere
 
