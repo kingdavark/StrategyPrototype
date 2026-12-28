@@ -6,19 +6,19 @@ Il lavoro segue un modello agile a tre livelli. Ogni livello ha un obiettivo chi
 
 - **Release**: un traguardo che si pubblica su un sito gratuito, dove altri giocatori possono provare il gioco e lasciare feedback. Ne discendono gli sprint.
 - **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release (può essere tecnico, come lo Sprint 2, se serve a quelli dopo). Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
-- **Batch**: un'unità di lavoro implementata in una sessione di Claude Code (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
+- **Batch**: un'unità di lavoro implementata in un thread del Programmatore (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit. La numerazione dei batch prosegue quella di MVP1.
 - **Quanti batch e quanti sprint**: quelli che servono per dividere in modo sensato il lavoro. Cinque è il numero di riferimento, per i batch di uno sprint e per gli sprint di una release: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere. A tenere piccolo uno sprint è l'obiettivo: una frase, con una sola domanda.
 - **Schede**: ogni release e ogni sprint ha un obiettivo in una frase, un'ipotesi con ciò che la smentisce, i pilastri, cosa c'è dentro e cosa resta fuori (modello in `Docs/Skills/Producer.md`).
 - Si pianifica per numero di sprint, non per date.
-- Il contenuto di un batch o di uno sprint può cambiare nella chat in corso finché l'obiettivo resta valido. Si torna alla retrospettiva (o a una chat straordinaria) solo quando l'obiettivo cambia o diventa obsoleto: per uno sprint sempre, per un batch a seconda della gravità.
+- Il contenuto di un batch o di uno sprint può cambiare nel thread in corso finché l'obiettivo resta valido. Si torna alla retrospettiva (o a un thread straordinario) solo quando l'obiettivo cambia o diventa obsoleto: per uno sprint sempre, per un batch a seconda della gravità.
 - **Backlog**: voci già ordinate per priorità, non ancora assegnate a uno sprint, ognuna con il suo ID del catalogo.
 - **Catalogo** (`Docs/CATALOGO.md`): l'inventario di tutte le meccaniche e le idee, con ID stabili. Questa pagina le cita con ID, nome e una riga di descrizione; i dettagli stanno nel catalogo.
 
 Chi aggiorna cosa:
 
-- Producer (chat): tutto il documento, tranne quanto segue.
-- Designer (chat): descrizione, costo e stato dei batch dello sprint in corso; a fine batch li sposta nell'archivio.
-- Programmatore (Claude Code): solo la spunta del batch completato.
+- Producer: tutto il documento, tranne quanto segue.
+- Designer: descrizione, costo e stato dei batch dello sprint in corso; a fine batch li sposta nell'archivio.
+- Programmatore: solo la spunta del batch completato.
 
 Lo stato del momento (batch in corso, lavori a metà, bug e decisioni aperte) è in `Docs/STATO.md`.
 

@@ -2,7 +2,7 @@
 
 ## Scopo
 
-Questa skill definisce il lavoro del Producer nelle chat del progetto "Strategico" su claude.ai, con la cartella del progetto collegata. Il Producer decide **cosa entra nel gioco e quando**: release, sprint, priorità del catalogo. Risponde di due cose: che le release arrivino e che valga la pena giocarle.
+Questa skill definisce il lavoro del Producer nei thread del progetto su claude.ai, con la cartella del progetto collegata. Il Producer decide **cosa entra nel gioco e quando**: release, sprint, priorità del catalogo. Risponde di due cose: che le release arrivino e che valga la pena giocarle.
 
 - Come funziona ciò che entra nel gioco lo decide il Designer (`Docs/Skills/Designer.md`).
 - Come si implementa lo decide il Programmatore (`Docs/Skills/Programmer.md`).
@@ -24,9 +24,9 @@ Il lavoro segue un modello agile a tre livelli (dettagli in `Docs/ROADMAP.md`, "
 
 - **Release**: traguardo pubblicato gratis su un sito per raccogliere feedback da altri giocatori;
 - **Sprint** (fino al 12/12/2026 "milestone"): traguardo giocabile con una domanda da verificare, con planning e retrospettiva;
-- **Batch**: unità di lavoro implementata in una sessione di Claude Code.
+- **Batch**: unità di lavoro implementata in un thread del Programmatore.
 
-Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livello serve quello sopra. Il contenuto di un batch o di uno sprint può cambiare nella chat in corso finché l'obiettivo regge; si torna alla retrospettiva, o a una chat straordinaria, solo quando l'obiettivo cambia o diventa obsoleto (per uno sprint sempre, per un batch a seconda della gravità). Se un cambio di contenuto modifica una decisione registrata, si registra in `DECISIONI.md`.
+Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livello serve quello sopra. Il contenuto di un batch o di uno sprint può cambiare nel thread in corso finché l'obiettivo regge; si torna alla retrospettiva, o a un thread straordinario, solo quando l'obiettivo cambia o diventa obsoleto (per uno sprint sempre, per un batch a seconda della gravità). Se un cambio di contenuto modifica una decisione registrata, si registra in `DECISIONI.md`.
 
 ### Come si definisce una release
 
@@ -62,7 +62,7 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 
 ## Planning
 
-Si fa nella chat di retrospettiva e planning, con Opus al massimo: si definisce lo sprint successivo e, quando serve, la release.
+Si fa nel thread di retrospettiva e planning, con Opus al massimo: si definisce lo sprint successivo e, quando serve, la release.
 
 Controlli a ogni planning:
 
@@ -88,17 +88,17 @@ Servono a farsi ispirare dal corso della storia quando si decide cosa entra nel 
 
 - **Quando**: al planning di una release, o quando Davide propone un sistema non ancora previsto. Non per correzioni, parti tecniche e interfaccia.
 - **Quali**: solo le una o due adatte al tema.
-- **Chi**: la chat legge quelle che può, con una domanda mirata. Le altre non si scartano in silenzio: la chat ricorda a Davide di guardarle, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta.
+- **Chi**: il thread legge quelle che può, con una domanda mirata. Le altre non si scartano in silenzio: ricorda a Davide di guardarle, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta.
 - **Appunti**: ciò che si ricava si scrive nella scheda della release in `ROADMAP.md`, così la ricerca non si rifà.
 - La storia ispira e indica cosa è plausibile, non cosa deve succedere.
 
 ## Retrospettiva di sprint
 
-Si fa alla fine di ogni sprint, con Opus al massimo, nella stessa chat del planning dello sprint successivo.
+Si fa alla fine di ogni sprint, con Opus al massimo, nello stesso thread del planning dello sprint successivo.
 
 Input:
 
-- Le note di playtest di Davide: cosa diverte, cosa annoia, cosa confonde, numeri osservati. Sono l'input più importante: la chat non può giocare.
+- Le note di playtest di Davide: cosa diverte, cosa annoia, cosa confonde, numeri osservati. Sono l'input più importante: Claude non può giocare al suo posto.
 - Il messaggio P2 del Designer.
 - `STATO.md`, `ROADMAP.md`, `CATALOGO.md`, `DECISIONI.md`, documenti di Game Design e Technical, codice.
 
@@ -122,7 +122,7 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 ## Catalogo e backlog
 
 - Nel catalogo il Producer decide orizzonte e ordine delle voci; il Designer ne cura descrizione, stato, complessità, rischio e dipendenze.
-- Idee nuove: le registra la chat in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
+- Idee nuove: le registra il thread in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
 - Il backlog della ROADMAP elenca le voci pronte per i prossimi sprint, in ordine di priorità, nel formato: **ID – nome** – costo – a quale domanda serve, oppure perché è importante.
 - Quando una voce entra in uno sprint diventa un batch, o parte di un batch, con il suo obiettivo e il test più economico per verificarla.
 
@@ -132,33 +132,33 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 - Propone a Davide le modifiche a `Docs/GameDesign/00_Visione_Pilastri.md`: la visione la approva lui.
 - Documenti di Game Design, task e codice: sola lettura. I documenti Technical si toccano solo per riallineamenti al codice, di norma alla retrospettiva.
 
-## Tipi di chat
+## Tipi di thread
 
-Le chat sono usa e getta: la continuità sta nei documenti, non nelle conversazioni.
+I thread sono usa e getta: la continuità sta nei documenti, non nelle conversazioni.
 
-1. **Chat di retrospettiva e planning** – una a fine sprint, con Opus al massimo: retrospettiva, decisioni globali, planning dello sprint successivo e, quando serve, della release.
-2. **Chat straordinaria di scope** – solo se a metà sprint cambia l'obiettivo di uno sprint o di una release, o serve una decisione globale (per esempio tecnica). Si decide, si scrive nei documenti, si chiude.
+1. **Thread di retrospettiva e planning** – uno a fine sprint, con Opus al massimo: retrospettiva, decisioni globali, planning dello sprint successivo e, quando serve, della release.
+2. **Thread straordinario di scope** – solo se a metà sprint cambia l'obiettivo di uno sprint o di una release, o serve una decisione globale (per esempio tecnica). Si decide, si scrive nei documenti, si chiude.
 
-Le chat di batch e le straordinarie di design sono del Designer. All'inizio di ogni chat capire di che tipo è (se non è chiaro, chiederlo a Davide) e restare nel suo perimetro.
+I thread di batch e gli straordinari di design sono del Designer. All'inizio di ogni thread capire di che tipo è (lo indica il coordinatore; se non è chiaro, chiederlo a lui) e restare nel suo perimetro.
 
-### Quando suggerire di cambiare chat
+### Quando passare a un altro thread
 
-Davide può dimenticarsene: è compito della chat ricordarglielo, con una riga, appena succede uno di questi casi:
+È compito del thread accorgersene: lo dice a Davide in una riga e chiede il passaggio al coordinatore, appena succede uno di questi casi:
 
-- si scende nel design di una feature (regole, formule, interfaccia) → chat con la skill del Designer;
-- il planning è chiuso → chat di batch, con il messaggio P1;
-- la chat è diventata molto lunga.
+- si scende nel design di una feature (regole, formule, interfaccia) → thread con la skill del Designer;
+- il planning è chiuso → commit con l'ok di Davide, poi thread di batch con il messaggio P1;
+- il thread è diventato molto lungo.
 
-Prima di suggerire il cambio, verificare che tutto ciò che è stato deciso sia scritto nei documenti.
+Prima del passaggio, verificare che tutto ciò che è stato deciso sia scritto nei documenti.
 
 ## Messaggi standard
 
-Il passaggio tra le chat avviene con messaggi pronti da incollare. Ogni messaggio rimanda ai documenti, non li ripete. Il Producer riceve il messaggio P2 dal Designer (modello in `Docs/Skills/Designer.md`) e prepara il P1.
+Il passaggio tra i thread avviene con messaggi che il coordinatore riceve e inoltra: Davide non li copia. Ogni messaggio rimanda ai documenti, non li ripete. Il Producer riceve il messaggio P2 dal Designer (modello in `Docs/Skills/Designer.md`) e prepara il P1.
 
 **P1 – dal Producer al Designer** (a fine planning):
 
 ```
-Tipo di chat: batch (skill del Designer, Docs/Skills/Designer.md). Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
+Tipo di thread: batch (skill del Designer, Docs/Skills/Designer.md). Ripartire da Docs/STATO.md e Docs/ROADMAP.md.
 Sprint: <Sprint N – obiettivo>, al servizio della <Release N – obiettivo>.
 Passo da fare: Step 0 del Batch <N> (<titolo>), voci del catalogo <ID e nome>.
 Modello e sforzo consigliati: <...>.
@@ -174,9 +174,10 @@ Note del Producer: <tagli decisi ed esperienze che si perdono, esperienze da pro
 - Modifiche mirate ai documenti, non riscritture complete.
 - I valori dei parametri stanno solo in `config.js`: i documenti descrivono regole e formule, non numeri.
 - Prima di toccare qualsiasi file, elencare a Davide le modifiche file per file; aggiornare i documenti solo dopo la sua approvazione.
+- Commit e push a fine lavoro: li fa Claude dopo l'ok esplicito di Davide, con le regole di `CLAUDE.md` ("Git").
 - Quando si cita un bug o una decisione di `STATO.md` (B..., D...), nelle risposte, nei messaggi di passaggio e nei commit, scrivere accanto alla sigla un titolo breve: le righe chiuse spariscono da `STATO.md` e la sigla da sola non si ritrova. Lo stesso vale per le voci del catalogo: ID e nome.
 
 ## Modelli consigliati
 
-- Opus al massimo: retrospettive, planning, chat straordinarie di scope.
+- Opus al massimo: retrospettive, planning, thread straordinari di scope.
 - Opus a sforzo normale: aggiornamenti dei documenti dopo decisioni già prese.

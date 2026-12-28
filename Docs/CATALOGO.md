@@ -21,7 +21,7 @@ Creato il 19/12/2026, nella fase 1 della riorganizzazione (retrospettiva dello S
 - A fine batch il Designer aggiorna simboli e conteggi, e sposta le voci completate in "Già nel gioco".
 - Le idee doppie diventano una voce sola, con tutte le origini.
 - Chi lo aggiorna: il Designer aggiunge e aggiorna le voci (descrizione, stato, complessità, rischio, dipendenze); il Producer decide orizzonte e ordine.
-- Le idee nuove le registra la chat in cui nascono, del Producer o del Designer, dopo aver controllato che non ci siano già; se e quando entrano nel gioco lo decide il planning.
+- Le idee nuove le registra il thread in cui nascono, del Producer o del Designer, dopo aver controllato che non ci siano già; se e quando entrano nel gioco lo decide il planning.
 
 ## Legenda
 

@@ -157,7 +157,7 @@ Il comportamento è in `09_UI.md`, "Strumento di mappa (editor)". In più:
 - **Voci del catalogo**: <ID e nome delle voci di `Docs/CATALOGO.md` che il batch serve>
 - **Tipo**: standard / leggero / esperimento
 - **Costo stimato**: S / M / L
-- **Modello consigliato per il Programmatore**: <modello e livello di sforzo da impostare in Claude Code, con il motivo in una riga>
+- **Modello consigliato per il Programmatore**: <modello e livello di sforzo per il suo thread, con il motivo in una riga>
 
 ## Contesto
 

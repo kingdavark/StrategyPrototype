@@ -1,12 +1,12 @@
 # Stato del progetto
 
-Pagina corta da leggere all'inizio di ogni sessione, in chat e in Claude Code. Raccoglie tutto ciò che è aperto adesso, anche le cose a metà che non hanno ancora un posto nella roadmap o nel task attuale. La pianificazione (release, sprint, batch, backlog) è in `Docs/ROADMAP.md`.
+Pagina corta da leggere all'inizio di ogni thread. Raccoglie tutto ciò che è aperto adesso, anche le cose a metà che non hanno ancora un posto nella roadmap o nel task attuale. La pianificazione (release, sprint, batch, backlog) è in `Docs/ROADMAP.md`.
 
 Chi aggiorna cosa:
 
-- Programmatore (Claude Code): a fine batch aggiorna "Adesso", "Lavori a metà" e aggiunge i bug trovati.
-- Designer (chat): bug e decisioni aperte dei batch; "Adesso" alla chiusura di un batch.
-- Producer (chat): "Adesso" a inizio e fine sprint; assegna le righe aperte a uno sprint o a un batch nella colonna "Dove si affronta".
+- Programmatore: a fine batch aggiorna "Adesso", "Lavori a metà" e aggiunge i bug trovati.
+- Designer: bug e decisioni aperte dei batch; "Adesso" alla chiusura di un batch.
+- Producer: "Adesso" a inizio e fine sprint; assegna le righe aperte a uno sprint o a un batch nella colonna "Dove si affronta".
 
 ---
 
@@ -14,7 +14,7 @@ Chi aggiorna cosa:
 
 - **Sprint in corso**: Sprint 2 – La mappa, sprint tecnico: cambiare la mappa da soli, con il gioco che ricalcola da sé cosa ci cresce e quanto rende. Serve la Release 1 – La terra. Lo Sprint 1 è chiuso.
 - **Batch in corso**: Batch 9 – Lo strumento entra nel progetto. Design approvato e task pronto in `TASK_ATTUALE.md`.
-- **Prossimo passo**: implementazione in Claude Code, con il messaggio D1. Poi i test di gameplay di Davide e la chiusura con il Designer.
+- **Prossimo passo**: implementazione in un thread del Programmatore, con il messaggio D1 passato dal coordinatore. Poi i test di gameplay di Davide e la chiusura con il Designer.
 - **Ultimo aggiornamento** (si tiene solo l'ultima voce: la storia sta in `DECISIONI.md`, nell'archivio e nei resoconti): 26/12/2026 – Batch 9 progettato: regole della mappa documentate, rilievo ombreggiato, due pannelli distinti, regola dell'acqua assegnata al Batch 10. Catalogo riordinato con i simboli.
 
 ## Lavori a metà

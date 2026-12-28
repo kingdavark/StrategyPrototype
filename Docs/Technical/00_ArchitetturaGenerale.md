@@ -105,7 +105,7 @@ Questo permette di capire l'impatto di una modifica senza dover leggere tutto il
 
 ## Repository
 
-Il codice è ospitato su un repository Git (GitHub). Ruoli e flusso di lavoro sono descritti in `CLAUDE.md` e in `Docs/Skills/`: Producer e Designer lavorano in chat sui documenti, il Programmatore in Claude Code sul codice, Davide esegue commit e push. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
+Il codice è ospitato su un repository Git (GitHub). Ruoli e flusso di lavoro sono descritti in `CLAUDE.md` e in `Docs/Skills/`: Producer e Designer lavorano sui documenti, il Programmatore sul codice, ognuno in un thread del progetto; commit e push li fa Claude dopo l'ok di Davide. Il repository contiene tutto il necessario per eseguire il prototipo localmente.
 
 ## Riferimenti incrociati
 

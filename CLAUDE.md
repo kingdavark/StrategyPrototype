@@ -2,14 +2,31 @@
 
 Prototipo di strategico storico in tempo reale. JavaScript con script globali, Phaser 3 e plugin rexBoard caricati da CDN, nessun build: si apre `index.html` nel browser. Dal Batch 9 `index.html` apre la mappa nuova, con Phaser 4.3 e senza rexBoard; il gioco di oggi resta com'è in una pagina a parte fino allo Sprint 3 (`Docs/DECISIONI.md`, 24 e 26/12/2026).
 
-Questo file viene letto automaticamente da Claude Code all'inizio di ogni sessione. Nel nostro flusso Claude Code fa solo il Programmatore, quindi le istruzioni che seguono sono rivolte a lui. Producer e Designer lavorano in chat e seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
+Questo file viene letto automaticamente all'inizio di ogni thread del progetto su claude.ai, qualunque sia il ruolo. "Chi fa cosa", "Come si lavora", "Struttura del progetto" e "Git" valgono per tutti; "Da dove partire", "Regole fisse" e "A fine batch" sono rivolte al Programmatore. Producer e Designer seguono `Docs/Skills/Producer.md` e `Docs/Skills/Designer.md`.
 
 ## Chi fa cosa
 
-- **Davide**: l'umano del progetto, project sponsor, game director e decisore finale. Porta la visione e la approva, testa il gioco, esegue commit e push.
-- **Producer** (chat su claude.ai, progetto "Strategico"): decide cosa entra nel gioco e quando: release, sprint, priorità del catalogo, retrospettive, roadmap. Skill: `Docs/Skills/Producer.md`.
-- **Designer** (chat su claude.ai, progetto "Strategico"): decide come funziona ciò che entra nel gioco: sistemi, documenti di Game Design, voci del catalogo, task. Skill: `Docs/Skills/Designer.md`.
-- **Programmatore** (Claude Code, una sessione per batch): implementa il batch descritto nel task. Skill: `Docs/Skills/Programmer.md`, da leggere all'inizio di ogni sessione.
+- **Davide**: l'umano del progetto, project sponsor, game director e decisore finale. Porta la visione e la approva, testa il gioco, dà l'ok a commit e push.
+- **Coordinatore** (chat del progetto): avvia i thread, indica a ciascuno il ruolo e passa i messaggi da un ruolo all'altro.
+- **Producer** (un thread per ogni retrospettiva con planning o decisione di scope): decide cosa entra nel gioco e quando: release, sprint, priorità del catalogo, retrospettive, roadmap. Skill: `Docs/Skills/Producer.md`.
+- **Designer** (un thread per batch): decide come funziona ciò che entra nel gioco: sistemi, documenti di Game Design, voci del catalogo, task. Skill: `Docs/Skills/Designer.md`.
+- **Programmatore** (un thread per batch, sul PC di Davide): implementa il batch descritto nel task. Skill: `Docs/Skills/Programmer.md`, da leggere all'inizio di ogni thread.
+
+## Come si lavora
+
+- Ogni ruolo lavora in un thread proprio. A fine lavoro manda al coordinatore il messaggio di passaggio (P1, P2, D1, D2, D3) e lui avvia o avvisa il thread giusto. Davide non copia messaggi.
+- I passaggi non sostituiscono le approvazioni di Davide: design, elenco delle modifiche ai documenti, debrief del Programmatore, test di gameplay, commit e push.
+- Nella cartella scrive un solo thread alla volta.
+- La continuità sta nei documenti, non nei thread.
+
+## Git
+
+- Si lavora solo sul ramo `main`.
+- Davide usa due PC. Prima di iniziare si controlla che la cartella sia allineata a GitHub e senza modifiche in sospeso di altri; se è solo indietro si scaricano gli aggiornamenti, in ogni altro caso ci si ferma e si chiede.
+- Commit e push li fa Claude a fine lavoro: prima mostra a Davide file modificati, titolo e descrizione, poi aspetta il suo ok esplicito. Un ok vale solo per quel commit.
+- A fine batch il commit lo fa il Designer, dopo i test e l'archiviazione. Il Programmatore lo propone soltanto.
+- Se Davide cambia PC con un lavoro a metà, si propone un commit intermedio: ciò che non è su GitHub sull'altro PC non c'è.
+- Mai push forzati, né comandi che scartano modifiche o riscrivono la storia senza l'ok esplicito di Davide.
 
 ## Struttura del progetto
 
@@ -37,7 +54,7 @@ Chi crea, sposta o elimina un file aggiorna questa mappa.
 
 ## Da dove partire
 
-La sessione parte di norma da un messaggio preparato dal Designer (il modello D1 sta in `Docs/Skills/Designer.md`): rimanda ai documenti qui sotto e indica come sono divisi i test.
+Il thread parte di norma da un messaggio preparato dal Designer e passato dal coordinatore (il modello D1 sta in `Docs/Skills/Designer.md`): rimanda ai documenti qui sotto e indica come sono divisi i test.
 
 1. `Docs/TASK_ATTUALE.md` – il batch da implementare.
 2. `Docs/STATO.md` – cosa è aperto adesso: batch in corso, lavori a metà, bug e decisioni aperte. La pianificazione è in `Docs/ROADMAP.md`.
@@ -55,11 +72,11 @@ La sessione parte di norma da un messaggio preparato dal Designer (il modello D1
 - Raccolta puntuale: si riduce solo la densità della cella esatta.
 - Game state separati (`map` / `settlement`): non mischiare gli input.
 - Documenti Technical: niente valori dei parametri (stanno solo in `config.js`), solo significato, unità e chi li usa.
-- Git: solo comandi di lettura (`status`, `diff`, `log`). Commit e push li fa Davide con GitHub Desktop: non dargli comandi git, ma titolo e descrizione del commit ed eventualmente l'elenco dei file da eliminare o spostare.
+- Git: il Programmatore usa solo comandi di lettura e gli aggiornamenti da GitHub a inizio lavoro. Il commit del batch lo fa il Designer (vedi "Git").
 
 ## A fine batch
 
 1. Aggiorna i documenti Technical degli script toccati.
 2. Aggiorna `Docs/STATO.md` (Adesso, lavori a metà, bug trovati) e spunta il batch in `ROADMAP.md`.
 3. Esegui tu i test tecnici e funzionali (nel browser integrato con `tools/dev-server.js`, più `node --check`), correggendo e ripetendo se falliscono; elenca poi a Davide i test di gameplay del task, che fa lui con il Designer. Dettagli in `Programmer.md` (Step 4a e 4b). Se Node manca, ricorda a Davide di installarlo.
-4. A tutti i test superati, prepara il messaggio per il Designer, pronto da incollare, con il commit proposto nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").
+4. A tutti i test superati, manda al coordinatore il messaggio per il Designer, con il commit proposto nel formato `0.0.<versione> - Batch <numero> <tipo>: <descrizione>` (esempio: `0.0.7 - Batch 7 feat: rigenerazione base del cibo`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").
