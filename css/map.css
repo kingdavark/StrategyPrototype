@@ -25,12 +25,13 @@ input[type=number]{font:inherit;width:72px;padding:3px 6px;border:1px solid #b9c
 #tip{position:fixed;z-index:6;pointer-events:none;background:#16211d;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;display:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tip b,#tip .alt{font-weight:700}
 #tip i{font-style:normal;color:#b9cbc1}
+#tip .warn{color:#ff9d8a;font-weight:700}
 #tip dl{display:grid;grid-template-columns:auto auto;gap:0 14px;margin:6px 0 0;padding-top:6px;border-top:1px solid #3c4d45;font-size:13px}
 #tip dt{color:#b9cbc1}
 #tip dd{margin:0}
 
 /* Brushes */
-#tools{left:12px;top:12px;padding:8px;width:136px;max-height:calc(100% - 24px);overflow:auto}
+#tools{left:12px;top:12px;padding:8px;width:156px;max-height:calc(100% - 24px);overflow:auto}
 #tools h1{font-size:14px;line-height:1.2;margin:4px 6px 8px;font-weight:800}
 #tools h1 small{display:block;font-weight:600;color:var(--soft);font-size:13px}
 #btns{display:grid;gap:2px}
@@ -78,19 +79,19 @@ input[type=number]{font:inherit;width:72px;padding:3px 6px;border:1px solid #b9c
   #brush{margin-top:4px;padding-top:4px}
 }
 @media(min-width:901px) and (max-width:1180px){
-  #hint{left:160px;transform:none;bottom:60px}
+  #hint{left:180px;transform:none;bottom:60px}
 }
 @media(max-width:900px){
   #side{left:8px;right:8px;top:8px;width:auto;padding:8px;max-height:45%}
   #legend{margin-top:6px}
-  #tools{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;align-items:center}
+  #tools{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:6px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;align-items:center}
   #tools h1{display:none}
   #btns{display:contents}
-  #tools button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;height:46px;padding:2px;font-size:12px;text-align:center}
+  #tools button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;height:54px;padding:2px 0;font-size:11px;line-height:1.1;text-align:center}
   #brush{border:0;margin:0;padding:0 6px;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  #zoom{right:8px;bottom:172px}
-  #scale{right:146px;bottom:176px}
-  #hint{bottom:222px;font-size:12px;padding:5px 12px}
+  #zoom{right:8px;bottom:190px}
+  #scale{right:146px;bottom:194px}
+  #hint{bottom:240px;font-size:12px;padding:5px 12px}
   #message{top:46%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

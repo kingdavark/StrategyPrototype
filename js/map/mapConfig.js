@@ -17,10 +17,10 @@
         },
 
         // ---- Settings of a new map (editor panel) ------------------------------------------------
-        // highestPeakM: altitude the mountains can reach, generated or raised by hand (m). It stretches the
-        // land above generator.lowlandM and leaves the lowlands as they are
+        // highestPeakM: altitude of the highest generated mountains (m). It stretches the land above
+        // generator.lowlandM and leaves the lowlands as they are. It does not limit the land raised by hand
         settings: { seed: 5, highestPeakM: 1600, mountains: 0.5, rivers: 0.5, rain: 0.5, forests: 0.5 },
-        settingLimits: { seed: [1, 9999], highestPeakM: [800, 4000], mountains: [0, 1], rivers: [0, 1], rain: [0, 1], forests: [0, 1] },
+        settingLimits: { seed: [1, 9999], highestPeakM: [300, Infinity], mountains: [0, 1], rivers: [0, 1], rain: [0, 1], forests: [0, 1] },
 
         // ---- Rules that can be changed in the editor panel ---------------------------------------
         rules: {
@@ -28,7 +28,6 @@
             waterMoistureMax: 0.80,         // moisture that nearby water alone can give (fraction)
             smallRiverReachKm: 0.85,        // distance where the effect of a small river is down to about a third (km)
             bigWaterReachKm: 1.9,           // same, for big rivers and lakes (km)
-            minRiverLengthKm: 2.4,          // shorter generated rivers are not drawn (km)
             slopeFertilityLossMax: 0.75,    // fertility lost on the steepest slopes (fraction)
             altitudeFertilityLossMax: 0.70  // fertility lost at the highest altitudes (fraction)
         },
@@ -37,7 +36,6 @@
             waterMoistureMax: [0, 1],
             smallRiverReachKm: [0.1, 5],
             bigWaterReachKm: [0.1, 10],
-            minRiverLengthKm: [0.5, 20],
             slopeFertilityLossMax: [0, 1],
             altitudeFertilityLossMax: [0, 1]
         },
@@ -59,8 +57,20 @@
             halfWidthKm: [0.04, 0.24],      // limits of the half width (km)
             pointStepKm: 0.6,               // distance between the points of a generated river (km)
             valleyRadiusKm: 1.3,            // the land adapts to a drawn river within this distance of its bank (km)
-            valleyDepthM: 9.6,              // how much a drawn river digs into the land (m)
-            valleyRiseM: 256                // height the valley side may reach at its outer edge (m)
+            valleyRiseM: 256,               // height the valley side may reach at its outer edge (m)
+            movedDepthM: 10,                // depth of a generated river after it has been moved (m)
+            mouthKm: 0.4,                   // the last stretch of a drawn river does not stop the river it flows into (km)
+            detourStepM: 0.01               // a river looking for a new way prefers the shorter one: cost of each cell (m)
+        },
+        // ---- Moving a river ("Bend river") -------------------------------------------------------
+        bend: {
+            perDrag: 1.5,                   // length of the bend on each side, from the dragged distance (multiplier)
+            minKm: 2,                       // and at least this long (km)
+            stepKm: 0.2,                    // distance between the points of a moved river (km)
+            grabKm: 0.6,                    // a river can be taken from this far (km)
+            loopMinKm: 1.2,                 // a longer loop that comes back next to the river is cut away (km)
+            cornerDeg: 30,                  // corners sharper than this, between two points, are rounded (degrees)
+            cornerPasses: 60                // how many times at most
         },
         lakes: {
             noLakeBelow: 0.12,              // no lakes along the rivers when "Rivers" is below this
@@ -75,7 +85,13 @@
             wobbleKm: 0.9,                  // irregularity of the shape (km)
             hollowDepthM: 25.6,             // a closed hollow becomes a lake if it is at least this deep (m)
             hollowShoreM: 6.4,              // and the lake spreads where the hollow is at least this deep (m)
-            hollowMinKm2: 1.2               // smaller hollows stay dry (km2)
+            hollowMinKm2: 1.2,              // smaller hollows stay dry (km2)
+            riverMinLengthKm: 2.4,          // only longer rivers are considered when the lakes are chosen (km)
+            depthM: 20,                     // depth of a generated lake at its deepest point (m)
+            madeHollowDepthM: 5,            // a hollow made by hand can become a lake if it is at least this deep (m)
+            dugM: 0.5,                      // land lowered by more than this counts as dug by hand (m)
+            levelToleranceM: 0.05,          // smaller changes of the water level are ignored (m)
+            maxPasses: 6                    // land, rivers and lakes are computed again until nothing changes, up to this many times
         },
 
         // ---- Soil, fertility, woods, stone, food ---------------------------------------------------
@@ -153,7 +169,9 @@
                 raise: { start: 100, limits: [10, 400], step: 10, unit: 'm/s' },   // metres per second at the centre
                 lower: { start: 100, limits: [10, 400], step: 10, unit: 'm/s' },
                 forest: { start: 95, limits: [0, 100], step: 5, unit: '%' },       // amount at the centre
-                stone: { start: 95, limits: [0, 100], step: 5, unit: '%' }
+                stone: { start: 95, limits: [0, 100], step: 5, unit: '%' },
+                river: { start: 10, limits: [2, 30], step: 1, unit: 'm' },         // depth
+                lake: { start: 20, limits: [5, 100], step: 5, unit: 'm' }          // depth at the deepest point
             },
             minPressSeconds: 0.2,           // a short click on Raise or Lower counts as this long (s)
             stampStep: 0.25,                // distance between the marks of a drag (fraction of the radius)
@@ -177,6 +195,7 @@
             depositMinKm2: 0.25,            // generated deposits smaller than this have no icon (km2)
             depositSpacingKm: 3,            // distance between the icons of a big deposit (km)
             depositIconPx: 24,              // size of a resource icon on screen (px)
+            lakeDark: { fromM: 13, share: 0.7 },   // darkest blue of a lake: from this depth (m), or from this share of its greatest depth if that is more. The middle blue starts at half of it
             treeTopM: 1120,                 // no generated trees are drawn above this altitude (m)
             // names of the places. The altitudes are also the steps of the colours on the map (m)
             place: { slopesM: 220, hillM: 440, mountainM: 750, highMountainM: 1060, forest: 0.4, greenBankMoisture: 0.42 }

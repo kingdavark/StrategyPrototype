@@ -20,6 +20,25 @@ Breve descrizione del sistema su cui si lavora e del perché.
 
 Ciò che rende finito il batch. Davide la approva nel thread del Designer prima che parta il Programmatore; il Programmatore la riporta nel suo thread con l'esito di ogni voce.
 
+### Checklist
+
+Il batch è finito quando tutte le voci sono spuntate. Le voci sono risultati, non test: tra parentesi i test qui sotto che le provano (F funzionali, G di gameplay). Il Programmatore la riporta a Davide spuntata, con gli esiti.
+
+Funziona:
+
+- [ ] <risultato che si ottiene> (F1; G1)
+
+Non si rompe niente:
+
+- [ ] <cosa deve restare com'era, prestazioni comprese> (F2)
+
+Chiusura:
+
+- [ ] Test funzionali superati (Programmatore)
+- [ ] Test di gameplay superati (Davide)
+- [ ] Documenti aggiornati
+- [ ] Ok di Davide, poi commit e push (Designer)
+
 ### Obiettivo
 
 Il risultato che il batch deve raggiungere, chiaro e definitivo, e a quale obiettivo dello sprint serve.

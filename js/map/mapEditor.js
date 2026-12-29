@@ -3,7 +3,7 @@
 // visible effect at once; if only the data changes, a message says so.
 const MapEditor = (function () {
     'use strict';
-    const { SOIL, WATER, clamp } = MapCore, B = MapConfig.brushes, V = MapConfig.view, STORAGE_KEY = 'dinastia.map.v1';
+    const { SOIL, WATER, clamp } = MapCore, B = MapConfig.brushes, V = MapConfig.view, BEND = MapConfig.bend, STORAGE_KEY = 'dinastia.map.v2', OLD_KEYS = ['dinastia.map.v1'];
     const $ = id => document.getElementById(id);
 
     let world, onNewMap = () => {}, onTool = () => {};
@@ -26,11 +26,11 @@ const MapEditor = (function () {
         world.loadState(s); MapView.upload(true); syncPanels(); keep(); refreshLabel(); say('Undone');
     }
 
-    // ---- The retouches stay in this browser, until the map is saved to a file (Batch 10) ----
+    // ---- The retouches stay in this browser, until the map is saved to a file (Batch 0.0.0.3) ----
     let saving = 0;
     function save() { clearTimeout(saving); saving = 0; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(world.pack())); } catch (e) { console.warn('Map not saved', e); say('The browser could not save the map'); } }
     function keep() { clearTimeout(saving); saving = setTimeout(save, 700); showTime(); }
-    function restore() { try { const o = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (o) world.unpack(o); } catch (e) { console.warn('Saved map not readable, starting from a new one', e); world.newMap(MapConfig.settings.seed); } }
+    function restore() { for (const k of OLD_KEYS) localStorage.removeItem(k); try { const o = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (o) world.unpack(o); } catch (e) { console.warn('Saved map not readable, starting from a new one', e); world.newMap(MapConfig.settings.seed); } }
     addEventListener('pagehide', () => { if (saving) save(); });
 
     // ---- Messages: one at a time, they go away by themselves ----
@@ -42,15 +42,17 @@ const MapEditor = (function () {
     const isWater = t => t === 'river' || t === 'lake', isAltitude = t => t === 'raise' || t === 'lower';
     const waterHalfWidth = () => state.tool === 'lake' ? state.radius * B.lakePerRadius : clamp(state.radius * B.riverHalfWidthPerRadius, B.riverHalfWidthKm[0], B.riverHalfWidthKm[1]);
     const LAYERS = ['elev', 'water', 'soil', 'moist', 'fert', 'wood', 'stone'];
-    const lakeCells = () => { const s = new Set(); for (const l of world.genLines) if (l.cells) for (const k of l.cells) s.add(k); return s; };
+    const lakesNow = () => new Map(world.lakes.map(l => [l.src, l.cells.length])), detours = () => new Set(world.rivers.filter(r => r.blocked).map(r => r.line.id));
 
     function beginStroke(x, y) {
         if (stroke) endStroke(); flushSettings(); endStep();
-        beginStep();
         const t = state.tool;
-        stroke = { tool: t, at: [x, y], to: [x, y], held: 0, touched: new Uint8Array(world.n), before: Object.fromEntries(LAYERS.map(l => [l, world[l].slice()])), lakes: lakeCells() };
+        if (t === 'remove') { removeAt(x, y); return; }
+        if (t === 'bend') { const w = world.waterNear(x, y, BEND.grabKm, true); if (!w) { say('No river here'); return; } stroke = { tool: t, from: [x, y], at: [x, y], to: [x, y], river: w.river, s: w.s, plan: [] }; return; }
+        beginStep();
+        stroke = { tool: t, at: [x, y], to: [x, y], held: 0, touched: new Uint8Array(world.n), before: Object.fromEntries(LAYERS.map(l => [l, world[l].slice()])), lakes: lakesNow(), detours: detours() };
         if (t === 'forest' || t === 'stone') stroke.amount = world.beginAmount(t === 'forest' ? 'wood' : 'stone');
-        if (isWater(t)) { const r = waterHalfWidth(); stroke.line = world.beginWater(x, y, t === 'lake', r); MapView.addWater([x, y], [x, y], r); }
+        if (isWater(t)) { const r = waterHalfWidth(); stroke.r = r; stroke.line = world.beginWater(x, y, t === 'lake', r, state.intensity[t]); MapView.addWater([x, y], [x, y], r); }
         if (!isAltitude(t)) apply(0);
     }
     function moveStroke(x, y) { if (stroke) stroke.to = [x, y]; }
@@ -63,14 +65,15 @@ const MapEditor = (function () {
     }
     function apply(seconds) {
         const s = stroke, a = s.at, b = s.to, R = state.radius, t = s.tool;
+        if (t === 'bend') { s.at = b; s.plan = world.planBend(s.river, s.s, b[0] - s.from[0], b[1] - s.from[1]); MapView.showBend(s.plan); refreshLabel(); return; }
         if (s.line) {
-            const added = world.extendWater(s.line, b[0], b[1], s.last); if (added) MapView.addWater(added[0], added[1], s.line.r);
-            touch(a, b, s.line.r + (t === 'lake' || s.line.r > MapConfig.water.bigRiverHalfWidthKm ? world.rules.bigWaterReachKm : world.rules.smallRiverReachKm));
+            const added = world.extendWater(s.line, b[0], b[1], s.last); if (added) MapView.addWater(added[0], added[1], s.r);
+            touch(a, b, s.r + (t === 'lake' || s.r > MapConfig.water.bigRiverHalfWidthKm ? world.rules.bigWaterReachKm : world.rules.smallRiverReachKm));
             world.recompute('water'); MapView.upload(false);
         } else {
             touch(a, b, R);
             if (isAltitude(t)) { s.held += seconds; world.paintAltitude(a, b, R, (t === 'raise' ? 1 : -1) * state.intensity[t] * seconds); world.recompute('altitude'); MapView.upload(false); }
-            else if (t === 'erase') { const n = world.drawnWater.length; world.erase(a, b, R); const water = n !== world.drawnWater.length; world.recompute(water ? 'all' : 'altitude'); MapView.upload(water); }
+            else if (t === 'erase') { const count = () => world.drawnWater.length + world.removed.length + world.lakeStates.length, n = count(); world.erase(a, b, R); const water = n !== count(); world.recompute(water ? 'all' : 'altitude'); MapView.upload(water); }
             else {
                 if (t in SOILS) world.paintSoil(a, b, R, SOILS[t]);
                 else if (t === 'clear') world.clearForest(a, b, R);
@@ -83,20 +86,44 @@ const MapEditor = (function () {
     function touch(a, b, radius) { const f = k => { stroke.touched[k] = 1; }; world.along(a, b, radius, (x, y) => world.brush(x, y, radius, f)); world.brush(b[0], b[1], radius, f); }
     function endStroke() {
         const s = stroke; if (!s) return;
+        if (s.tool === 'bend') { if (s.to !== s.at) apply(0); stroke = null; MapView.showBend(null); if (s.plan.length) { beginStep(); world.bendRiver(s.plan); world.recompute(); MapView.upload(true); endStep(); say('River moved'); } refreshLabel(); return; }
         if (isAltitude(s.tool)) apply(Math.max(0, B.minPressSeconds - s.held));                 // a short click still counts
         else if (s.line || s.to !== s.at) { s.last = true; apply(0); }
+        if (s.line) world.endWater();
         if (isAltitude(s.tool) || s.line || s.tool === 'erase') { world.recompute(); MapView.upload(true); }   // rivers find their new way when the button goes up
         stroke = null; endStep(); refreshLabel(); say(effectOf(s));
+    }
+
+    // Esc while a river is being moved: nothing has changed
+    function cancel() { if (!stroke || stroke.tool !== 'bend') return; stroke = null; MapView.showBend(null); refreshLabel(); }
+
+    // ---- Removing water: what will go is red before the click ----
+    const target = () => (mouse && !stroke && (state.tool === 'remove' || state.tool === 'bend') ? world.waterNear(mouse.x, mouse.y, BEND.grabKm, state.tool === 'bend') : null);
+    const tributaries = n => n + (n === 1 ? ' tributary' : ' tributaries');
+    let marked = null;
+    function pointAtWater(t) {
+        const what = t ? t.lake || t.river : null; if (what === marked) return; marked = what;
+        if (!t) MapView.markWater([], []);
+        else if (state.tool === 'remove') MapView.markWater(t.lake ? [] : world.withTributaries(t.river), t.lake ? [t.lake] : [], [0.84, 0.13, 0.10]);
+        else MapView.markWater([t.river], [], [1.0, 0.90, 0.45]);
+    }
+    function removeAt(x, y) {
+        const w = world.waterNear(x, y, BEND.grabKm); if (!w) { say('No water here'); return; }
+        beginStep(); const done = world.removeWater(w); MapView.upload(true); endStep(); refreshLabel();
+        say(done.lake ? 'Lake removed' : 'River removed' + (done.tributaries ? ', with ' + tributaries(done.tributaries) : ''));
     }
 
     // What a stroke has done, in a few words
     function effectOf(s) {
         const old = s.before, n = world.n, two = v => v.toFixed(2);
-        const lakes = lakeCells(); let gained = 0, lost = 0, beside = false;
-        for (const k of lakes) if (!s.lakes.has(k)) { gained++; if (s.lakes.has(k - 1) || s.lakes.has(k + 1) || s.lakes.has(k - world.W) || s.lakes.has(k + world.W)) beside = true; }
-        for (const k of s.lakes) if (!lakes.has(k)) lost++;
-        if (gained > 3 && gained > lost) return beside ? 'The lake got bigger' : 'New lake: this hollow filled with water';
-        if (lost > 3) return lakes.size && lost < s.lakes.size && [...s.lakes].some(k => s.touched[k] && lakes.has(k)) ? 'The lake got smaller' : 'The lake is gone';
+        const news = []; let born = 0, gone = 0, bigger = 0, smaller = 0; const lakes = lakesNow(), mine = s.line && 'd' + s.line.id;
+        for (const [src, c] of lakes) { const was = s.lakes.get(src) || 0; if (src === mine) continue; if (c && !was) born++; else if (!c && was) gone++; else if (c > was) bigger++; else if (c < was) smaller++; }
+        for (const [src, was] of s.lakes) if (was && !lakes.has(src)) gone++;
+        if (born) news.push(s.tool === 'erase' ? 'The lake is back' : s.tool === 'raise' ? 'New lake behind the raised land' : 'New lake: this hollow filled with water');
+        if (gone) news.push('The lake is gone'); else if (bigger && !born) news.push('The lake got bigger'); else if (smaller) news.push('The lake got smaller');
+        if ([...detours()].some(id => !s.detours.has(id))) news.push('The river found a new way');
+        if (news.length) return news.join('. ');
+        if (s.tool === 'lower' && world.dryHollows.some(c => c.some(k => s.touched[k]))) return 'This hollow stays dry: not enough water reaches it';
         // averages of the touched land, leaving out what is or has become water
         let cells = 0, wet = 0, land = 0, f0 = 0, f1 = 0, w0 = 0, w1 = 0, s0 = 0, s1 = 0, most = 0;
         for (let k = 0; k < n; k++) if (s.touched[k]) {
@@ -104,8 +131,8 @@ const MapEditor = (function () {
             most = Math.max(most, Math.abs(world.elev[k] - old.elev[k]));
             if (!old.water[k] && !world.water[k]) { land++; f0 += old.fert[k]; f1 += world.fert[k]; w0 += old.wood[k]; w1 += world.wood[k]; s0 += old.stone[k]; s1 += world.stone[k]; }
         }
-        if (isAltitude(s.tool) && wet > cells / 2) return 'The lake stays: only the land under it changed';
-        if (!cells || !LAYERS.some(l => { const a = old[l], b = world[l]; for (let k = 0; k < n; k++) if (a[k] !== b[k]) return true; return false; })) return wet > cells / 2 && !s.line ? 'No change here: it is under water' : 'No change here';
+        if (!cells || !LAYERS.some(l => { const a = old[l], b = world[l]; for (let k = 0; k < n; k++) if (a[k] !== b[k]) return true; return false; })) return wet > cells / 2 && !s.line && !isAltitude(s.tool) ? 'No change here: it is under water' : 'No change here';
+        if (isAltitude(s.tool) && wet > cells / 2) return (s.tool === 'raise' ? 'Lake bottom raised' : 'Lake bottom lowered') + ' by up to ' + Math.round(most) + ' m';
         if (land && two(f0 / land) !== two(f1 / land)) return 'Fertility ' + two(f0 / land) + ' → ' + two(f1 / land);
         const pct = v => Math.round(v / (land || 1) * 100) + '%', change = (name, a, b) => name + (pct(a) === pct(b) ? ' still about ' + pct(b) : ' ' + pct(a) + ' → ' + pct(b));
         if (isAltitude(s.tool)) return (s.tool === 'raise' ? 'Raised' : 'Lowered') + ' by up to ' + Math.round(most) + ' m';
@@ -119,9 +146,11 @@ const MapEditor = (function () {
     // ---- Label under the mouse ----
     const word = (v, a) => a[v < .10 ? 0 : v < .30 ? 1 : v < .52 ? 2 : v < .74 ? 3 : 4];
     const SOIL_NAMES = { [SOIL.FERTILE]: 'best soil', [SOIL.PLAIN]: 'normal soil', [SOIL.SAND]: 'sand', [SOIL.ROCK]: 'rock' };
+    // The soft shore covers a bit of the cells next to the water: those count as the water beside them
+    function waterCell(k) { if (world.water[k]) return k; const W = world.W; for (const q of [k - 1, k + 1, k - W, k + W, k - W - 1, k - W + 1, k + W - 1, k + W + 1]) if (world.water[q]) return q; return k; }
     function placeAt(x, y) {
         const k = world.idx(x, y), h = world.elev[k], P = V.place;
-        if (MapView.shoreDistance(x, y) < 0) return world.water[k] === WATER.LAKE ? 'Lake' : 'River';
+        if (MapView.shoreDistance(x, y) < 0) return world.water[waterCell(k)] === WATER.LAKE ? 'Lake' : 'River';
         if (h > P.highMountainM) return 'High mountain'; if (h > P.mountainM) return 'Mountain'; if (h > P.hillM) return 'Hill';
         if (world.soil[k] === SOIL.ROCK) return 'Rocky ground';
         if (world.wood[k] > P.forest) return 'Forest';
@@ -131,11 +160,12 @@ const MapEditor = (function () {
     function describe(x, y) {
         if (!world.inside(x, y)) return '';
         const k = world.idx(x, y), f = v => v.toFixed(2), h = Math.round(world.elev[k]), place = placeAt(x, y);
-        let first = h + ' m';
-        if (stroke && isAltitude(stroke.tool)) { const d = Math.round(world.elev[k] - stroke.before.elev[k]); first += ' (' + (d < 0 ? '−' : '+') + Math.abs(d) + ')'; }
+        const water = place === 'Lake' || place === 'River', wk = water ? waterCell(k) : k, depth = water ? world.waterDepth(wk) : 0;
+        let first = (water ? Math.round(world.waterLevel(wk)) : h) + ' m' + (depth ? ', depth ' + Math.max(1, Math.round(depth)) + ' m' : '');
+        if (stroke && stroke.before && isAltitude(stroke.tool)) { const d = Math.round(world.elev[k] - stroke.before.elev[k]); first += ' (' + (d < 0 ? '−' : '+') + Math.abs(d) + ')'; }
         let html = '<b>' + place + '</b>, <span class="alt">' + first + '</span>';
-        const water = place === 'Lake' || place === 'River';
         if (!water) html += '<br>Fertility ' + f(world.fert[k]) + ' <i>' + word(world.fert[k], ['almost none', 'low', 'medium', 'good', 'high']) + '</i>';
+        const aim = target(); if (aim && state.tool === 'remove') { const n = aim.lake ? 0 : world.withTributaries(aim.river).length - 1; html += '<br><span class="warn">Click removes this ' + (aim.lake ? 'lake' : 'river' + (n ? ' and ' + tributaries(n) : '')) + '</span>'; }
         if (!state.details) return html;
         const rows = [['Rain', f(world.rain[k])]];
         if (!water) rows.push(['Moisture', f(world.moist[k])], ['Soil quality', f(world.soilQuality(k)) + ' <i>' + SOIL_NAMES[world.soil[k]] + '</i>'], ['Slope', Math.round(world.slope[k]) + ' m/km'], ['Forest', f(world.wood[k])], ['Stone', f(world.stone[k])], ['Food', f(world.food[k])]);
@@ -143,6 +173,7 @@ const MapEditor = (function () {
     }
     function setMouse(m) { mouse = m; refreshLabel(); }
     function refreshLabel() {
+        pointAtWater(target());
         const tip = $('tip'), html = mouse ? describe(mouse.x, mouse.y) : '';
         tip.innerHTML = html; tip.style.display = html ? 'block' : 'none'; if (!html) return;
         const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -155,9 +186,11 @@ const MapEditor = (function () {
     const TOOLS = [
         ['move', 'Move', 'Move the map (the right button always does it)', S('<path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>')],
         ['raise', 'Raise', 'Raise the land: hold the button down', S('<path d="m3 19 6-11 4 6 2-3 6 8z"/><path d="M18 3v5M15.500 5.500 18 3l2.500 2.500"/>')],
-        ['lower', 'Lower', 'Lower the land: hold the button down. A closed hollow fills with water', S('<path d="M3 9c4 0 5 9 9 9s5-9 9-9"/><path d="M12 3v7M9.500 7.500 12 10l2.500-2.500"/>')],
+        ['lower', 'Lower', 'Lower the land: hold the button down. A closed hollow fills if enough water reaches it', S('<path d="M3 9c4 0 5 9 9 9s5-9 9-9"/><path d="M12 3v7M9.500 7.500 12 10l2.500-2.500"/>')],
         ['river', 'River', 'Draw a river: the land adapts to it', S('<path d="M7 3c0 5 9 5 9 9s-9 4-9 9"/>')],
         ['lake', 'Lake', 'Draw a lake', S('<ellipse cx="12" cy="13" rx="9" ry="5.500"/><path d="M8 13h5"/>')],
+        ['bend', 'Bend river', 'Take a river and drag it. Its spring and its mouth stay where they are. Esc cancels', S('<path d="M4 4c0 5 5 4 5 8s-5 3-5 8"/><path d="M13 12h8M18 9l3 3-3 3"/>')],
+        ['remove', 'Remove water', 'Click a river or a lake to remove it. What will go turns red first', S('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M4 4l16 17"/>')],
         ['good', 'Good soil', 'Paint the best soil', S('<path d="M12 21v-9M12 12C7 12 5 9 5 5c5 0 7 3 7 7zM12 14c4 0 6-2 6-6-4 0-6 2-6 6z"/>')],
         ['sand', 'Sand', 'Paint sand', S('<path d="M2 18c4-7 7-9 10-9 2 4 5 7 10 9z"/>')],
         ['rock', 'Rock', 'Paint rock', S('<path d="m4 19 2-9 6-5 6 4 2 10z"/>')],
@@ -169,7 +202,7 @@ const MapEditor = (function () {
     ];
     const VIEWS = ['Map', 'Fertility', 'Materials'];
     const LEGEND = [
-        [['#78a957', 'best soil'], ['#cbcb80', 'normal, dry'], ['#96be68', 'normal, moist'], ['#f1d194', 'sand'], ['#c3c768', 'moist sand'], ['#b0aaa3', 'rock'], ['#6f9e5d', 'forest'], ['#66b0d1', 'water'], ['#c9a665', 'hill'], ['#9c7a60', 'mountain'], ['#b3aeac', 'high mountain']],
+        [['#78a957', 'best soil'], ['#cbcb80', 'normal, dry'], ['#96be68', 'normal, moist'], ['#f1d194', 'sand'], ['#c3c768', 'moist sand'], ['#b0aaa3', 'rock'], ['#6f9e5d', 'forest'], ['#66b0d1', 'water'], ['#2d6799', 'deep lake'], ['#c9a665', 'hill'], ['#9c7a60', 'mountain'], ['#b3aeac', 'high mountain']],
         [['#eadbb4', 'almost none'], ['#d5cf82', 'low'], ['#a7c466', 'medium'], ['#6ba74d', 'good'], ['#377d3a', 'high']],
         [['#c0d19e', 'some forest'], ['#53824a', 'thick forest'], ['#ccb9b0', 'some stone'], ['#a38b82', 'much stone']]
     ];
@@ -180,14 +213,13 @@ const MapEditor = (function () {
         ['waterMoistureMax', 'Max moisture from nearby water', '%', 100, 1, 'Moisture that a river or a lake alone can give on its bank.'],
         ['smallRiverReachKm', 'Reach of small rivers', 'km', 1, 0.05, 'Distance where the effect of a small river is down to about a third.'],
         ['bigWaterReachKm', 'Reach of big rivers and lakes', 'km', 1, 0.1, 'Distance where the effect of a big river or a lake is down to about a third.'],
-        ['minRiverLengthKm', 'Shortest river', 'km', 1, 0.1, 'Generated rivers shorter than this are left out. Lakes do not change.'],
         ['slopeFertilityLossMax', 'Max fertility lost to slope', '%', 100, 1, 'Fertility lost on the steepest slopes.'],
         ['altitudeFertilityLossMax', 'Max fertility lost to altitude', '%', 100, 1, 'Fertility lost at the highest altitudes.']
     ];
     const shown = (v, scale) => String(+(v * scale).toFixed(3));
 
     function setTool(t) {
-        if (stroke) endStroke(); state.tool = t;
+        if (stroke) endStroke(); state.tool = t; marked = undefined; refreshLabel();
         document.querySelectorAll('#btns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
         const I = B.intensity[t]; $('intensity-row').hidden = !I;
         if (I) { const e = $('intensity'); e.min = I.limits[0]; e.max = I.limits[1]; e.step = I.step; e.value = state.intensity[t]; showIntensity(); }
@@ -244,7 +276,7 @@ const MapEditor = (function () {
 
         const L = MapConfig.settingLimits;
         $('settings').innerHTML = '<label for="set-seed">Seed<input id="set-seed" type="number" min="' + L.seed[0] + '" max="' + L.seed[1] + '" step="1" title="Another seed is another map. Your retouches stay."></label>' +
-            '<label for="set-highestPeakM" title="Altitude the mountains can reach, generated or raised by hand. The lowlands do not change. From ' + L.highestPeakM[0] + ' to ' + L.highestPeakM[1] + ' m.">Highest peak<input id="set-highestPeakM" type="number" min="' + L.highestPeakM[0] + '" max="' + L.highestPeakM[1] + '" step="100"><output>m</output></label>' +
+            '<label for="set-highestPeakM" title="Altitude of the highest generated mountains. The lowlands do not change, and you can raise the land above it by hand. From ' + L.highestPeakM[0] + ' m up.">Highest peak<input id="set-highestPeakM" type="number" min="' + L.highestPeakM[0] + '" step="100"><output>m</output></label>' +
             SETTINGS.map(([n, l]) => '<label for="set-' + n + '">' + l + '<input id="set-' + n + '" type="range" min="' + L[n][0] + '" max="' + L[n][1] + '" step="0.02"><output id="val-' + n + '"></output></label>').join('');
         numberField($('set-seed'), 'set', 'seed', 1); numberField($('set-highestPeakM'), 'set', 'highestPeakM', 1);
         for (const [n] of SETTINGS) { const el = $('set-' + n); el.addEventListener('input', () => { $('val-' + n).textContent = (+el.value).toFixed(2); ask('set', n, +el.value); }); el.addEventListener('change', () => finishSettings()); }
@@ -263,7 +295,7 @@ const MapEditor = (function () {
     // Call after MapView.create. hooks: { onNewMap, onTool }
     function create(theWorld, hooks) { world = theWorld; onNewMap = hooks.onNewMap; onTool = hooks.onTool; buildPanels(); syncPanels(); setView(0); setTool('move'); }
     // Radius (km) of the ring drawn around the mouse
-    const ringRadius = () => state.tool === 'river' ? waterHalfWidth() + 0.1 : state.tool === 'lake' ? waterHalfWidth() : state.radius;
+    const ringRadius = () => state.tool === 'river' ? waterHalfWidth() + 0.1 : state.tool === 'lake' ? waterHalfWidth() : state.tool === 'bend' || state.tool === 'remove' ? 0.25 : state.radius;
 
-    return { state, create, restore: w => { world = w; restore(); }, beginStroke, moveStroke, endStroke, tick, undo, setTool, setView, setMouse, describe, ringRadius, say, get busy() { return !!stroke; }, get steps() { return history.length; } };
+    return { state, create, restore: w => { world = w; restore(); }, beginStroke, moveStroke, endStroke, cancel, tick, undo, setTool, setView, setMouse, describe, ringRadius, say, get busy() { return !!stroke; }, get steps() { return history.length; } };
 })();

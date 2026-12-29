@@ -16,10 +16,11 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 
 - Ogni ruolo lavora in un thread proprio. A fine lavoro scrive il messaggio di passaggio (P1, P2, D1, D2, D3), lo mostra per intero a Davide nel proprio thread e lo manda al coordinatore solo dopo il suo ok. Il coordinatore avvia o avvisa il thread giusto e inoltra il messaggio senza cambiarne il contenuto. Davide non copia messaggi.
 - **Una approvazione per messaggio**: le approvazioni si chiedono una alla volta, ognuna in un messaggio proprio: prima le modifiche ai documenti, poi il commit, poi il messaggio per un altro ruolo. Si passa alla successiva solo dopo la risposta di Davide e il lavoro che ne segue.
-- **Definition of done**: ogni batch ha, nel task, l'elenco di ciò che lo rende finito: obiettivo, cosa entra, cosa resta fuori e vincoli, test con risultato atteso, chiusura. La scrive il Designer; Davide la approva nel thread del Designer prima che parta il Programmatore e la rivede con gli esiti nel thread del Programmatore.
+- **Definition of done**: ogni batch ha, in cima al task, una checklist di ciò che deve funzionare, di ciò che non si deve rompere e della chiusura, con i test che provano ogni voce. Sotto, i dettagli: obiettivo, cosa entra, cosa resta fuori e vincoli, test per esteso con risultato atteso. La scrive il Designer; Davide la approva nel thread del Designer prima che parta il Programmatore e la rivede con gli esiti nel thread del Programmatore.
 - **Numeri**: release, sprint e batch seguono lo schema `X.R.S.B` (`Docs/ROADMAP.md`, "Numerazione").
 - I passaggi non sostituiscono le approvazioni di Davide: design, elenco delle modifiche ai documenti, debrief del Programmatore, test di gameplay, commit e push.
 - Nella cartella scrive un solo thread alla volta.
+- I thread di ruolo si chiamano `Ruolo - numero` del batch, sprint o release che affrontano, senza la parola "Batch": per esempio `Designer - 0.0.0.2` o `Producer - 0.0.2`. Il titolo lo mette il coordinatore all'avvio.
 - La continuità sta nei documenti, non nei thread.
 
 ## Git
@@ -85,5 +86,5 @@ Il thread parte di norma da un messaggio preparato dal Designer e passato dal co
 1. Aggiorna i documenti Technical degli script toccati.
 2. Aggiorna `Docs/STATO.md` (Adesso, lavori a metà, bug trovati) e spunta il batch in `ROADMAP.md`.
 3. Esegui tu i test tecnici e funzionali (nel browser integrato con `tools/dev-server.js`, più `node --check`), correggendo e ripetendo se falliscono; elenca poi a Davide i test di gameplay del task, che fa lui con il Designer. Dettagli in `Programmer.md` (Step 4a e 4b). Se Node manca, ricorda a Davide di installarlo.
-4. Riporta a Davide la definition of done con l'esito di ogni test, per esteso.
-5. A tutti i test superati, mostra a Davide il messaggio per il Designer (D3) e mandalo al coordinatore solo dopo il suo ok. Il commit proposto usa il formato `<numero> - <tipo>: <descrizione>` (esempio: `0.0.0.2 - feat: salvataggio della mappa su file`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").
+4. Riporta a Davide la checklist della definition of done spuntata, poi l'esito di ogni test, per esteso.
+5. A tutti i test superati, mostra a Davide il messaggio per il Designer (D3) e mandalo al coordinatore solo dopo il suo ok. Il commit proposto usa il formato `<numero> - <tipo>: <descrizione>` (esempio: `0.0.0.3 - feat: salvataggio della mappa su file`). Il modello del messaggio è in `Programmer.md` ("Messaggi standard").

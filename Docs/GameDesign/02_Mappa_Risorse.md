@@ -27,7 +27,7 @@ Le cause iniziali sono due, **altitudine** e **pioggia**. Tutto il resto si rica
 | Altitudine | Seme e impostazioni "Montagne" e "Cima più alta", più i ritocchi | Montagne, cima più alta, alza, abbassa | Pendenza, fiumi, suolo, fertilità, bosco |
 | Pendenza | Differenza di altitudine tra celle vicine | Solo tramite l'altitudine | Fa scendere qualità del suolo e fertilità |
 | Pioggia | Impostazione "Pioggia" (una per tutta la mappa) e differenze locali decise dal seme: una zona arida, un po' di più sulle montagne generate, piccole variazioni | Pioggia | Fa salire umidità e fiumi; dove è poca il suolo è sabbia |
-| Fiumi e laghi | L'altitudine decide il percorso; pioggia e impostazione "Fiumi" ne aumentano numero e larghezza | Fiumi, lunghezza minima, pennelli | Fanno salire l'umidità e la qualità del suolo vicino |
+| Fiumi e laghi | L'altitudine decide il percorso; pioggia e impostazione "Fiumi" ne aumentano numero e larghezza | Fiumi, pennelli, togliere e spostare | Fanno salire l'umidità e la qualità del suolo vicino |
 | Umidità | Sale con la pioggia, scende con la distanza dall'acqua | I due pesi e le due distanze | Fa salire fertilità e bosco |
 | Qualità del suolo | Il tipo di suolo | Pennelli del suolo | Fertilità, in proporzione esatta; anche bosco e pietra |
 | Fertilità | Qualità del suolo, umidità, pendenza e quota | Le due perdite massime; non si dipinge | Fa salire il cibo |
@@ -37,18 +37,57 @@ Le cause iniziali sono due, **altitudine** e **pioggia**. Tutto il resto si rica
 
 ### Cima più alta
 
-L'impostazione "Cima più alta" ("Highest peak" nell'editor) dice fin dove arrivano le montagne, in metri. Vale per quelle generate e fa da limite al pennello che alza.
+L'impostazione "Cima più alta" ("Highest peak" nell'editor) dice fin dove arrivano le montagne, in metri. Vale solo per quelle generate: non ha un massimo e non limita il pennello che alza.
 
 - Allunga o accorcia solo il terreno sopra una quota di base: le pianure non cambiano. Tornando al valore di prima la mappa torna identica.
-- Le soglie di roccia, alberi, neve e fertilità restano in metri: con cime più alte aumentano roccia, neve e pietra e cala la fertilità media; con cime molto basse la pietra quasi sparisce. Le soglie si rivedono nel Batch 0.0.0.3 "I terreni" (D11 in `STATO.md`).
+- Le soglie di roccia, alberi, neve e fertilità restano in metri: con cime più alte aumentano roccia, neve e pietra e cala la fertilità media; con cime molto basse la pietra quasi sparisce. Le soglie si rivedono nel Batch 0.0.0.4 "I terreni" (D11 in `STATO.md`).
 
 ### Fiumi e laghi
 
-- Ogni cella raccoglie acqua, di più se piove di più. L'acqua scende verso il basso e si somma lungo la strada: dove supera una soglia nasce un fiume. Più acqua si somma, più il fiume è largo.
-- In montagna a una sorgente basta meno acqua, quindi i fiumi possono nascere anche in alto. I laghi generati si scelgono senza questa regola.
-- I fiumi seguono il rilievo, quindi cambiano se cambia l'altitudine. Quelli disegnati a mano restano dove sono, anche in salita, e il terreno gli si adatta: scendono sempre dall'estremo più alto, qualunque sia il verso del gesto.
-- I laghi generati si scelgono una volta sola, quando nasce la mappa: un ritocco non li sposta.
-- Una conca chiusa, abbastanza profonda ed estesa, si riempie d'acqua. Dal Batch 0.0.0.2 "La mappa resta come la vuoi" si riempie solo se le arriva acqua da un fiume o da un lago, e l'acqua segue le modifiche del terreno.
+Nota sul codice attuale: i fiumi generati non hanno ancora una profondità e cambiano strada a ogni ritocco del terreno. Dal Batch 0.0.0.3 ce l'hanno anche loro, maggiore se il fiume è largo, scavano solo il proprio letto e seguono le stesse regole di quelli disegnati.
+
+Principio: **vale l'ultimo gesto**. Quando acqua e terreno si contraddicono, si adatta quello che non si è appena toccato. Un fiume nasce da una sorgente e finisce in un altro fiume, in un lago o al bordo della mappa: non resta mai spezzato.
+
+**Fiumi generati**
+
+- Ogni cella raccoglie acqua: `acqua di 1 km² = minimo + aggiunta * pioggia²`. L'acqua scende verso il basso e si somma lungo la strada: dove supera una soglia nasce un fiume. L'impostazione "Fiumi" abbassa la soglia. Più acqua si somma, più il fiume è largo.
+- In montagna a una sorgente basta meno acqua, quindi i fiumi possono nascere anche in alto. Fa le veci della neve che si scioglie. I laghi generati si scelgono senza questa regola.
+- Si disegna ogni fiume che nasce, anche corto.
+- Seguono sempre il rilievo, quindi cambiano se cambia l'altitudine.
+
+**Fiumi disegnati o spostati**
+
+- Restano dove sono, anche in salita, e il terreno gli si adatta con una valle: scendono sempre dall'estremo più alto, qualunque sia il verso del gesto.
+- Hanno una profondità. Cambiano strada solo se il letto viene alzato più della profondità: il tratto bloccato cerca la via più bassa. Se la valle è chiusa del tutto, dietro lo sbarramento nasce un lago.
+- Un fiume disegnato che finisce in mezzo alla terra prosegue seguendo il terreno, fino a un fiume, a un lago o al bordo. Se passa sopra un altro fiume, il più vecchio confluisce nel nuovo.
+- L'acqua che entra in un fiume disegnato o spostato ci resta: non fa nascere altri fiumi lì accanto.
+
+**Spostare un fiume**
+
+- Si trascina un punto: sorgente e foce restano ferme. Il punto preso si sposta quanto il mouse, quelli vicini sempre meno, fino a zero alla fine della piega. La piega si allunga con la distanza trascinata e ha una misura minima.
+- Gli affluenti seguono il fiume. Un fiume generato, una volta spostato, si comporta come uno disegnato.
+
+**Togliere un fiume**
+
+- Sparisce dalla sorgente al punto in cui si unisce a un altro fiume, insieme agli affluenti che lo alimentano. La valle scavata per lui si richiude; gli altri ritocchi al terreno restano.
+- L'area che gli dava acqua non genera più fiumi e non riempie conche, nemmeno se cambiano terreno o impostazioni. Ci si può comunque disegnare.
+- Il fiume in cui sfociava non cambia, per non avere effetti lontani dal gesto. Se si toglie un fiume disegnato, quelli generati che ci entravano tornano al loro percorso.
+
+**Laghi**
+
+- `livello dell'acqua = altezza del punto più basso del bordo`; `profondità = livello - altezza del fondo`. Dove la profondità è sopra zero c'è acqua. Quindi alzando il fondo il lago si restringe fino a sparire, abbassando la riva si allarga, aprendo un varco si svuota fino all'altezza del varco.
+- Un lago sale di livello solo se lo alimenta un fiume.
+- Non c'è una dimensione minima: può esistere anche un lago di una sola cella.
+- I laghi generati si scelgono una volta sola, quando nasce la mappa, anche dove le rive sono a strapiombo, e hanno un fondo con la stessa profondità di partenza di quelli disegnati.
+- Un lago tolto lascia il fondo asciutto. Se ci passava un fiume, il fiume continua.
+
+**Conche**
+
+- Una conca chiusa si riempie se ci arriva un fiume o un lago, oppure se la pioggia che raccoglie basterebbe a far nascere un fiume. La soglia è la stessa dei fiumi, compreso lo sconto in montagna. Altrimenti resta asciutta.
+- Per una conca creata a mano basta una piccola profondità minima. Le conche nate con la mappa hanno soglie più alte di profondità ed estensione.
+- Il ghiaccio si rivede con la temperatura, nel Batch 0.0.0.4 "I terreni".
+
+A ogni gesto si calcolano nell'ordine: terreno, fiumi, laghi, umidità e fertilità. L'acqua si muove solo in risposta a un gesto. La quantità d'acqua che varia nel tempo è un'idea a parte (MON-20 nel catalogo).
 
 ### Umidità
 
@@ -64,14 +103,14 @@ Dice quanto è buona la terra in sé, senza contare quanta acqua ha. Dal miglior
 - **terra migliore**: vicino all'acqua, in piano e a bassa quota, dove i fiumi depositano terra fertile;
 - **terra normale**: tutto il resto;
 - **sabbia**: dove piove poco;
-- **roccia**: in alto o sui pendii ripidi, dove la pioggia porta via la terra. Gli affioramenti in pianura si possono dipingere; generati dalle regole arrivano con i batch 0.0.0.3 e 0.0.0.4.
+- **roccia**: in alto o sui pendii ripidi, dove la pioggia porta via la terra. Gli affioramenti in pianura si possono dipingere; generati dalle regole arrivano con i batch 0.0.0.4 e 0.0.0.5.
 
 ### Fertilità
 
 `fertilità = qualitàDelSuolo * effettoUmidità * riduzionePendenza * riduzioneQuota`
 
 - È una moltiplicazione perché basta un fattore pessimo a rovinare tutto: terra ottima senz'acqua non rende.
-- `effettoUmidità` è zero sotto una soglia, pieno sopra un'altra, e sale gradualmente in mezzo. Oltre il pieno non si guadagna altro; oggi il troppo umido non fa danni (la palude arriva con il Batch 0.0.0.3 "I terreni").
+- `effettoUmidità` è zero sotto una soglia, pieno sopra un'altra, e sale gradualmente in mezzo. Oltre il pieno non si guadagna altro; oggi il troppo umido non fa danni (la palude arriva con il Batch 0.0.0.4 "I terreni").
 - Pendenza e quota non tolgono nulla fino a una soglia, poi tolgono sempre di più fino alla perdita massima, che è un parametro.
 
 ### Bosco, pietra e cibo
@@ -82,10 +121,10 @@ Dice quanto è buona la terra in sé, senza contare quanta acqua ha. Dal miglior
 
 ### Ritocchi
 
-- La mappa generata e i ritocchi stanno separati: cambiando impostazioni o regole i ritocchi restano. "Nuova mappa" li cancella, ma si può annullare.
+- La mappa generata e i ritocchi stanno separati: cambiando impostazioni o regole i ritocchi restano. "Nuova mappa" li cancella, ma si può annullare. La gomma riporta alla mappa generata, compresi i fiumi e i laghi tolti; un fiume tolto o spostato torna per intero, anche toccandone solo un pezzo.
 - Il valore dipinto (suolo, bosco, pietra) sostituisce quello calcolato, e tutto ciò che ne dipende si aggiorna.
 - Alzare e abbassare agisce in metri al secondo: conta quanto si tiene premuto, non la velocità del computer né del mouse.
-- Le altitudini si salvano in metri, tra zero (livello del mare) e la cima più alta. I ritocchi sono metri aggiunti o tolti: cambiando le montagne si sommano al terreno nuovo.
+- Le altitudini si salvano in metri, da zero (livello del mare) in su, senza un massimo. I ritocchi sono metri aggiunti o tolti: cambiando le montagne si sommano al terreno nuovo.
 
 ---
 

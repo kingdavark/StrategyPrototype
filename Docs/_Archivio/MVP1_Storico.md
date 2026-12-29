@@ -391,7 +391,39 @@ Obiettivo: aprendo il progetto si trova la mappa, bella e comoda almeno quanto l
 #### Bug e osservazioni
 
 - Nessun bug noto aperto. In due prove il browser integrato si è fermato circa 0,6 secondi, senza causa trovata.
-- Aperti: D8 (laghi da pioggia o ghiaccio, Batch 0.0.0.2 "La mappa resta come la vuoi"), D9 (sabbia dipinta e umidità, Batch 0.0.0.3 "I terreni"), D11 (soglie e altezza delle cime, Batch 0.0.0.3 "I terreni"). Chiuso: D10.
+- Aperti: D8 (laghi da pioggia o ghiaccio, Batch 0.0.0.2 "La mappa resta come la vuoi"), D9 (sabbia dipinta e umidità, Batch 0.0.0.4 "I terreni"), D11 (soglie e altezza delle cime, Batch 0.0.0.4 "I terreni"). Chiuso: D10.
 - Lower tenuto fermo circa mezzo secondo in pianura crea un lago, e il messaggio avvisa: cambia con la regola dell'acqua del Batch 0.0.0.2 "La mappa resta come la vuoi".
 
 Decisioni correlate: voci del 26/12/2026 e del 28/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-13 superati (Programmatore), il 7 nella forma nuova; dopo "Highest peak" non sono stati ripetuti i 165 casi dei pennelli. Test di gameplay 1-5 e "Highest peak" superati (Davide); il test 1 ha portato alle fasce di colore.
+
+### Batch 0.0.0.2 – La mappa resta come la vuoi (ex Batch 10, completato il 29/12/2026)
+
+Obiettivo: ciò che si fa sulla mappa resta come lo si è lasciato, acqua compresa; i fiumi si tolgono e si spostano, e quando il terreno cambia l'acqua lo segue. Voce del catalogo: STR-07, in parte.
+
+#### Implementato
+
+- "Remove water": toglie un fiume con i suoi affluenti, o un lago intero, dopo averli evidenziati. "Bend river": sposta un fiume trascinandolo, con anteprima; Esc annulla.
+- Laghi con livello e profondità: si restringono, si allargano e si svuotano con il terreno. Fiumi disegnati o spostati che cambiano strada se bloccati.
+- Conche che si riempiono solo se arriva abbastanza acqua, con la stessa soglia dei fiumi.
+- Tutti i fiumi disegnati, anche corti ("Shortest river" tolto); nessun massimo per "Highest peak" e Raise.
+- Profondità con Intensity per River e Lake, tre toni di blu per i laghi, profondità sotto il mouse, messaggi nuovi.
+- Documenti: definition of done con checklist in cima, nomi dei thread `Ruolo - numero`.
+
+#### Deviazioni dal task e aggiunte durante i test
+
+- La mappa salvata nel browser prima del batch viene cancellata invece di essere aperta (richiesta di Davide): il test funzionale 15 è cambiato di conseguenza.
+- Un fiume disegnato che finisce in mezzo alla terra prosegue fino a un fiume, a un lago o al bordo. Togliendone uno, i fiumi generati che ci entravano tornano al loro percorso. Disegnandone uno sopra un altro, il più vecchio confluisce nel nuovo.
+- L'acqua che entra in un fiume disegnato o spostato ci resta.
+- "Bend river" taglia le anse che tornano su se stesse e arrotonda gli angoli.
+- L'Eraser riporta per intero un fiume tolto o spostato, anche toccandone solo un pezzo.
+- Il blu più scuro è riservato alla parte più profonda di ogni lago; i fiumi al bordo si disegnano fin oltre la mappa (richiesta di Davide).
+- Messaggi in più: "The lake is back" e quelli sul fondo del lago alzato o abbassato. In legenda anche "deep lake".
+
+#### Bug e osservazioni
+
+- Risolti, trovati da Davide nei test: "Remove water" toglieva anche acqua non evidenziata; dopo uno spostamento nascevano fiumiciattoli; "Bend river" lasciava pieghe a punta. Su 900 trascinamenti casuali restano 2 anse strette, entrambe corte. Nessun bug noto aperto.
+- Chiuse: D8 (laghi da pioggia o ghiaccio), D12 (rive a strapiombo). Aperte: D13 (profondità dei fiumi generati, decisa, Batch 0.0.0.3), D14 (roccia poco riconoscibile, Batch 0.0.0.4).
+- Tempi del Programmatore: ricalcolo con mediana 29 millesimi di secondo e massimo 53, su 50 gesti misti. La fluidità durante il gesto non è stata misurata.
+- Per i prossimi playtest: spostare più volte lo stesso fiume, anche vicino a sorgente e foce, e guardare se la mappa resta fluida mentre si alza il terreno.
+
+Decisioni correlate: voci del 28/12/2026 e del 29/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-16 superati (Programmatore), con due note: nell'11 il primo punto scelto sul seme 5 per chiudere la valle non era adatto, in una vera valle il lago nasce; nel 12 restano asciutti 47 scavi su 48, l'altro attira un fiume vicino e si riempie. Test di gameplay 1-6 superati (Davide), il test 1 al secondo giro dopo una correzione.

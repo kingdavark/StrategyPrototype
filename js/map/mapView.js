@@ -9,7 +9,7 @@ const MapView = (function () {
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uC; uniform sampler2D uS;
-uniform vec2 uGrid; uniform float uCell; uniform float uView; uniform float uKmPx; uniform float uShow; uniform float uMaxAlt; uniform float uContour; uniform vec4 uBands;
+uniform vec2 uGrid; uniform float uCell; uniform float uView; uniform float uKmPx; uniform float uShow; uniform float uMaxAlt; uniform float uContour; uniform vec4 uBands; uniform vec3 uMark;
 varying vec2 outTexCoord;
 
 vec2 uvOf(vec2 c){ return vec2(c.x / uGrid.x, 1.0 - c.y / uGrid.y); }
@@ -43,7 +43,8 @@ void main(){
   float lines = m;
   if (uShow > 0.5) { vec2 n = floor(cell); B = texture2D(uB, uvOf(n + 0.5)); C = texture2D(uC, uvOf(n + 0.5)); vec2 t = cellA(n); m = t.x; best = t.y; g = vec2(0.0); }   // the bare cells, as the core sees them
   float moist = C.b, sand = B.r, rock = B.g, wood = B.b, fert = C.r, stone = C.g;
-  float s = (texture2D(uS, outTexCoord).r - 0.5);                      // km from the water edge
+  vec4 W = texture2D(uS, outTexCoord);
+  float s = W.r - 0.5, deep = W.g * 2.0;                                  // km from the water edge, tone of the lake (0.5 middle, 1 dark)
 
   // ground: normal soil, greener with moisture
   vec3 col = vec3(0.820, 0.812, 0.520);
@@ -97,15 +98,19 @@ void main(){
   float px = uKmPx * 0.8;
   float bank = 1.0 - smoothstep(0.045 - px, 0.045 + px, s); col = mix(col, vec3(0.240, 0.470, 0.590), bank * 0.55);
   float wet = 1.0 - smoothstep(-px, px, s);
-  vec3 blue = mix(vec3(0.400, 0.690, 0.820), vec3(0.315, 0.590, 0.745), smoothstep(-0.12, -0.45, s) * step(0.12, -s));
+  // lakes: three blues, darker where they are deeper. Wide rivers: a bit darker in the middle
+  vec3 blue = mix(vec3(0.400, 0.690, 0.820), vec3(0.315, 0.590, 0.745), smoothstep(-0.12, -0.45, s) * step(0.12, -s) * step(W.g, 0.002));
+  blue = mix(blue, vec3(0.285, 0.555, 0.725), step1(deep, 0.5));
+  blue = mix(blue, vec3(0.175, 0.405, 0.600), step1(deep, 1.0));
   col = mix(col, blue, wet);
+  col = mix(col, uMark, smoothstep(0.35, 0.65, W.b) * 0.88);             // water pointed at by a tool
   if (uShow > 0.5) { vec2 e = abs(fract(cell) - 0.5); float w = uKmPx / uCell; float ln = max(smoothstep(0.5 - w, 0.5, e.x), smoothstep(0.5 - w, 0.5, e.y)); col = mix(col, vec3(0.10, 0.16, 0.14), ln * 0.30); }
   gl_FragColor = vec4(col, 1.0);
 }`;
 
     // What to show. 0 = map, 1 = fertility, 2 = materials
     const state = { view: 0, contours: false, resourceIcons: true, grid: false };
-    let scene, world, fine, texA, texB, texC, texS, imgA, imgB, imgC, imgS, shore;
+    let scene, world, top = 1, mark = [0, 0, 0], overlay, fine, texA, texB, texC, texS, imgA, imgB, imgC, imgS, shore;
 
     function create(theScene, theWorld) {
         scene = theScene; world = theWorld;
@@ -113,8 +118,9 @@ void main(){
         makeTextures();
         const w = world.wKm * PX, h = world.hKm * PX;
         scene.add.shader({ name: 'Terrain', fragmentSource: FRAG, initialUniforms: { uA: 0, uB: 1, uC: 2, uS: 3 },
-            setupUniforms: set => { set('uGrid', [world.W, world.H]); set('uCell', world.cell); set('uView', state.view); set('uKmPx', 1 / (PX * scene.cameras.main.zoom)); set('uShow', state.grid ? 1 : 0); set('uMaxAlt', world.maxAltitudeM); set('uContour', state.contours ? V.contourStepM : 0); set('uBands', [V.place.slopesM, V.place.hillM, V.place.mountainM, V.place.highMountainM]); } }, w / 2, h / 2, w, h, ['A', 'B', 'C', 'S']);
+            setupUniforms: set => { set('uGrid', [world.W, world.H]); set('uCell', world.cell); set('uView', state.view); set('uKmPx', 1 / (PX * scene.cameras.main.zoom)); set('uShow', state.grid ? 1 : 0); set('uMaxAlt', top); set('uMark', mark); set('uContour', state.contours ? V.contourStepM : 0); set('uBands', [V.place.slopesM, V.place.hillM, V.place.mountainM, V.place.highMountainM]); } }, w / 2, h / 2, w, h, ['A', 'B', 'C', 'S']);
         makeIcons();
+        overlay = scene.add.graphics();
         upload(true);
     }
 
@@ -136,7 +142,7 @@ void main(){
             const x = (i + 0.5) * u, t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / L, 0, 1);
             const d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - (a[2] + (b[2] - a[2]) * t), k = j * W + i; if (d < shore[k]) shore[k] = d; } }
     }
-    function splatCells(cells) {                            // a lake that fills a hollow: from squares to a soft shore
+    function splatCells(cells) {                            // a lake with the shape of the land: from squares to a soft shore
         const W = world.W * fine, m = 3; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
         for (const k of cells) { const x = k % world.W, y = Math.floor(k / world.W); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
         x0 = Math.max(0, x0 - m) * fine; y0 = Math.max(0, y0 - m) * fine; x1 = Math.min(world.W, x1 + 1 + m) * fine; y1 = Math.min(world.H, y1 + 1 + m) * fine;
@@ -145,12 +151,38 @@ void main(){
         const r = 4, box = (s, d, n, len, st, sk) => { for (let q = 0; q < n; q++) { let v = 0; const o = q * sk; for (let i = -r; i <= r; i++) v += s[o + clamp(i, 0, len - 1) * st]; for (let i = 0; i < len; i++) { d[o + i * st] = v / (2 * r + 1); v += s[o + Math.min(len - 1, i + r + 1) * st] - s[o + Math.max(0, i - r) * st]; } } };
         for (let t = 0; t < 2; t++) { box(a, b, h, w, 1, w); box(b, a, w, h, w, 1); }
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (y0 + j) * W + x0 + i, d = (0.42 - a[j * w + i]) * world.cell * 3.2; if (a[j * w + i] > 0.001 && d < shore[k]) shore[k] = d; }
+        // very small or narrow lakes would vanish in the softening: they get a round spot for each cell
+        const has = new Set(cells), c = world.cell, at = k => [(k % world.W + 0.5) * c, (Math.floor(k / world.W) + 0.5) * c, c * 0.55];
+        for (const k of cells) {
+            const px = Math.floor((k % world.W + 0.5) * fine) - x0, py = Math.floor((Math.floor(k / world.W) + 0.5) * fine) - y0; if (a[py * w + px] > 0.5) continue;
+            splat(at(k), at(k)); for (const q of [k + 1, k + world.W, k + world.W + 1, k + world.W - 1]) if (has.has(q)) splat(at(k), at(q));
+        }
+    }
+    // A lake keeps the soft outline of its line until the land changes its shape
+    function splatLake(l) {
+        const first = l.line ? world.shapeOf(l.line).cells : l.born && l.born.cells, pts = l.line ? l.line.pts : l.born ? l.born.pts : [];
+        if (pts.length && first.length === l.cells.length && first.every((k, i) => k === l.cells[i])) splatLine(pts); else if (l.cells.length) splatCells(l.cells);
+    }
+    function splatLine(pts) { for (let i = 0; i < pts.length; i++) splat(pts[i], pts[Math.min(i + 1, pts.length - 1)]); }
+    // The points of a river, going on past the edge of the map where it leaves it (a drawn one may also come in from there):
+    // without this it would end in a round tip just before the edge. beyond: how far past the edge (km)
+    function throughEdge(pts, river, beyond) {
+        const wKm = world.wKm, hKm = world.hKm, near = world.cell * 1.2;
+        const past = (p, from) => {                         // point where the river that comes from there and reaches p has left the map, or null
+            const sides = [[p[0], -1, 0], [wKm - p[0], 1, 0], [p[1], 0, -1], [hKm - p[1], 0, 1]].sort((a, b) => a[0] - b[0]), [gap, nx, ny] = sides[0]; if (gap > near) return null;
+            const L = Math.hypot(p[0] - from[0], p[1] - from[1]) || 1; let dx = (p[0] - from[0]) / L, dy = (p[1] - from[1]) / L;
+            if (dx * nx + dy * ny < 0.5) { dx = nx; dy = ny; }                              // it runs along the edge: straight out
+            const far = (gap + beyond) / (dx * nx + dy * ny); return [p[0] + dx * far, p[1] + dy * far, p[2]];
+        };
+        const n = pts.length, end = river.into || n < 2 ? null : past(pts[n - 1], pts[Math.max(0, n - 3)]), start = river.line && n > 1 ? past(pts[0], pts[Math.min(n - 1, 2)]) : null;
+        return (start ? [start] : []).concat(pts, end ? [end] : []);
     }
     // Call after every recompute. waterToo: the water lines have changed as well
     function upload(waterToo) {
+        top = Math.ceil(world.topM / 100) * 100;
         const n = world.n, a = imgA.data, b = imgB.data, c = imgC.data;
         for (let k = 0, o = 0; k < n; k++, o += 4) {
-            const v = world.elev[k] / world.maxAltitudeM * 255, hi = Math.floor(v); a[o] = hi; a[o + 1] = Math.floor((v - hi) * 255); a[o + 2] = world.soil[k] === SOIL.FERTILE ? 255 : 0;
+            const v = world.surf[k] / top * 255, hi = Math.floor(v); a[o] = hi; a[o + 1] = Math.floor((v - hi) * 255); a[o + 2] = world.soil[k] === SOIL.FERTILE ? 255 : 0;
             b[o] = world.sand[k] * 255; b[o + 1] = world.rock[k] * 255; b[o + 2] = world.wood[k] * 255;
             c[o] = world.fert[k] * 255; c[o + 1] = world.stone[k] * 255; c[o + 2] = world.moist[k] * 255;
         }
@@ -159,12 +191,50 @@ void main(){
         texA.context.putImageData(imgA, 0, 0); texA.refresh(); texB.context.putImageData(imgB, 0, 0); texB.refresh(); texC.context.putImageData(imgC, 0, 0); texC.refresh();
         if (waterToo) {
             shore.fill(9);
-            for (const l of world.lines) { if (l.cells) splatCells(l.cells); for (let i = 0; i < l.pts.length; i++) splat(l.pts[i], l.pts[Math.min(i + 1, l.pts.length - 1)]); }
-            paintWater();
+            for (const l of world.lakes) splatLake(l);
+            for (const r of world.rivers) splatLine(throughEdge(r.pts, r, 0.6));
+            paintDepth(); paintWater();
         }
         placeLandscape(); placeDeposits();
     }
     function paintWater() { const s = imgS.data; for (let k = 0, o = 0; k < shore.length; k++, o += 4) s[o] = clamp(shore[k] + 0.5, 0, 1) * 255; texS.context.putImageData(imgS, 0, 0); texS.refresh(); }
+    // Tones of the lakes, from their depth and softened between the cells. In a deep lake the darkest tone is kept for its deepest part
+    function paintDepth() {
+        const s = imgS.data, W = world.W, H = world.H, F = W * fine, D = new Float32Array(world.n), near = new Uint8Array(world.n);
+        for (let o = 1; o < s.length; o += 4) s[o] = 0;
+        for (const l of world.lakes) for (const k of l.cells) { const x = k % W, y = Math.floor(k / W); for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(W - 1, x + 1); i++) near[j * W + i] = 1; }
+        for (const l of world.lakes) { let most = 0; for (const k of l.cells) most = Math.max(most, world.depth[k]); const dark = Math.max(V.lakeDark.fromM, most * V.lakeDark.share); for (const k of l.cells) D[k] = Math.min(1, world.depth[k] / dark / 2); }
+        const d = (x, y) => D[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)];
+        for (let k = 0; k < world.n; k++) if (near[k]) {
+            const x = k % W, y = Math.floor(k / W);
+            for (let j = 0; j < fine; j++) for (let i = 0; i < fine; i++) {
+                const u = x + (i + 0.5) / fine - 0.5, v = y + (j + 0.5) / fine - 0.5, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b;
+                s[((y * fine + j) * F + x * fine + i) * 4 + 1] = Math.min(255, Math.ceil(((d(a, b) * (1 - p) + d(a + 1, b) * p) * (1 - q) + (d(a, b + 1) * (1 - p) + d(a + 1, b + 1) * p) * q) * 255));
+            }
+        }
+    }
+    // Colour some water: rivers and lakes as the core gives them, colour as three fractions. Nothing: back to normal
+    function markWater(rivers, lakes, colour) {
+        const s = imgS.data, F = world.W * fine, H = world.H * fine, u = world.cell / fine; for (let o = 2; o < s.length; o += 4) s[o] = 0;
+        if (colour) mark = colour;
+        for (const r of rivers) for (let i = 0, pts = throughEdge(r.pts, r, 0.6); i + 1 < pts.length; i++) {
+            const a = pts[i], b = pts[i + 1], m = Math.max(0.1, a[2] + 0.04), dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9;
+            for (let y = Math.max(0, Math.floor((Math.min(a[1], b[1]) - m) / u)); y <= Math.min(H - 1, Math.ceil((Math.max(a[1], b[1]) + m) / u)); y++) for (let x = Math.max(0, Math.floor((Math.min(a[0], b[0]) - m) / u)); x <= Math.min(F - 1, Math.ceil((Math.max(a[0], b[0]) + m) / u)); x++) {
+                const X = (x + 0.5) * u, Y = (y + 0.5) * u, t = clamp(((X - a[0]) * dx + (Y - a[1]) * dy) / L, 0, 1); if (Math.hypot(X - a[0] - dx * t, Y - a[1] - dy * t) < m) s[(y * F + x) * 4 + 2] = 255;
+            }
+        }
+        for (const l of lakes) for (const k of l.cells) for (let j = -fine; j < 2 * fine; j++) for (let i = -fine; i < 2 * fine; i++) {
+            const x = (k % world.W) * fine + i, y = Math.floor(k / world.W) * fine + j, o = y * F + x; if (x >= 0 && y >= 0 && x < F && y < H && shore[o] < 0.03) s[o * 4 + 2] = 255;
+        }
+        texS.context.putImageData(imgS, 0, 0); texS.refresh();
+    }
+    // Preview of a river being moved: the old course lighter, the new one on top. null: nothing
+    function showBend(plan) {
+        overlay.clear(); if (!plan) return;
+        const line = (pts, colour, alpha, more) => { overlay.lineStyle(Math.max(0.09, 2 * pts[0][2]) * PX + more, colour, alpha); overlay.beginPath(); pts.forEach((p, i) => i ? overlay.lineTo(p[0] * PX, p[1] * PX) : overlay.moveTo(p[0] * PX, p[1] * PX)); overlay.strokePath(); };
+        for (const o of plan) line(throughEdge(o.river.pts, o.river, 0), 0xd7ecf4, 1, 2);
+        for (const o of plan) { const pts = throughEdge(o.pts, o.river, 0); line(pts, 0xffffff, 1, 5); line(pts, 0x1f6f9e, 1, 1); }
+    }
     // A new stretch of a line in progress, without redoing all the water
     function addWater(a, b, halfWidth) { splat([a[0], a[1], halfWidth], [b[0], b[1], halfWidth]); paintWater(); }
     // Distance from the water edge in km, negative inside the water
@@ -248,5 +318,5 @@ void main(){
 
     function set(name, value) { state[name] = value; placeLandscape(); placeDeposits(); }
 
-    return { PX, state, create, upload, addWater, shoreDistance, update, set, deposits };
+    return { PX, state, create, upload, addWater, markWater, showBend, shoreDistance, update, set, deposits };
 })();

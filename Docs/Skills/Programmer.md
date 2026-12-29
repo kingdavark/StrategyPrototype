@@ -75,11 +75,11 @@ Attendi **una sola approvazione globale**.
 
 Fornisci prima un summary delle modifiche effettive (codice e documentazione), con eventuali punti da segnalare. Poi i test, in due parti.
 
-Riporta nel thread la **definition of done** del task per intero: per ogni voce se è fatta, per ogni test cosa si prova, il risultato atteso e l'esito. Non rimandare al file: Davide la rilegge qui.
+Riporta nel thread la **definition of done** del task per intero: prima la checklist, spuntata voce per voce, poi per ogni test cosa si prova, il risultato atteso e l'esito. Non rimandare al file: Davide la rilegge qui. Consegnala in una forma che lui possa spuntare in chat (un elenco con caselle), compresi i suoi test di gameplay; le voci già provate da te arrivano spuntate. A ogni giro di correzioni ridagliela aggiornata.
 
 Se Davide chiede qualcosa durante i test:
 
-- difetti e ritocchi piccoli legati al batch: falli subito e aggiungili alla definition of done nel task ("Aggiunte durante i test"), con il loro controllo;
+- difetti e ritocchi piccoli legati al batch: falli subito e aggiungili alla definition of done nel task, come voce nuova della checklist e in "Aggiunte durante i test", con il loro controllo;
 - cose già previste altrove (un altro batch, il catalogo) o che possono cambiare un sistema: fermati, dillo a Davide e chiedi al coordinatore di passarle al Designer, che ci ragiona prima.
 
 #### Step 4a – Test tecnici e funzionali (li esegue il Programmatore)
@@ -103,7 +103,7 @@ Solo dopo che **tutti** i test hanno avuto successo (quelli del Programmatore e 
 
 - Scrivi il **messaggio per il Designer**, per chi non ha seguito il lavoro sul codice (formato in "Messaggi standard"). Comprende il commit proposto. Mostralo a Davide per intero e mandalo al coordinatore solo dopo il suo ok.
 - Titolo e descrizione del commit sono basati sulle modifiche effettive. Sono preliminari: il Designer li completa dopo l'archiviazione del batch (Step 3 del suo flusso) e fa il commit finale, dopo l'ok di Davide.
-- Formato del titolo: `<numero> - <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.0.2 - feat: salvataggio della mappa su file`.
+- Formato del titolo: `<numero> - <tipo>: <descrizione>` (tipo: `feat`, `fix`, `refactor`, `docs`). Esempio: `0.0.0.3 - feat: salvataggio della mappa su file`.
 
 ## Messaggi standard
 

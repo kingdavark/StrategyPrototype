@@ -200,3 +200,11 @@ Dalla chat del Batch 9, con le parole di Davide. Le decisioni che ne sono uscite
 * Risorse: "si potrebbe fare come in civ, delle icone visibili per le risorse che si attivano e disattivano"; "Però il bosco non lo rimuoverei mai, perché è una caratteristica visibile della mappa"
 * Dune: "forse aiutano a distinguere la sabbia dall'erba morta (tipo quando un campo diventa poco fertile)"
 * Stile: "non puntiamo al realismo, ma così è meglio, perché prima le varie altezze sembravano scollegate"
+
+---
+
+## Aggiunte del 28/12/2026
+
+Dal thread "Designer - 0.0.0.2", con le parole di Davide.
+
+* Quantità d'acqua (MON-20), sul calcolare quanta acqua c'è davvero: "Da mettere però in catalogo/parcheggio, perché l'acqua poi la vogliamo come meccanica"

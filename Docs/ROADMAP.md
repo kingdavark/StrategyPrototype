@@ -41,8 +41,9 @@ Nomi usati fino al 28/12/2026, che si trovano ancora nelle voci vecchie di `DECI
 | --- | --- | --- |
 | Batch 9 | 0.0.0.1 | Lo strumento entra nel progetto |
 | Batch 10 | 0.0.0.2 | La mappa resta come la vuoi |
-| Batch 11 | 0.0.0.3 | I terreni |
-| Batch 12 | 0.0.0.4 | Come interagiscono i terreni |
+| – (nuovo) | 0.0.0.3 | Profondità dei fiumi e salvataggio su file |
+| Batch 11 | 0.0.0.4 | I terreni |
+| Batch 12 | 0.0.0.5 | Come interagiscono i terreni |
 | Sprint 2 | 0.0.1 | La mappa |
 | Sprint 3 | 0.0.2 | La raccolta per zone |
 | Sprint 4 | 0.0.3 | Gli attrezzi |
@@ -163,13 +164,15 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 - **Da proteggere**: altitudine, terreno e cosa c'è sopra si riconoscono a colpo d'occhio. Se il pennello rifiuta qualcosa, dice perché.
 - **Batch**:
   - [x] **Batch 0.0.0.1 – Lo strumento entra nel progetto** – completato il 28/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
-  - [ ] **Batch 0.0.0.2 – La mappa resta come la vuoi** – M – STR-07
-    - Salvataggio su file nel progetto, e fiumi creati dalle regole che si possono spostare o togliere.
-    - Acqua con una profondità (intensità di River e Lake): se il terreno accanto cambia, l'acqua lo segue. Una conca si riempie solo se le arriva acqua da un fiume o da un lago. Da decidere: laghi nati da sola pioggia o ghiaccio (D8). Da ricontrollare il costo allo Step 0.
-  - [ ] **Batch 0.0.0.3 – I terreni** – M – MON-02, RIS-11, INT-08
+  - [x] **Batch 0.0.0.2 – La mappa resta come la vuoi** – completato il 29/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
+  - [ ] **Batch 0.0.0.3 – Profondità dei fiumi e salvataggio su file** – M – STR-07
+    - Prima i fiumi: anche quelli generati hanno una profondità e seguono le stesse regole di quelli disegnati (D13). Viene prima del salvataggio perché cambierebbe le mappe già salvate.
+    - Poi il file: la mappa, con tutti i ritocchi, sta nella cartella del progetto, si ritrova dall'altro PC e va su GitHub. Oggi sta solo nella memoria di Chrome.
+    - Da verificare: come una pagina può scrivere e rileggere quel file nel modo in cui Davide apre la mappa (Chrome).
+  - [ ] **Batch 0.0.0.4 – I terreni** – M – MON-02, RIS-11, INT-08
     - Quali esistono e come si riconoscono: prateria, pianura, tundra, deserto, roccia e palude, con sopra bosco o macchia; colori, icone e temperatura unica. I tipi stanno in un file di dati.
-    - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; colori definitivi dei suoli; soglie di roccia, neve e pietra con cime di altezza diversa (D11); sabbia dipinta e umidità (D9).
-  - [ ] **Batch 0.0.0.4 – Come interagiscono i terreni** – M – MON-02, STR-07
+    - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; colori definitivi dei suoli; soglie di roccia, neve e pietra con cime di altezza diversa (D11); sabbia dipinta e umidità (D9); roccia poco riconoscibile sui pendii ripidi (D14).
+  - [ ] **Batch 0.0.0.5 – Come interagiscono i terreni** – M – MON-02, STR-07
     - Cosa può stare dove (alberi, pietra anche fuori dalle montagne), terreni che peggiorano o migliorano un passo alla volta, pennello che rispetta le regole.
     - Da decidere: niente bosco sulla roccia piena, e se tagliare un bosco impoverisce il suolo.
 - **Playtest di fine sprint**, con il risultato che conferma l'obiettivo:

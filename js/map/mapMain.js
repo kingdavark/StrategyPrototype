@@ -8,7 +8,7 @@ const MapMain = (function () {
 
     // ---- View ----
     const narrow = () => innerWidth <= 900;
-    const pads = () => (narrow() ? [8, 8] : [160, 292]).map(v => v * dpr);           // room taken by the panels
+    const pads = () => (narrow() ? [8, 8] : [180, 292]).map(v => v * dpr);           // room taken by the panels
     const center = cam => [cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2];
     // The centre of the view never leaves the map
     function lookAt(x, y) { scene.cameras.main.centerOn(clamp(x, 0, world.wKm * PX), clamp(y, 0, world.hKm * PX)); }
@@ -67,6 +67,7 @@ const MapMain = (function () {
         input.on('pointerup', up); input.on('pointerupoutside', up);
         addEventListener('mouseup', e => { if (e.button === 0 || drag) release(); });    // also outside the window
         addEventListener('blur', release);
+        addEventListener('keydown', e => { if (e.key === 'Escape') MapEditor.cancel(); });   // drops the river being moved
         input.on('wheel', (p, over, dx, dy) => { zoomAt(p.x, p.y, Math.pow(1.0014, -dy)); label(p); });
         $('game').addEventListener('mouseleave', () => { if (!MapEditor.busy) MapEditor.setMouse(null); });
         $('zoom-in').addEventListener('click', () => zoomAt(scene.cameras.main.width / 2, scene.cameras.main.height / 2, 1.4));

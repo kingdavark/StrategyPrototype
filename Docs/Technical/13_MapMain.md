@@ -18,6 +18,8 @@ Avvia Phaser per la pagina della mappa, muove la vista e passa mouse e tempo all
 - `release()` chiude la pennellata o lo spostamento. Viene chiamata anche se il tasto si rilascia fuori dalla finestra, se la finestra perde il fuoco o se il mouse torna senza tasti premuti.
 - `elapsed()` – secondi reali dall'ultima chiamata. Riparte all'inizio di ogni pennellata, e il rilascio conta anche l'ultimo tratto di tempo. Non si usa il delta di Phaser, che è smussato: con fotogrammi lenti il terreno salirebbe meno del dovuto.
 
+- Tasto Esc: `MapEditor.cancel`, abbandona lo spostamento di un fiume.
+
 ## Ciclo
 
 - `create` – recupera i ritocchi salvati, poi crea vista, anello del pennello ed editor.

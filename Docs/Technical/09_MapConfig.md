@@ -18,22 +18,22 @@ Espone l'oggetto globale `MapConfig` nel browser e lo stesso oggetto come modulo
 | --- | --- | --- |
 | `map` | Larghezza e altezza della mappa, lato della cella nascosta (km) | `mapCore` |
 | `settings`, `settingLimits` | Seme, cima più alta (`highestPeakM`, m), montagne, fiumi, pioggia, boschi di una mappa nuova | `mapCore`, `mapEditor` |
-| `rules`, `ruleLimits` | Le sette regole modificabili dal pannello (sotto) | `mapCore`, `mapEditor` |
-| `water` | Effetto dell'acqua sulla riva, portata necessaria per un fiume (minore in montagna), larghezza dei fiumi, valle scavata da un fiume disegnato | `mapCore`, `mapEditor` |
-| `lakes` | Dove nasce un lago lungo un fiume, la sua forma, quando una conca si riempie | `mapCore` |
+| `rules`, `ruleLimits` | Le sei regole modificabili dal pannello (sotto) | `mapCore`, `mapEditor` |
+| `water` | Effetto dell'acqua sulla riva, portata necessaria per un fiume (minore in montagna), larghezza dei fiumi, valle scavata da un fiume disegnato, profondità di un fiume spostato, tratto vicino alla foce lasciato all'altro fiume, salita minima nella ricerca di una strada nuova | `mapCore`, `mapEditor` |
+| `bend` | Spostare un fiume: lunghezza della piega rispetto al trascinamento e suo minimo, distanza a cui si afferra un fiume (vale anche per Remove water), anse strette da tagliare e angoli da arrotondare | `mapCore`, `mapEditor` |
+| `lakes` | Dove nasce un lago lungo un fiume, la sua forma e profondità, quando una conca si riempie (nata con la mappa o scavata a mano), tolleranza sul livello, passate massime del calcolo | `mapCore` |
 | `soil`, `fertility`, `forest`, `stone`, `food` | Soglie di suolo, fertilità, boschi, pietra e cibo | `mapCore` |
 | `ruleNoise` | Ampiezza delle variazioni locali di suolo, boschi e pietra (km) | `mapCore` |
 | `generator` | Forma del terreno e distribuzione della pioggia, decise dal seme | `mapCore` |
 | `brushes` | Larghezza, intensità, durata minima di un clic, passo delle pennellate, fiumi e laghi disegnati | `mapCore`, `mapEditor` |
 | `undoSteps` | Passi di Annulla | `mapEditor` |
-| `view` | Scala di disegno, passo delle linee di quota, limiti dello zoom, durata dei messaggi, icone, altezza oltre cui non si disegnano alberi generati, soglie dei nomi dei luoghi | `mapView`, `mapEditor`, `mapMain` |
+| `view` | Scala di disegno, passo delle linee di quota, limiti dello zoom, durata dei messaggi, icone, altezza oltre cui non si disegnano alberi generati, soglie dei nomi dei luoghi, tinta più scura dei laghi (`lakeDark`) | `mapView`, `mapEditor`, `mapMain` |
 
 ### Regole modificabili dal pannello
 
 - `rainMoistureMax` (frazione): umidità massima data dalla sola pioggia.
 - `waterMoistureMax` (frazione): umidità massima data dalla sola acqua vicina.
 - `smallRiverReachKm`, `bigWaterReachKm` (km): distanza a cui l'effetto dell'acqua scende a circa un terzo, per i fiumi piccoli e per fiumi grandi e laghi.
-- `minRiverLengthKm` (km): i fiumi generati più corti non si disegnano. Non sposta i laghi.
 - `slopeFertilityLossMax`, `altitudeFertilityLossMax` (frazione): fertilità persa al massimo per pendenza e per quota.
 
 ## Dipendenze in ingresso
@@ -51,7 +51,8 @@ Nessuna.
 
 ## Note per modifiche
 
-- `settings.highestPeakM` allunga o accorcia il terreno sopra `generator.lowlandM` e fa da limite ai ritocchi; le pianure non cambiano. Le soglie di roccia, alberi, neve e fertilità restano in metri assoluti, quindi con cime più alte aumentano roccia e neve.
+- `settings.highestPeakM` allunga o accorcia il terreno sopra `generator.lowlandM`; le pianure non cambiano. Ha un minimo ma non un massimo, e non limita i ritocchi. Le soglie di roccia, alberi, neve e fertilità restano in metri assoluti, quindi con cime più alte aumentano roccia e neve.
 - `generator.reliefScaleM` trasforma in metri le altezze interne del generatore: cambiarlo cambia tutte le mappe, pianure comprese.
 - Qualsiasi modifica a `generator`, `lakes` o alle soglie di portata di `water` cambia le mappe già generate dallo stesso seme.
+- `lakes.riverMinLengthKm` è la vecchia lunghezza minima dei fiumi: serve solo a scegliere gli stessi laghi di prima e non va mostrata nel pannello.
 - Una regola nuova da mostrare nel pannello va aggiunta a `rules`, a `ruleLimits` e all'elenco `RULES` di `mapEditor.js` (etichetta, unità, descrizione).
