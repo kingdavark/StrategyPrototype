@@ -8,7 +8,7 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 
 - **Davide**: l'umano del progetto, project sponsor, game director e decisore finale. Porta la visione e la approva, testa il gioco, dà l'ok a commit e push.
 - **Coordinatore** (chat del progetto): avvia i thread, indica a ciascuno il ruolo e passa i messaggi da un ruolo all'altro.
-- **Producer** (un thread per ogni retrospettiva con planning o decisione di scope): decide cosa entra nel gioco e quando: release, sprint, priorità del catalogo, retrospettive, roadmap. Skill: `Docs/Skills/Producer.md`.
+- **Producer** (un thread per ogni retrospettiva con planning o decisione di scope): decide cosa entra nel gioco e quando: release, sprint, versioni dei sistemi, retrospettive, roadmap. Skill: `Docs/Skills/Producer.md`.
 - **Designer** (un thread per batch): decide come funziona ciò che entra nel gioco: sistemi, documenti di Game Design, voci del catalogo, task. Skill: `Docs/Skills/Designer.md`.
 - **Programmatore** (un thread per batch, sul PC di Davide): implementa il batch descritto nel task. Skill: `Docs/Skills/Programmer.md`, da leggere all'inizio di ogni thread.
 
@@ -51,7 +51,7 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 - `Docs/GameDesign/` – la visione e i sistemi di gioco (li aggiorna il Designer; la visione, in `00_Visione_Pilastri.md`, la approva Davide).
 - `Docs/Technical/` – un documento per script (li aggiorna il Programmatore).
 - `Docs/ROADMAP.md` – pianificazione: release, sprint (fino al 12/12/2026 "milestone"), batch e backlog.
-- `Docs/CATALOGO.md` – inventario di tutte le meccaniche e le idee, con ID stabili citati dalla ROADMAP.
+- `Docs/CATALOGO.md` – tutti i sistemi del gioco, ognuno con la prima versione (MVP) e quelle che lo approfondiscono, e le loro voci, con ID stabili citati dalla ROADMAP.
 - `Docs/Fonti/` – appunti e slide originali della visione, in testo, ed elenchi di riferimento per i contenuti (`Terreni_Realism_Invictus.md`).
 - `Docs/_Archivio/` – storico dei batch completati (`MVP1_Storico.md`, aggiornato a fine batch).
 - `Docs/Retrospettive/` – resoconti delle retrospettive di sprint (cartella creata alla prima retrospettiva).

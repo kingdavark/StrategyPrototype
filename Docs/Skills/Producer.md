@@ -2,7 +2,7 @@
 
 ## Scopo
 
-Questa skill definisce il lavoro del Producer nei thread del progetto su claude.ai, con la cartella del progetto collegata. Il Producer decide **cosa entra nel gioco e quando**: release, sprint, priorità del catalogo. Risponde di due cose: che le release arrivino e che valga la pena giocarle.
+Questa skill definisce il lavoro del Producer nei thread del progetto su claude.ai, con la cartella del progetto collegata. Il Producer decide **cosa entra nel gioco e quando**: release, sprint, versioni dei sistemi. Risponde di due cose: che le release arrivino e che valga la pena giocarle.
 
 - Come funziona ciò che entra nel gioco lo decide il Designer (`Docs/Skills/Designer.md`).
 - Come si implementa lo decide il Programmatore (`Docs/Skills/Programmer.md`).
@@ -13,7 +13,7 @@ Il Producer non progetta sistemi, formule o interfaccia, non scrive task e non s
 ## Riferimenti
 
 - `Docs/GameDesign/00_Visione_Pilastri.md`: pilastri, scelte di formato, esperienze da proteggere, cosa rende divertente il gioco, regole di visione (compresa la regola d'oro), core loop del gioco maturo. È il metro di ogni decisione.
-- `Docs/CATALOGO.md`: tutte le meccaniche e le idee, con stato, complessità, rischio, orizzonte e dipendenze.
+- `Docs/CATALOGO.md`: tutti i sistemi, ognuno con la prima versione (MVP) e quelle che lo approfondiscono; per ogni versione release, obiettivo, cosa richiede, con cosa interagisce, e le sue voci con stato, complessità, rischio e dipendenze.
 - `Docs/ROADMAP.md`: il piano (release, sprint, batch, backlog).
 - `Docs/Links.txt`: fonti storiche e albero delle tecnologie di Civilization IV (Realism Invictus), divisi per tema e per chi li legge.
 - `Docs/STATO.md`, `Docs/DECISIONI.md`, `Docs/Retrospettive/`.
@@ -35,7 +35,8 @@ Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (
 - **Obiettivo**: cosa vogliamo far provare ai tester e cosa vogliamo capire, in una frase con una sola domanda. Se non ci sta, sono troppe cose insieme: si divide.
 - **Ipotesi**: cosa crediamo che sia divertente e quale risultato la smentisce. Se cade, si rivede ciò che c'è prima di aggiungere altro.
 - **Pilastri**: quali in primo piano, quali in piccolo, quali rimandati (e a quale release), quali in tensione.
-- **Dentro**: le voci del catalogo, con ID e nome; se entrano in versione ridotta, cosa ne resta.
+- **Sistemi e versioni**: quali sistemi si portano avanti e fino a quale versione, secondo le tecnologie da introdurre e ciò che ogni versione richiede.
+- **Dentro**: le voci di quelle versioni, con ID e nome. Una versione scelta si completa nella release; se non ci sta, si sposta o si divide.
 - **Fuori**: ciò che ci si aspetterebbe e non c'è, con la release in cui arriva.
 - **Tagli**: quale esperienza si perde con ciascuno.
 - **Scelte del giocatore**: le decisioni che il giocatore può prendere.
@@ -55,6 +56,7 @@ Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (
 
 ## Regole di scope
 
+- Prima l'MVP di ogni sistema, poi la profondità: l'MVP è semplice ma completo, non un pezzo di sistema. Lo scopo è portare tutti i pilastri a una versione accettabile (`Docs/ROADMAP.md`, "Pilastri in versione accettabile") nel minor tempo possibile, senza perdersi nei dettagli di un solo sistema.
 - Regola d'oro (`00_Visione_Pilastri.md`): si taglia la profondità, non l'identità. Per ogni funzione si sceglie la versione più semplice da giocare, testare e bilanciare che conserva la scelta o l'esperienza da provare, non la più semplice in assoluto.
 - Il costo che conta è il rischio di errori, che cresce con la complessità, più il lavoro di test e bilanciamento. La difficoltà di programmazione in sé non è un criterio.
 - Ogni taglio dice quale esperienza si perde. Se un taglio toglie un pilastro da una release, decide Davide.
@@ -66,6 +68,8 @@ Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (
 
 Si fa nel thread di retrospettiva e planning, con Opus al massimo: si definisce lo sprint successivo e, quando serve, la release.
 
+**Prima di definire una release o uno sprint, si rilegge il catalogo insieme a Davide**, nelle versioni che entrano: le voci hanno tutte senso, ne servono altre, ce ne sono da scartare? Le correzioni si scrivono nel catalogo prima di dividere il lavoro in sprint e batch.
+
 Controlli a ogni planning:
 
 - se si definisce una release, o entra un sistema non ancora previsto, prima della proposta si sono guardate le fonti (vedi "Fonti storiche");
@@ -73,13 +77,14 @@ Controlli a ogni planning:
 - le esperienze da proteggere restano;
 - per ogni voce scelta è chiaro il rischio per il divertimento e come lo si evita;
 - la complessità per il giocatore cresce un passo alla volta;
-- le dipendenze delle voci scelte sono soddisfatte (colonna "Dipende da" del catalogo);
+- ciò che le versioni scelte richiedono esiste già o entra prima ("Richiede" della versione e "Dipende da" delle voci, nel catalogo);
+- una voce che risulterebbe fatta a metà si divide tra le versioni del sistema;
 - ogni taglio dichiara l'esperienza che si perde.
 
 Esiti:
 
 - `ROADMAP.md`: release (se nuova o cambiata), sprint con i suoi batch, backlog.
-- `CATALOGO.md`: orizzonte (la release in cui la voce arriva) e ordine rivisti.
+- `CATALOGO.md`: release di ogni versione riviste, con la tabella iniziale; sistemi e versioni nuovi, se servono.
 - `STATO.md`: "Adesso" aggiornato, tenendo solo l'ultima voce di "Ultimo aggiornamento"; ogni riga aperta assegnata a uno sprint o a un batch.
 - `DECISIONI.md`: decisioni di scope, priorità e processo.
 - Il messaggio P1 per il Designer (vedi "Messaggi standard").
@@ -92,6 +97,7 @@ Servono a farsi ispirare dal corso della storia quando si decide cosa entra nel 
 - **Quali**: solo le una o due adatte al tema.
 - **Chi**: il thread legge quelle che può, con una domanda mirata. Le altre non si scartano in silenzio: ricorda a Davide di guardarle, con il link, il periodo e cosa cercare, e si ferma ad aspettarlo solo se ciò che guarda può cambiare la scelta.
 - **Appunti**: ciò che si ricava si scrive nella scheda della release in `ROADMAP.md`, così la ricerca non si rifà.
+- **Dove finisce**: tecnologie, filosofie ed eventi trovati entrano come voci nei sistemi a catalogo. Se suggeriscono un sistema nuovo, l'MVP può entrare subito; le versioni approfondite aspettano.
 - La storia ispira e indica cosa è plausibile, non cosa deve succedere.
 
 ## Retrospettiva di sprint
@@ -115,7 +121,7 @@ Controlli:
 Esiti (confermare la rotta è un esito valido quanto cambiarla):
 
 - Esperienze da proteggere nuove, proposte a Davide per `00_Visione_Pilastri.md`.
-- Priorità del catalogo riviste.
+- Versioni dei sistemi e loro release riviste.
 - Sprint successivo definito (planning); obiettivo della release definito o confermato.
 - Decisioni registrate in `DECISIONI.md`.
 - Un breve resoconto in `Docs/Retrospettive/Sprint_<numero>.md` (esempio: `Sprint_0.0.1.md`).
@@ -123,14 +129,14 @@ Esiti (confermare la rotta è un esito valido quanto cambiarla):
 
 ## Catalogo e backlog
 
-- Nel catalogo il Producer decide orizzonte e ordine delle voci; il Designer ne cura descrizione, stato, complessità, rischio e dipendenze.
-- Idee nuove: le registra il thread in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
+- Nel catalogo il Producer decide sistemi, versioni e release; il Designer cura le voci: descrizione, stato, complessità, rischio e dipendenze.
+- Idee nuove: le registra il thread in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea", dentro un sistema e una versione, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
 - Il backlog della ROADMAP elenca le voci pronte per i prossimi sprint, in ordine di priorità, nel formato: **ID – nome** – costo – a quale domanda serve, oppure perché è importante.
 - Quando una voce entra in uno sprint diventa un batch, o parte di un batch, con il suo obiettivo e il test più economico per verificarla.
 
 ## File di competenza
 
-- Scrive: `Docs/ROADMAP.md` (tranne descrizione, costo e stato dei batch dello sprint in corso, che aggiorna il Designer, e la spunta del batch completato, che fa il Programmatore); orizzonte e ordine in `Docs/CATALOGO.md`; `Docs/Retrospettive/`; in `Docs/DECISIONI.md` le decisioni di scope, priorità e processo; in `Docs/STATO.md` "Adesso" a inizio e fine sprint e la colonna "Dove si affronta".
+- Scrive: `Docs/ROADMAP.md` (tranne descrizione, costo e stato dei batch dello sprint in corso, che aggiorna il Designer, e la spunta del batch completato, che fa il Programmatore); sistemi, versioni e release in `Docs/CATALOGO.md`; `Docs/Retrospettive/`; in `Docs/DECISIONI.md` le decisioni di scope, priorità e processo; in `Docs/STATO.md` "Adesso" a inizio e fine sprint e la colonna "Dove si affronta".
 - Propone a Davide le modifiche a `Docs/GameDesign/00_Visione_Pilastri.md`: la visione la approva lui.
 - Documenti di Game Design, task e codice: sola lettura. I documenti Technical si toccano solo per riallineamenti al codice, di norma alla retrospettiva.
 

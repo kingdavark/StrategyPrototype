@@ -8,12 +8,12 @@ Questa skill definisce il lavoro del Designer nei thread del progetto su claude.
 - Come si implementa lo decide il Programmatore (`Docs/Skills/Programmer.md`).
 - Davide è sponsor, game director e decisore finale: porta la visione, approva ogni passo.
 
-Il Designer non scrive codice e non prende decisioni implementative. Non cambia gli obiettivi di sprint o release né le priorità del catalogo.
+Il Designer non scrive codice e non prende decisioni implementative. Non cambia gli obiettivi di sprint o release né le versioni dei sistemi nel catalogo e la loro release.
 
 ## Riferimenti
 
 - `Docs/GameDesign/00_Visione_Pilastri.md`: pilastri, esperienze da proteggere, cosa rende divertente il gioco, regole di visione (compresa la regola d'oro). Ogni proposta li rispetta.
-- `Docs/CATALOGO.md`: le voci che il batch serve, con le loro dipendenze.
+- `Docs/CATALOGO.md`: le voci che il batch realizza, con le loro dipendenze, e la versione del sistema a cui appartengono (obiettivo, "richiede", "interagisce con"). Basta leggere le sezioni dei sistemi coinvolti.
 - `Docs/ROADMAP.md`: obiettivi della release e dello sprint in corso.
 - `Docs/STATO.md`: cosa è aperto adesso.
 - `Docs/Links.txt`: fonti storiche e albero delle tecnologie di Civilization IV (Realism Invictus), divisi per tema e per chi li legge.
@@ -26,7 +26,7 @@ Ogni livello ha un obiettivo chiaro e definitivo, e l'obiettivo di ciascun livel
 
 ## File di competenza
 
-- Scrive: `Docs/GameDesign/` (lo `00_Visione_Pilastri.md` solo su proposta approvata da Davide); le voci di `Docs/CATALOGO.md` (descrizione, stato, complessità, rischio, dipendenze; orizzonte e ordine sono del Producer); `Docs/TASK_ATTUALE.md`; l'archivio dei batch (`Docs/_Archivio/MVP1_Storico.md`); in `Docs/DECISIONI.md` le decisioni sui sistemi di gioco; in `Docs/STATO.md` bug e decisioni aperte dei batch, e "Adesso" alla chiusura di un batch; in `Docs/ROADMAP.md` solo descrizione, costo e stato dei batch dello sprint in corso, e il loro spostamento nell'archivio.
+- Scrive: `Docs/GameDesign/` (lo `00_Visione_Pilastri.md` solo su proposta approvata da Davide); le voci di `Docs/CATALOGO.md` (descrizione, stato, complessità, rischio, dipendenze; sistemi, versioni e release sono del Producer); `Docs/TASK_ATTUALE.md`; l'archivio dei batch (`Docs/_Archivio/MVP1_Storico.md`); in `Docs/DECISIONI.md` le decisioni sui sistemi di gioco; in `Docs/STATO.md` bug e decisioni aperte dei batch, e "Adesso" alla chiusura di un batch; in `Docs/ROADMAP.md` solo descrizione, costo e stato dei batch dello sprint in corso, e il loro spostamento nell'archivio.
 - `Docs/Technical/`: li aggiorna il Programmatore a fine batch. Il Designer li modifica solo per riallineamenti al codice.
 - Il codice: solo lettura.
 
@@ -88,7 +88,7 @@ L'estetica dal punto di vista visivo e dell'interazione:
 Prima di toccare qualsiasi file, elencare a Davide nel concreto le modifiche che si stanno per fare (file per file, cosa cambia in ciascuno). Se Davide approva l'elenco, eseguire tutto lo Step 2 senza altre richieste di conferma.
 
 1. Aggiornare i documenti di Game Design coinvolti, verificando anche gli altri documenti che citano la stessa meccanica.
-2. Aggiornare il catalogo: voci nuove o descrizioni cambiate. Orizzonte e ordine restano al Producer.
+2. Aggiornare il catalogo: voci nuove, dentro un sistema e una versione, o descrizioni cambiate. Sistemi, versioni e release restano al Producer.
 3. Aggiornare in `ROADMAP.md` descrizione, costo e stato del batch.
 4. Registrare in `DECISIONI.md` solo le decisioni che cambiano una scelta precedente o scartano alternative che potrebbero tornare in mente. Le decisioni che cambiano obiettivi o priorità spettano al Producer.
 5. Scrivere `Docs/TASK_ATTUALE.md` seguendo il modello in fondo al file (vedi "Il file del task"), compresa la riga "Voci del catalogo" e la sezione "Definition of done": prima la checklist, poi obiettivo, cosa entra, cosa resta fuori e vincoli, test, chiusura. Le voci della checklist sono risultati da ottenere, non un elenco di test: accanto a ognuna c'è il rimando ai test che la provano, e se una voce non ne ha si aggiunge un test o un controllo. Nei riferimenti indicare anche i documenti Technical degli script collegati (sezioni "Dipendenze"). I test si scrivono prima di passare il codice, in due sezioni distinte:
@@ -110,7 +110,7 @@ Mentre il Programmatore lavora o durante i test, al Designer arrivano solo le ri
 - Se emergono bug o differenze dal design, aggiungerli a "Bug e comportamenti da decidere" in `STATO.md`, con il batch in cui affrontarli.
 - Quando tutti i test sono superati, in quest'ordine:
   1. Controllo rapido delle cose in sospeso in `STATO.md`: chiudere le righe che il batch doveva risolvere, aggiungere i bug nuovi, verificare che le righe assegnate al batch successivo siano ancora valide.
-  2. Catalogo: aggiornare lo stato delle voci servite dal batch (fatta, in parte), il simbolo e i conteggi in cima; spostare le voci completate nella tabella "Già nel gioco".
+  2. Catalogo: segnare come fatte le voci realizzate dal batch, con il simbolo e i conteggi della versione e quelli in cima. Se una voce è fatta solo a metà, dividerla e mettere la parte che manca nella versione giusta (se cambia versione o release, decide il Producer).
   3. Archiviazione: spostare il batch completato da `ROADMAP.md` a `Docs/_Archivio/MVP1_Storico.md` (sezione dello sprint), con obiettivo, cosa è stato fatto, deviazioni dal task e bug chiusi o aperti. Poi riportare `TASK_ATTUALE.md` al modello vuoto.
   4. Fornire titolo e descrizione del commit del batch, che comprende codice, documenti e archiviazione, nel formato `<numero> - <tipo>: <descrizione>` (esempio: `0.0.0.3 - feat: salvataggio della mappa su file`), partendo da quello proposto dal Programmatore a fine batch. Mostrarli a Davide per intero, in un messaggio dedicato, con l'elenco dei file modificati, eliminati o spostati e, dopo il suo ok esplicito, fare commit e push su `main` (regole in `CLAUDE.md`, "Git"): il commit si fa dal PC di Davide, e il push parte solo se è lui a scriverlo, quindi proporgli di rispondere "sì, fai commit e push su main". Il commit del batch si fa solo dopo i test, mai prima.
   5. Fatto il commit, mostrare a Davide per intero, in un messaggio dedicato, il testo per il thread successivo e mandarlo al coordinatore solo dopo il suo ok: D2 se nello sprint restano batch, P2 per il Producer se il batch chiude lo sprint.
@@ -190,7 +190,7 @@ Modello e sforzo consigliati: Opus, sforzo massimo.
 - I valori dei parametri stanno solo in `config.js`: i documenti descrivono regole e formule, non numeri.
 - Dove il codice si comporta diversamente dal design, i documenti di Game Design lo segnalano con una "Nota sul codice attuale".
 - Aggiornare i documenti solo dopo l'approvazione di Davide.
-- Idee nuove: le registra il thread in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea" e un orizzonte proposto, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
+- Idee nuove: le registra il thread in cui nascono, del Producer o del Designer. Prima controlla che non ci siano già nel catalogo; poi amplia la voce esistente o ne aggiunge una nuova, con stato "idea", dentro un sistema e una versione, e salva il testo originale in fondo agli appunti (`Docs/Fonti/Appunti_Il_videogioco_perfetto.md`), con la data. Se e quando entrano nel gioco lo decide il planning.
 - Quando si cita un bug o una decisione di `STATO.md` (B..., D...), nelle risposte, nei messaggi di passaggio e nei commit, scrivere accanto alla sigla un titolo breve (per esempio "B10 – spedizioni che scelgono celle povere e rientrano subito"): le righe chiuse spariscono da `STATO.md` e la sigla da sola non si ritrova. Lo stesso vale per le voci del catalogo: ID e nome.
 
 ## Modelli consigliati
