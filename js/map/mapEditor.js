@@ -3,7 +3,7 @@
 // visible effect at once; if only the data changes, a message says so.
 const MapEditor = (function () {
     'use strict';
-    const { SOIL, WATER, clamp } = MapCore, B = MapConfig.brushes, V = MapConfig.view, BEND = MapConfig.bend, STORAGE_KEY = 'dinastia.map.v2', OLD_KEYS = ['dinastia.map.v1'];
+    const { SOIL, WATER, clamp } = MapCore, B = MapConfig.brushes, V = MapConfig.view, BEND = MapConfig.bend;
     const $ = id => document.getElementById(id);
 
     let world, onNewMap = () => {}, onTool = () => {};
@@ -23,26 +23,25 @@ const MapEditor = (function () {
     function undo() {
         if (stroke) endStroke(); flushSettings(); endStep();
         const s = history.pop(); if (!s) { say('Nothing to undo'); return; }
-        world.loadState(s); MapView.upload(true); syncPanels(); keep(); refreshLabel(); say('Undone');
+        world.loadState(s); if (s.file) MapFiles.back(s.file); MapView.upload(true); syncPanels(); keep(); refreshLabel(); say('Undone');
     }
 
-    // ---- The retouches stay in this browser, until the map is saved to a file (Batch 0.0.0.3) ----
-    let saving = 0;
-    function save() { clearTimeout(saving); saving = 0; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(world.pack())); } catch (e) { console.warn('Map not saved', e); say('The browser could not save the map'); } }
-    function keep() { clearTimeout(saving); saving = setTimeout(save, 700); showTime(); }
-    function restore() { for (const k of OLD_KEYS) localStorage.removeItem(k); try { const o = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (o) world.unpack(o); } catch (e) { console.warn('Saved map not readable, starting from a new one', e); world.newMap(MapConfig.settings.seed); } }
-    addEventListener('pagehide', () => { if (saving) save(); });
+    // ---- The map as a file is in mapFiles.js: here it is told what happens ----
+    function keep() { MapFiles.changed(); showTime(); }
+    function settleGesture() { if (stroke) endStroke(); flushSettings(); endStep(); }
+    // Another map has taken the place of this one: Undo starts again from here
+    function mapLoaded() { history.length = 0; open = null; marked = undefined; MapView.upload(true); syncPanels(); refreshLabel(); }
 
     // ---- Messages: one at a time, they go away by themselves ----
     let hiding = 0;
-    function say(text) { const m = $('message'); m.textContent = text; m.classList.add('on'); clearTimeout(hiding); hiding = setTimeout(() => m.classList.remove('on'), V.messageSeconds * 1000); }
+    function say(text) { const m = $('message'); m.textContent = text; m.classList.add('on'); clearTimeout(hiding); hiding = setTimeout(() => m.classList.remove('on'), Math.max(V.messageSeconds, text.length * V.messageSecondsPerLetter) * 1000); }
 
     // ---- Strokes ----
     const SOILS = { good: SOIL.FERTILE, sand: SOIL.SAND, rock: SOIL.ROCK };
     const isWater = t => t === 'river' || t === 'lake', isAltitude = t => t === 'raise' || t === 'lower';
     const waterHalfWidth = () => state.tool === 'lake' ? state.radius * B.lakePerRadius : clamp(state.radius * B.riverHalfWidthPerRadius, B.riverHalfWidthKm[0], B.riverHalfWidthKm[1]);
     const LAYERS = ['elev', 'water', 'soil', 'moist', 'fert', 'wood', 'stone'];
-    const lakesNow = () => new Map(world.lakes.map(l => [l.src, l.cells.length])), detours = () => new Set(world.rivers.filter(r => r.blocked).map(r => r.line.id));
+    const lakesNow = () => new Map(world.lakes.map(l => [l.src, l.cells.length])), springOf = r => (r.line ? r.line.id : (r.grown ? 'g' : 's') + r.cells[0]), detours = () => new Set(world.rivers.filter(r => r.blocked).map(springOf)), newborn = () => new Set(world.rivers.filter(r => r.grown).map(r => r.grown));
 
     function beginStroke(x, y) {
         if (stroke) endStroke(); flushSettings(); endStep();
@@ -50,9 +49,9 @@ const MapEditor = (function () {
         if (t === 'remove') { removeAt(x, y); return; }
         if (t === 'bend') { const w = world.waterNear(x, y, BEND.grabKm, true); if (!w) { say('No river here'); return; } stroke = { tool: t, from: [x, y], at: [x, y], to: [x, y], river: w.river, s: w.s, plan: [] }; return; }
         beginStep();
-        stroke = { tool: t, at: [x, y], to: [x, y], held: 0, touched: new Uint8Array(world.n), before: Object.fromEntries(LAYERS.map(l => [l, world[l].slice()])), lakes: lakesNow(), detours: detours() };
+        stroke = { tool: t, at: [x, y], to: [x, y], held: 0, touched: new Uint8Array(world.n), before: Object.fromEntries(LAYERS.map(l => [l, world[l].slice()])), lakes: lakesNow(), detours: detours(), newborn: newborn() };
         if (t === 'forest' || t === 'stone') stroke.amount = world.beginAmount(t === 'forest' ? 'wood' : 'stone');
-        if (isWater(t)) { const r = waterHalfWidth(); stroke.r = r; stroke.line = world.beginWater(x, y, t === 'lake', r, state.intensity[t]); MapView.addWater([x, y], [x, y], r); }
+        if (isWater(t)) { const r = waterHalfWidth(); stroke.r = r; stroke.line = world.beginWater(x, y, t === 'lake', r, state.intensity[t]); MapView.addWater([x, y], [x, y], r, t === 'river' ? state.intensity[t] : 0); }
         if (!isAltitude(t)) apply(0);
     }
     function moveStroke(x, y) { if (stroke) stroke.to = [x, y]; }
@@ -67,13 +66,13 @@ const MapEditor = (function () {
         const s = stroke, a = s.at, b = s.to, R = state.radius, t = s.tool;
         if (t === 'bend') { s.at = b; s.plan = world.planBend(s.river, s.s, b[0] - s.from[0], b[1] - s.from[1]); MapView.showBend(s.plan); refreshLabel(); return; }
         if (s.line) {
-            const added = world.extendWater(s.line, b[0], b[1], s.last); if (added) MapView.addWater(added[0], added[1], s.r);
+            const added = world.extendWater(s.line, b[0], b[1], s.last); if (added) MapView.addWater(added[0], added[1], s.r, s.line.lake ? 0 : s.line.depth);
             touch(a, b, s.r + (t === 'lake' || s.r > MapConfig.water.bigRiverHalfWidthKm ? world.rules.bigWaterReachKm : world.rules.smallRiverReachKm));
             world.recompute('water'); MapView.upload(false);
         } else {
             touch(a, b, R);
             if (isAltitude(t)) { s.held += seconds; world.paintAltitude(a, b, R, (t === 'raise' ? 1 : -1) * state.intensity[t] * seconds); world.recompute('altitude'); MapView.upload(false); }
-            else if (t === 'erase') { const count = () => world.drawnWater.length + world.removed.length + world.lakeStates.length, n = count(); world.erase(a, b, R); const water = n !== count(); world.recompute(water ? 'all' : 'altitude'); MapView.upload(water); }
+            else if (t === 'erase') { const count = () => world.drawnWater.length + world.removed.length + world.lakeStates.length + world.grown.length, n = count(); world.erase(a, b, R); const water = n !== count(); world.recompute(water ? 'all' : 'altitude'); MapView.upload(water); }
             else {
                 if (t in SOILS) world.paintSoil(a, b, R, SOILS[t]);
                 else if (t === 'clear') world.clearForest(a, b, R);
@@ -122,6 +121,8 @@ const MapEditor = (function () {
         if (born) news.push(s.tool === 'erase' ? 'The lake is back' : s.tool === 'raise' ? 'New lake behind the raised land' : 'New lake: this hollow filled with water');
         if (gone) news.push('The lake is gone'); else if (bigger && !born) news.push('The lake got bigger'); else if (smaller) news.push('The lake got smaller');
         if ([...detours()].some(id => !s.detours.has(id))) news.push('The river found a new way');
+        const rivers = newborn(), more = [...rivers].some(g => !s.newborn.has(g)), less = [...s.newborn].some(g => !rivers.has(g));
+        if (more) news.push(less ? 'A river changed its course' : 'A new river was born'); else if (less) news.push('A river has dried up');
         if (news.length) return news.join('. ');
         if (s.tool === 'lower' && world.dryHollows.some(c => c.some(k => s.touched[k]))) return 'This hollow stays dry: not enough water reaches it';
         // averages of the touched land, leaving out what is or has become water
@@ -202,7 +203,7 @@ const MapEditor = (function () {
     ];
     const VIEWS = ['Map', 'Fertility', 'Materials'];
     const LEGEND = [
-        [['#78a957', 'best soil'], ['#cbcb80', 'normal, dry'], ['#96be68', 'normal, moist'], ['#f1d194', 'sand'], ['#c3c768', 'moist sand'], ['#b0aaa3', 'rock'], ['#6f9e5d', 'forest'], ['#66b0d1', 'water'], ['#2d6799', 'deep lake'], ['#c9a665', 'hill'], ['#9c7a60', 'mountain'], ['#b3aeac', 'high mountain']],
+        [['#78a957', 'best soil'], ['#cbcb80', 'normal, dry'], ['#96be68', 'normal, moist'], ['#f1d194', 'sand'], ['#c3c768', 'moist sand'], ['#b0aaa3', 'rock'], ['#6f9e5d', 'forest'], ['#66b0d1', 'shallow water'], ['#498eb9', 'deeper water'], ['#2d6799', 'deepest water'], ['#c9a665', 'hill'], ['#9c7a60', 'mountain'], ['#b3aeac', 'high mountain']],
         [['#eadbb4', 'almost none'], ['#d5cf82', 'low'], ['#a7c466', 'medium'], ['#6ba74d', 'good'], ['#377d3a', 'high']],
         [['#c0d19e', 'some forest'], ['#53824a', 'thick forest'], ['#ccb9b0', 'some stone'], ['#a38b82', 'much stone']]
     ];
@@ -284,18 +285,18 @@ const MapEditor = (function () {
         $('rules').innerHTML = RULES.map(([n, l, unit, scale, step, help]) => '<label for="rule-' + n + '" title="' + help + ' From ' + shown(R[n][0], scale) + ' to ' + shown(R[n][1], scale) + ' ' + unit + '.">' + l + '<span><input id="rule-' + n + '" type="number" min="' + shown(R[n][0], scale) + '" max="' + shown(R[n][1], scale) + '" step="' + step + '"> ' + unit + '</span></label>').join('');
         for (const [n, , , scale] of RULES) numberField($('rule-' + n), 'rule', n, scale);
         $('reset-rules').addEventListener('click', () => { flushSettings(); startSettings(); world.resetRules(); MapView.upload(true); const same = world.sameState(open); finishSettings('Rules back to their starting values'); if (same) say('No change: the rules are already the starting ones'); refreshLabel(); });
-        $('new-map').addEventListener('click', () => {
-            if (stroke) endStroke(); flushSettings(); endStep(); beginStep();
+        $('new-map').addEventListener('click', async () => {
+            if (MapFiles.busy || !await MapFiles.leave()) return; settleGesture(); beginStep();
             const max = L.seed[1]; let seed; do seed = 1 + Math.floor(Math.random() * max); while (seed === world.settings.seed);
-            world.newMap(seed); MapView.upload(true); endStep(); syncPanels(); refreshLabel(); say('New map, seed ' + seed + '. Undo brings the old one back'); onNewMap();
+            world.newMap(seed); MapView.upload(true); if (endStep()) history[history.length - 1].file = MapFiles.fresh(); syncPanels(); refreshLabel(); say('New map, seed ' + seed + '. Undo brings the old one back'); onNewMap();
         });
-        addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); undo(); } });
+        addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !MapFiles.busy) { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); undo(); } });
     }
 
     // Call after MapView.create. hooks: { onNewMap, onTool }
-    function create(theWorld, hooks) { world = theWorld; onNewMap = hooks.onNewMap; onTool = hooks.onTool; buildPanels(); syncPanels(); setView(0); setTool('move'); }
+    function create(theWorld, hooks) { world = theWorld; onNewMap = hooks.onNewMap; onTool = hooks.onTool; buildPanels(); syncPanels(); setView(0); setTool('move'); MapFiles.create({ say, loaded: mapLoaded, settle: settleGesture }); }
     // Radius (km) of the ring drawn around the mouse
     const ringRadius = () => state.tool === 'river' ? waterHalfWidth() + 0.1 : state.tool === 'lake' ? waterHalfWidth() : state.tool === 'bend' || state.tool === 'remove' ? 0.25 : state.radius;
 
-    return { state, create, restore: w => { world = w; restore(); }, beginStroke, moveStroke, endStroke, cancel, tick, undo, setTool, setView, setMouse, describe, ringRadius, say, get busy() { return !!stroke; }, get steps() { return history.length; } };
+    return { state, create, beginStroke, moveStroke, endStroke, cancel, tick, undo, setTool, setView, setMouse, describe, ringRadius, say, get busy() { return !!stroke; }, get steps() { return history.length; } };
 })();

@@ -80,7 +80,7 @@ const MapMain = (function () {
     function create() {
         scene = this;
         if (this.renderer.type !== Phaser.WEBGL) { $('no-webgl').style.display = 'grid'; return; }
-        MapEditor.restore(world);
+        MapFiles.restore(world);
         MapView.create(this, world);
         ring = this.add.graphics();
         MapEditor.create(world, { onNewMap: () => fit(true), onTool: cursor });

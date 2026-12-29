@@ -58,7 +58,10 @@
             pointStepKm: 0.6,               // distance between the points of a generated river (km)
             valleyRadiusKm: 1.3,            // the land adapts to a drawn river within this distance of its bank (km)
             valleyRiseM: 256,               // height the valley side may reach at its outer edge (m)
-            movedDepthM: 10,                // depth of a generated river after it has been moved (m)
+            riverDepthM: [2, 12],           // depth of a generated river: the narrowest and the widest of halfWidthKm, the others in proportion (m)
+            newRiverGapKm: 0.5,             // water that passes this close to a river belongs to it: a river born from a retouch must be farther (km)
+            newRiverSpringKm: 1.5,          // a river born from a retouch stays while the water is enough within this distance from its spring (km)
+            newRiverKeep: 0.5,              // and it goes only if the water there drops below this share of what a new river needs
             mouthKm: 0.4,                   // the last stretch of a drawn river does not stop the river it flows into (km)
             detourStepM: 0.01               // a river looking for a new way prefers the shorter one: cost of each cell (m)
         },
@@ -189,13 +192,16 @@
             pxPerKm: 32,                    // internal drawing scale
             contourStepM: 100,              // contour lines (m)
             zoom: [0.2, 6],                 // zoom limits (multiplier)
+            messageSecondsPerLetter: 0.05,  // long messages stay on longer
             messageSeconds: 3,
             depositMinStone: 0.3,           // stone needed to show an icon (fraction)
             paintedMinStone: 0.05,          // same, where the stone was painted by hand (fraction)
             depositMinKm2: 0.25,            // generated deposits smaller than this have no icon (km2)
             depositSpacingKm: 3,            // distance between the icons of a big deposit (km)
             depositIconPx: 24,              // size of a resource icon on screen (px)
-            lakeDark: { fromM: 13, share: 0.7 },   // darkest blue of a lake: from this depth (m), or from this share of its greatest depth if that is more. The middle blue starts at half of it
+            // three blues, with one rule for all the water: rivers, lakes and one day the sea. The dark one starts from darkM (m), or from
+            // this share of the greatest depth of that water if it is more; the middle one from half of it
+            waterTones: { darkM: 40, share: 0.7 },
             treeTopM: 1120,                 // no generated trees are drawn above this altitude (m)
             // names of the places. The altitudes are also the steps of the colours on the map (m)
             place: { slopesM: 220, hillM: 440, mountainM: 750, highMountainM: 1060, forest: 0.4, greenBankMoisture: 0.42 }

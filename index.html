@@ -26,6 +26,11 @@
 
     <!-- Views, switches, settings and rules of the map -->
     <aside id="side" class="panel" aria-label="View, settings and rules">
+        <div id="file" role="group" aria-label="File of the map">
+            <div><b id="file-name"></b><span id="file-state" role="status"></span></div>
+            <div id="file-buttons"><button id="file-save" title="Save the map in its file (Ctrl+S)">Save</button><button id="file-save-as" title="Save a copy with another name and go on with it">Save as</button><button id="file-open" title="Open another map of the folder">Open</button></div>
+            <button id="file-reconnect" class="action" title="Chrome needs your permission again to use the folder of the maps" hidden>Reconnect folder</button>
+        </div>
         <div id="views" role="group" aria-label="View"></div>
         <div id="legend"></div>
         <div id="toggles">
@@ -34,12 +39,15 @@
             <label title="More values in the label under the mouse"><input type="checkbox" id="t-details"> Details</label>
             <label title="The cells the rules work on, 250 metres wide"><input type="checkbox" id="t-grid"> Hidden grid</label>
         </div>
-        <button id="new-map" class="action" title="Another random map. It removes your retouches, but you can undo it">New map</button>
+        <button id="new-map" class="action" title="Another random map, without a file. You can undo it">New map</button>
         <details id="box-settings"><summary>Map settings</summary><div id="settings"></div></details>
         <details id="box-rules"><summary>Map rules</summary><div id="rules"></div><button id="reset-rules" class="action quiet" title="Only the rules: settings and retouches stay">Reset rules</button></details>
         <p id="timing"></p>
     </aside>
     <div id="zoom" class="panel" role="group" aria-label="Zoom"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="zoom-all" title="Show the whole map" aria-label="Show the whole map">⤢</button></div>
+
+    <!-- Questions about the files -->
+    <dialog id="ask" aria-labelledby="ask-text"><form><p id="ask-text"></p><div id="ask-body"></div><div id="ask-buttons"></div></form></dialog>
 
     <!-- Label under the mouse -->
     <div id="tip"></div>
@@ -50,6 +58,7 @@
     <script src="js/map/mapConfig.js"></script>
     <script src="js/map/mapCore.js"></script>
     <script src="js/map/mapView.js"></script>
+    <script src="js/map/mapFiles.js"></script>
     <script src="js/map/mapEditor.js"></script>
     <script src="js/map/mapMain.js"></script>
 </body>

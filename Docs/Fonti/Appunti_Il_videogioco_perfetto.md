@@ -208,3 +208,12 @@ Dalla chat del Batch 9, con le parole di Davide. Le decisioni che ne sono uscite
 Dal thread "Designer - 0.0.0.2", con le parole di Davide.
 
 * Quantità d'acqua (MON-20), sul calcolare quanta acqua c'è davvero: "Da mettere però in catalogo/parcheggio, perché l'acqua poi la vogliamo come meccanica"
+
+---
+
+## Aggiunte del 29/12/2026
+
+Dalla chat del progetto, con le parole di Davide.
+
+* Acqua a volume (MON-20): "quanto è costoso avere l'acqua che si diffonde in maniera realistica [...] quando modifico la mappa, quanta acqua si riversa in una valle dipende da quanta acqua conteneva un lago o un fiume o se aumento la pioggia i fiumi comunque si allargano andando a occupare quanto serve per far si che il volume d'acqua copra la superfice necessaria? (quindi non ha più senso parlare di laghi, fiumi, profondità minime e massime ma a seconda della quantità di acqua e da dove arriva questa si sparge sulla superficie (e per carità scava anche il letto del fiume)"
+* Acqua e clima (MON-20, MON-17): "l'acqua dipenderà dalle piogge (e dai ghiacciai) e poi il secondo layer sarà che il clima decide dove piove"

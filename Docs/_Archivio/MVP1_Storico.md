@@ -427,3 +427,32 @@ Obiettivo: ciò che si fa sulla mappa resta come lo si è lasciato, acqua compre
 - Per i prossimi playtest: spostare più volte lo stesso fiume, anche vicino a sorgente e foce, e guardare se la mappa resta fluida mentre si alza il terreno.
 
 Decisioni correlate: voci del 28/12/2026 e del 29/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-16 superati (Programmatore), con due note: nell'11 il primo punto scelto sul seme 5 per chiudere la valle non era adatto, in una vera valle il lago nasce; nel 12 restano asciutti 47 scavi su 48, l'altro attira un fiume vicino e si riempie. Test di gameplay 1-6 superati (Davide), il test 1 al secondo giro dopo una correzione.
+
+### Batch 0.0.0.3 – Profondità dei fiumi e salvataggio su file (completato il 29/12/2026)
+
+Obiettivo: chiudere e riaprire il progetto e ritrovare la mappa uguale, con tutti i fiumi che seguono le stesse regole. Voce del catalogo: STR-07 (pennello di mappa), in parte.
+
+#### Implementato
+
+- Tutti i fiumi hanno una profondità, legata alla larghezza, che si legge sotto il mouse. I fiumi generati restano fermi quando si ritocca il terreno e cambiano strada solo se sbarrati.
+- Fiumi nati da un ritocco: restano fermi e spariscono se si toglie la causa.
+- Tre toni di blu con la stessa regola per tutta l'acqua.
+- Mappe con un nome nella cartella `Maps`: Save, Save as, Open, stato delle modifiche, domande prima di perdere qualcosa. Script nuovo `js/map/mapFiles.js`.
+- Il file contiene anche il terreno generato, quindi la mappa non cambia se cambia il generatore. Chrome tiene da solo una copia dell'ultimo stato.
+
+#### Deviazioni dal task e aggiunte durante i test
+
+- Soglie dei toni di blu: 20 e 40 m invece di 4 e 8, scelte da Davide dopo G3. I fiumi generati sono quindi tutti chiari.
+- Legenda "shallow", "deeper", "deepest water". Il colore sfuma dove un fiume tocca un lago, senza quadratini.
+- Approvate nel debrief: accanto a una sorgente non nasce un secondo fiume; un fiume nato da un ritocco resta finché ha acqua nel primo tratto; abbassando il letto di un fiume generato la profondità non cambia; i fiumi già spostati tengono 10 m.
+- In più: un parametro decide quando un fiume nato da un ritocco si secca, i messaggi lunghi restano visibili di più, stato "Not saved yet" per una mappa nuova senza ritocchi.
+
+#### Bug e osservazioni
+
+- Chiusa: D13 (profondità dei fiumi generati). Aperto: B13 (scatto raro nel ricalcolo della mappa).
+- Limite noto: con due schede aperte insieme, la copia in Chrome è quella dell'ultima che scrive.
+- Aprendo mappe salvate prima del batch, su 10 mappe 37 fiumi generati cambiano percorso (da 0 a 7 per mappa); i ritocchi restano tutti.
+- Provato nel Chrome di Davide, con doppio clic: la cartella è ricordata, il permesso va confermato alla riapertura.
+- Per i prossimi playtest: aprire una mappa dall'altro PC, e guardare se con molti ritocchi si nota qualche scatto isolato.
+
+Decisioni correlate: voci del 29/12/2026 in `Docs/DECISIONI.md`. Test funzionali 1-15 superati (Programmatore), il 14 con la riserva di B13; nel 5 un ritocco su 90 ha tolto l'acqua alla sorgente e il fiume si è seccato. Test di gameplay 1-6 superati (Davide), il 3 dopo il cambio delle soglie.

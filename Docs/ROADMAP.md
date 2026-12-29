@@ -165,10 +165,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 - **Batch**:
   - [x] **Batch 0.0.0.1 – Lo strumento entra nel progetto** – completato il 28/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
   - [x] **Batch 0.0.0.2 – La mappa resta come la vuoi** – completato il 29/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
-  - [ ] **Batch 0.0.0.3 – Profondità dei fiumi e salvataggio su file** – M – STR-07
-    - Prima i fiumi: anche quelli generati hanno una profondità e seguono le stesse regole di quelli disegnati (D13). Viene prima del salvataggio perché cambierebbe le mappe già salvate.
-    - Poi il file: la mappa, con tutti i ritocchi, sta nella cartella del progetto, si ritrova dall'altro PC e va su GitHub. Oggi sta solo nella memoria di Chrome.
-    - Da verificare: come una pagina può scrivere e rileggere quel file nel modo in cui Davide apre la mappa (Chrome).
+  - [x] **Batch 0.0.0.3 – Profondità dei fiumi e salvataggio su file** – completato il 29/12/2026, dettagli in `Docs/_Archivio/MVP1_Storico.md`
   - [ ] **Batch 0.0.0.4 – I terreni** – M – MON-02, RIS-11, INT-08
     - Quali esistono e come si riconoscono: prateria, pianura, tundra, deserto, roccia e palude, con sopra bosco o macchia; colori, icone e temperatura unica. I tipi stanno in un file di dati.
     - Da decidere: quanto rende la palude, dove il terreno è troppo umido; roccia anche in pianura; colori definitivi dei suoli; soglie di roccia, neve e pietra con cime di altezza diversa (D11); sabbia dipinta e umidità (D9); roccia poco riconoscibile sui pendii ripidi (D14).

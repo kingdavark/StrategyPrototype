@@ -44,7 +44,7 @@ void main(){
   if (uShow > 0.5) { vec2 n = floor(cell); B = texture2D(uB, uvOf(n + 0.5)); C = texture2D(uC, uvOf(n + 0.5)); vec2 t = cellA(n); m = t.x; best = t.y; g = vec2(0.0); }   // the bare cells, as the core sees them
   float moist = C.b, sand = B.r, rock = B.g, wood = B.b, fert = C.r, stone = C.g;
   vec4 W = texture2D(uS, outTexCoord);
-  float s = W.r - 0.5, deep = W.g * 2.0;                                  // km from the water edge, tone of the lake (0.5 middle, 1 dark)
+  float s = W.r - 0.5, deep = W.g * 2.0;                                  // km from the water edge, tone of the water (0.5 middle, 1 dark)
 
   // ground: normal soil, greener with moisture
   vec3 col = vec3(0.820, 0.812, 0.520);
@@ -98,9 +98,8 @@ void main(){
   float px = uKmPx * 0.8;
   float bank = 1.0 - smoothstep(0.045 - px, 0.045 + px, s); col = mix(col, vec3(0.240, 0.470, 0.590), bank * 0.55);
   float wet = 1.0 - smoothstep(-px, px, s);
-  // lakes: three blues, darker where they are deeper. Wide rivers: a bit darker in the middle
-  vec3 blue = mix(vec3(0.400, 0.690, 0.820), vec3(0.315, 0.590, 0.745), smoothstep(-0.12, -0.45, s) * step(0.12, -s) * step(W.g, 0.002));
-  blue = mix(blue, vec3(0.285, 0.555, 0.725), step1(deep, 0.5));
+  // three blues, darker where the water is deeper
+  vec3 blue = mix(vec3(0.400, 0.690, 0.820), vec3(0.285, 0.555, 0.725), step1(deep, 0.5));
   blue = mix(blue, vec3(0.175, 0.405, 0.600), step1(deep, 1.0));
   col = mix(col, blue, wet);
   col = mix(col, uMark, smoothstep(0.35, 0.65, W.b) * 0.88);             // water pointed at by a tool
@@ -172,7 +171,7 @@ void main(){
             const sides = [[p[0], -1, 0], [wKm - p[0], 1, 0], [p[1], 0, -1], [hKm - p[1], 0, 1]].sort((a, b) => a[0] - b[0]), [gap, nx, ny] = sides[0]; if (gap > near) return null;
             const L = Math.hypot(p[0] - from[0], p[1] - from[1]) || 1; let dx = (p[0] - from[0]) / L, dy = (p[1] - from[1]) / L;
             if (dx * nx + dy * ny < 0.5) { dx = nx; dy = ny; }                              // it runs along the edge: straight out
-            const far = (gap + beyond) / (dx * nx + dy * ny); return [p[0] + dx * far, p[1] + dy * far, p[2]];
+            const far = (gap + beyond) / (dx * nx + dy * ny); return [p[0] + dx * far, p[1] + dy * far].concat(p.slice(2));
         };
         const n = pts.length, end = river.into || n < 2 ? null : past(pts[n - 1], pts[Math.max(0, n - 3)]), start = river.line && n > 1 ? past(pts[0], pts[Math.min(n - 1, 2)]) : null;
         return (start ? [start] : []).concat(pts, end ? [end] : []);
@@ -198,18 +197,41 @@ void main(){
         placeLandscape(); placeDeposits();
     }
     function paintWater() { const s = imgS.data; for (let k = 0, o = 0; k < shore.length; k++, o += 4) s[o] = clamp(shore[k] + 0.5, 0, 1) * 255; texS.context.putImageData(imgS, 0, 0); texS.refresh(); }
-    // Tones of the lakes, from their depth and softened between the cells. In a deep lake the darkest tone is kept for its deepest part
+    // Tones of the water, from its depth and softened between the cells: a quarter of the scale is the middle blue, half is the dark
+    // one. In deep water the darkest tone is kept for its deepest part. most: the greatest depth of that river or lake (m)
+    const darkFrom = most => Math.max(V.waterTones.darkM, most * V.waterTones.share), toneOf = (depth, dark) => Math.min(1, depth / dark / 2);
     function paintDepth() {
         const s = imgS.data, W = world.W, H = world.H, F = W * fine, D = new Float32Array(world.n), near = new Uint8Array(world.n);
         for (let o = 1; o < s.length; o += 4) s[o] = 0;
+        for (const r of world.rivers) paintTone(throughEdge(r.pts, r, 0.6));
         for (const l of world.lakes) for (const k of l.cells) { const x = k % W, y = Math.floor(k / W); for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(W - 1, x + 1); i++) near[j * W + i] = 1; }
-        for (const l of world.lakes) { let most = 0; for (const k of l.cells) most = Math.max(most, world.depth[k]); const dark = Math.max(V.lakeDark.fromM, most * V.lakeDark.share); for (const k of l.cells) D[k] = Math.min(1, world.depth[k] / dark / 2); }
-        const d = (x, y) => D[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)];
+        for (const l of world.lakes) { const dark = darkFrom(l.cells.reduce((m, k) => Math.max(m, world.depth[k]), 0)); for (const k of l.cells) D[k] = toneOf(world.depth[k], dark); }
+        const cell = (x, y) => clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1), d = (x, y) => D[cell(x, y)], inLake = (x, y) => (world.lakeAt[cell(x, y)] ? 1 : 0);
         for (let k = 0; k < world.n; k++) if (near[k]) {
             const x = k % W, y = Math.floor(k / W);
             for (let j = 0; j < fine; j++) for (let i = 0; i < fine; i++) {
-                const u = x + (i + 0.5) / fine - 0.5, v = y + (j + 0.5) / fine - 0.5, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b;
-                s[((y * fine + j) * F + x * fine + i) * 4 + 1] = Math.min(255, Math.ceil(((d(a, b) * (1 - p) + d(a + 1, b) * p) * (1 - q) + (d(a, b + 1) * (1 - p) + d(a + 1, b + 1) * p) * q) * 255));
+                const u = x + (i + 0.5) / fine - 0.5, v = y + (j + 0.5) / fine - 0.5, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = ((y * fine + j) * F + x * fine + i) * 4 + 1;
+                const mix = f => (f(a, b) * (1 - p) + f(a + 1, b) * p) * (1 - q) + (f(a, b + 1) * (1 - p) + f(a + 1, b + 1) * p) * q, tone = Math.min(255, Math.ceil(mix(d) * 255));
+                // where a river meets a lake its tone fades into the lake's one across the border, so the cells don't show
+                if (s[o]) { const own = Math.min(1, 2 * mix(inLake)); s[o] = Math.max(tone, Math.round(s[o] * (1 - own) + tone * own)); } else s[o] = tone;
+            }
+        }
+    }
+    // Metres added to the bed at a point, softened between the cells of the river around it
+    function raisedAt(u, v) {
+        const x = Math.floor(u), y = Math.floor(v); let sum = 0, all = 0;
+        for (let j = y; j < y + 2; j++) for (let i = x; i < x + 2; i++) { const k = j * world.W + i; if (i < 0 || j < 0 || i >= world.W || j >= world.H || !world.riverDepth[k]) continue; const f = (1 - Math.abs(u - i)) * (1 - Math.abs(v - j)); sum += f * world.bedRaised(k); all += f; }
+        return all ? sum / all : 0;
+    }
+    // The tone of a stretch of river: points as in the core, [x, y, half width, dig, depth]. A bit wider than the water, so its edge keeps the tone
+    function paintTone(pts) {
+        const s = imgS.data, u = world.cell / fine, F = world.W * fine, H = world.H * fine, dark = darkFrom(pts.reduce((m, p) => Math.max(m, p[4]), 0));
+        for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)], m = Math.max(a[2], b[2]) + 0.1, dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9;
+            const x0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - m) / u)), x1 = Math.min(F - 1, Math.ceil((Math.max(a[0], b[0]) + m) / u)), y1 = Math.min(H - 1, Math.ceil((Math.max(a[1], b[1]) + m) / u));
+            for (let y = Math.max(0, Math.floor((Math.min(a[1], b[1]) - m) / u)); y <= y1; y++) for (let x = x0; x <= x1; x++) {
+                const X = (x + 0.5) * u, Y = (y + 0.5) * u, t = clamp(((X - a[0]) * dx + (Y - a[1]) * dy) / L, 0, 1); if (Math.hypot(X - a[0] - dx * t, Y - a[1] - dy * t) > m) continue;
+                const o = (y * F + x) * 4 + 1; s[o] = Math.max(s[o], Math.round(toneOf(Math.max(0, a[4] + (b[4] - a[4]) * t - raisedAt(X / world.cell - 0.5, Y / world.cell - 0.5)), dark) * 255));
             }
         }
     }
@@ -236,7 +258,7 @@ void main(){
         for (const o of plan) { const pts = throughEdge(o.pts, o.river, 0); line(pts, 0xffffff, 1, 5); line(pts, 0x1f6f9e, 1, 1); }
     }
     // A new stretch of a line in progress, without redoing all the water
-    function addWater(a, b, halfWidth) { splat([a[0], a[1], halfWidth], [b[0], b[1], halfWidth]); paintWater(); }
+    function addWater(a, b, halfWidth, depthM) { const p = [a, b].map(q => [q[0], q[1], halfWidth, 1, depthM]); splat(...p); if (depthM) paintTone(p); paintWater(); }
     // Distance from the water edge in km, negative inside the water
     function shoreDistance(x, y) { const u = world.cell / fine; return shore[clamp(Math.floor(y / u), 0, world.H * fine - 1) * world.W * fine + clamp(Math.floor(x / u), 0, world.W * fine - 1)]; }
 

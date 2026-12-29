@@ -25,6 +25,7 @@ Mappa nuova (`index.html`):
 - `js/map/mapConfig.js` – tutti i numeri della mappa
 - `js/map/mapCore.js` – dati e regole della mappa, senza disegno; gira anche in Node
 - `js/map/mapView.js` – disegno
+- `js/map/mapFiles.js` – salvataggio e apertura delle mappe, copia in Chrome
 - `js/map/mapEditor.js` – pennelli, pannelli, Annulla, etichetta e messaggi
 - `js/map/mapMain.js` – avvio di Phaser, vista e mouse
 
@@ -57,12 +58,13 @@ Documentazione tecnica (uno per script):
 - `Docs/Technical/11_MapView.md` – `js/map/mapView.js`
 - `Docs/Technical/12_MapEditor.md` – `js/map/mapEditor.js`
 - `Docs/Technical/13_MapMain.md` – `js/map/mapMain.js`
+- `Docs/Technical/14_MapFiles.md` – `js/map/mapFiles.js`
 
 ## Ordine di caricamento degli script
 
 Gli script sono globali e dipendono l'uno dall'altro, quindi l'ordine conta.
 
-In `index.html`: Phaser, `mapConfig.js`, `mapCore.js`, `mapView.js`, `mapEditor.js`, `mapMain.js`. Ognuno usa solo quelli che lo precedono.
+In `index.html`: Phaser, `mapConfig.js`, `mapCore.js`, `mapView.js`, `mapFiles.js`, `mapEditor.js`, `mapMain.js`. Ognuno usa solo quelli che lo precedono.
 
 In `game.html`:
 
@@ -80,7 +82,7 @@ In `game.html`:
 
 ### Mappa nuova
 
-Le dipendenze vanno in una sola direzione: `mapMain` passa mouse e tempo a `mapEditor`, che modifica il mondo di `mapCore` e chiede a `mapView` di ridisegnarlo. Il nucleo non conosce gli altri. I ritocchi a mano sono separati dalla base generata, quindi restano quando cambiano regole e impostazioni.
+Le dipendenze vanno in una sola direzione: `mapMain` passa mouse e tempo a `mapEditor`, che modifica il mondo di `mapCore` e chiede a `mapView` di ridisegnarlo. `mapFiles` legge e scrive il mondo su file, e l'editor lo avvisa a ogni modifica. Il nucleo non conosce gli altri. I ritocchi a mano sono separati dalla base generata, quindi restano quando cambiano regole e impostazioni.
 
 ### Gioco di oggi
 

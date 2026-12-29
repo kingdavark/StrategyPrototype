@@ -35,7 +35,8 @@ Questo file viene letto automaticamente all'inizio di ogni thread del progetto s
 ## Struttura del progetto
 
 - `index.html` – la mappa nuova e il suo editor (Phaser 4.3).
-- `js/map/` – script della mappa: `mapConfig` (tutti i numeri), `mapCore` (dati e regole, gira anche in Node), `mapView` (disegno), `mapEditor` (pennelli e pannelli), `mapMain` (avvio, vista, mouse).
+- `js/map/` – script della mappa: `mapConfig` (tutti i numeri), `mapCore` (dati e regole, gira anche in Node), `mapView` (disegno), `mapFiles` (salvataggio e apertura delle mappe), `mapEditor` (pennelli e pannelli), `mapMain` (avvio, vista, mouse).
+- `Maps/` – le mappe salvate con lo strumento, un file `.json` ciascuna. Il nome del file è il nome della mappa.
 - `css/map.css` – stili della pagina della mappa.
 - `lib/phaser-4.3.0.min.js` – copia locale di Phaser 4.3, usata solo dalla mappa.
 - `game.html` – pagina del gioco di oggi e pannelli HTML (debug, lavoratori locali), con Phaser 3 e rexBoard da CDN.

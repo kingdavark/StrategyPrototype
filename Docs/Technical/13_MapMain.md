@@ -22,7 +22,7 @@ Avvia Phaser per la pagina della mappa, muove la vista e passa mouse e tempo all
 
 ## Ciclo
 
-- `create` – recupera i ritocchi salvati, poi crea vista, anello del pennello ed editor.
+- `create` – recupera la mappa dalla copia in Chrome (`MapFiles.restore`), poi crea vista, anello del pennello ed editor.
 - `update` – `MapEditor.tick`, dimensione delle icone, barra della scala, anello attorno al mouse.
 
 ## Funzioni pubbliche (`MapMain`)
@@ -36,7 +36,7 @@ Avvia Phaser per la pagina della mappa, muove la vista e passa mouse e tempo all
 ## Dipendenze in uscita
 
 - Phaser 4 (`lib/phaser-4.3.0.min.js`).
-- `js/map/mapConfig.js` (sezione `view`), `mapCore.js` (`World`, `clamp`), `mapView.js`, `mapEditor.js`.
+- `js/map/mapConfig.js` (sezione `view`), `mapCore.js` (`World`, `clamp`), `mapView.js`, `mapFiles.js` (`restore`), `mapEditor.js`.
 - `index.html` – elementi `game`, `scale`, `wait`, `no-webgl`, `zoom-in`, `zoom-out`, `zoom-all`, `box-settings`, `box-rules`, e i pannelli per calcolarne l'ingombro.
 
 ## Stato globale modificato

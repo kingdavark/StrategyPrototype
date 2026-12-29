@@ -43,8 +43,36 @@ input[type=number]{font:inherit;width:72px;padding:3px 6px;border:1px solid #b9c
 #brush label{display:flex;justify-content:space-between}
 #brush span{font-weight:700;color:var(--ink)}
 
+/* Questions about the files */
+#ask{border:0;border-radius:12px;padding:18px;width:min(400px,calc(100% - 32px));color:inherit;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#ask::backdrop{background:rgba(16,28,24,.5)}
+#ask p{margin:0 0 12px;font-weight:700;overflow-wrap:anywhere}
+#ask label{display:block;font-size:13px;color:var(--soft)}
+#ask input{display:block;width:100%;font:inherit;font-size:15px;color:var(--ink);padding:7px 9px;margin-top:4px;border:1px solid #b9c4bc;border-radius:6px}
+#ask small{color:var(--soft);font-size:13px}
+#ask label small{display:block;color:var(--accent);min-height:20px;margin-top:4px}
+#ask .maps{display:grid;gap:4px;max-height:min(360px,50vh);overflow:auto}
+#ask .maps button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 10px;text-align:left;background:#f1f5f1}
+#ask .maps button:hover{background:#dbe5dd}
+#ask .maps b{overflow-wrap:anywhere}
+#ask .maps small{white-space:nowrap}
+#ask-buttons{display:flex;gap:8px;margin-top:14px}
+#ask .action{flex:1;min-height:36px;font-weight:700;padding:4px 12px;background:var(--ink);color:#fff}
+#ask .action:hover{background:#30463e}
+#ask .quiet{background:#e9efea;color:var(--ink)}
+#ask .quiet:hover{background:#dbe5dd}
+
 /* View, settings, rules */
 #side{right:12px;top:12px;width:268px;padding:12px;max-height:calc(100% - 24px);overflow:auto}
+#file{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:10px}
+#file>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#file-name{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#file-state{font-size:13px;color:var(--soft);white-space:nowrap}
+#file-state.unsaved{color:var(--accent);font-weight:700}
+#file-state.unchecked{color:#8a5a00;font-weight:700}
+#file-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+#file-buttons button{height:32px;font-size:14px;font-weight:700;background:#e9efea}
+#file-buttons button:hover{background:#dbe5dd}
 #views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e9efea;border-radius:10px;padding:4px}
 #views button{height:34px;font-size:14px;font-weight:700;border-radius:7px;padding:0 4px}
 #views button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(29,43,38,.3)}

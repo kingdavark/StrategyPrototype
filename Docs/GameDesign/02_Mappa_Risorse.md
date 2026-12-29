@@ -44,8 +44,6 @@ L'impostazione "Cima più alta" ("Highest peak" nell'editor) dice fin dove arriv
 
 ### Fiumi e laghi
 
-Nota sul codice attuale: i fiumi generati non hanno ancora una profondità e cambiano strada a ogni ritocco del terreno. Dal Batch 0.0.0.3 ce l'hanno anche loro, maggiore se il fiume è largo, scavano solo il proprio letto e seguono le stesse regole di quelli disegnati.
-
 Principio: **vale l'ultimo gesto**. Quando acqua e terreno si contraddicono, si adatta quello che non si è appena toccato. Un fiume nasce da una sorgente e finisce in un altro fiume, in un lago o al bordo della mappa: non resta mai spezzato.
 
 **Fiumi generati**
@@ -53,19 +51,32 @@ Principio: **vale l'ultimo gesto**. Quando acqua e terreno si contraddicono, si 
 - Ogni cella raccoglie acqua: `acqua di 1 km² = minimo + aggiunta * pioggia²`. L'acqua scende verso il basso e si somma lungo la strada: dove supera una soglia nasce un fiume. L'impostazione "Fiumi" abbassa la soglia. Più acqua si somma, più il fiume è largo.
 - In montagna a una sorgente basta meno acqua, quindi i fiumi possono nascere anche in alto. Fa le veci della neve che si scioglie. I laghi generati si scelgono senza questa regola.
 - Si disegna ogni fiume che nasce, anche corto.
-- Seguono sempre il rilievo, quindi cambiano se cambia l'altitudine.
+- Il percorso si calcola sul terreno senza ritocchi, da seme e impostazioni. Cambiando le impostazioni (montagne, pioggia, fiumi) si ricalcola; i ritocchi del terreno non lo spostano, a meno che sbarrino il fiume.
+- `profondità = minima + (massima - minima) * (larghezza - larghezzaMinima) / (larghezzaMassima - larghezzaMinima)`. Il fiume più stretto ha la profondità minima, il più largo la massima, gli altri in proporzione. Più acqua raccoglie, più è largo, quindi più è profondo e difficile da sbarrare. Le due profondità sono una convenzione, non una misura: si rivedono se l'acqua avrà una quantità vera (MON-20, quantità d'acqua in fiumi e laghi).
+- Un fiume nato da un ritocco, per esempio alzando una montagna, da quel momento resta fermo come gli altri. Sparisce quando nel suo primo tratto non arriva più abbastanza acqua, di solito perché si è tolto ciò che lo ha fatto nascere.
+- L'acqua che passa accanto alla sorgente di un fiume resta di quel fiume: ne nasce uno nuovo solo se è davvero staccato.
+
+**Regole per tutti i fiumi**
+
+- Hanno una profondità. Cambiano strada solo se il letto viene alzato più della profondità in quel punto: il tratto bloccato cerca la via più bassa. Se la valle è chiusa del tutto, dietro lo sbarramento nasce un lago.
+- Se il letto viene alzato di meno, il fiume resta e diventa meno profondo. Se il letto di un fiume generato viene abbassato la profondità non cambia, perché l'acqua scende con il letto.
+- Scavare o alzare il terreno accanto non li sposta.
 
 **Fiumi disegnati o spostati**
 
 - Restano dove sono, anche in salita, e il terreno gli si adatta con una valle: scendono sempre dall'estremo più alto, qualunque sia il verso del gesto.
-- Hanno una profondità. Cambiano strada solo se il letto viene alzato più della profondità: il tratto bloccato cerca la via più bassa. Se la valle è chiusa del tutto, dietro lo sbarramento nasce un lago.
+- La profondità di un fiume disegnato si sceglie con il pennello.
 - Un fiume disegnato che finisce in mezzo alla terra prosegue seguendo il terreno, fino a un fiume, a un lago o al bordo. Se passa sopra un altro fiume, il più vecchio confluisce nel nuovo.
 - L'acqua che entra in un fiume disegnato o spostato ci resta: non fa nascere altri fiumi lì accanto.
+
+**Letto dei fiumi generati**
+
+- Scavano solo il proprio letto: il terreno intorno non cambia, e lo scavo non conta per pendenza, suolo e fertilità.
 
 **Spostare un fiume**
 
 - Si trascina un punto: sorgente e foce restano ferme. Il punto preso si sposta quanto il mouse, quelli vicini sempre meno, fino a zero alla fine della piega. La piega si allunga con la distanza trascinata e ha una misura minima.
-- Gli affluenti seguono il fiume. Un fiume generato, una volta spostato, si comporta come uno disegnato.
+- Gli affluenti seguono il fiume. Un fiume generato, una volta spostato, si comporta come uno disegnato e tiene la sua profondità. Quelli spostati prima del Batch 0.0.0.3 tengono 10 m.
 
 **Togliere un fiume**
 
@@ -125,6 +136,19 @@ Dice quanto è buona la terra in sé, senza contare quanta acqua ha. Dal miglior
 - Il valore dipinto (suolo, bosco, pietra) sostituisce quello calcolato, e tutto ciò che ne dipende si aggiorna.
 - Alzare e abbassare agisce in metri al secondo: conta quanto si tiene premuto, non la velocità del computer né del mouse.
 - Le altitudini si salvano in metri, da zero (livello del mare) in su, senza un massimo. I ritocchi sono metri aggiunti o tolti: cambiando le montagne si sommano al terreno nuovo.
+
+### Salvataggio della mappa
+
+Ogni mappa è un file con un nome, nella cartella `Maps` del progetto. Se ne può tenere più di una.
+
+- **Cosa contiene**: nome, seme, impostazioni, altitudine e pioggia generate, laghi e percorsi dei fiumi, tutti i ritocchi. I valori sono esatti: la mappa riaperta è identica.
+- **Cosa si ricalcola**: suolo, umidità, fertilità, bosco, pietra e cibo. Così una mappa salvata usa le regole nuove, per esempio i terreni del Batch 0.0.0.4, ma rilievo e acqua restano gli stessi anche se cambia il modo di generarli. Se invece si cambiano seme, montagne, cima più alta, pioggia o fiumi, la mappa si rigenera con le regole del momento.
+- **Regole della mappa**: si salvano solo i numeri cambiati a mano; gli altri seguono il progetto.
+- **File cambiato da altri**: ogni salvataggio ha un codice proprio, e lo strumento ricorda da quale è partito. Se il file è cambiato e non ci sono modifiche in sospeso, carica il file; se ce ne sono, chiede quali tenere. Prima di sovrascrivere un file cambiato, chiede.
+- **Copia in Chrome**: Chrome tiene da solo l'ultimo stato, comprese le modifiche non ancora nel file.
+- **Casi limite**: un file rovinato, o creato da una versione più nuova dello strumento, non si apre e la mappa attuale resta. Aprendo una mappa, Annulla riparte da zero.
+
+Per portare una mappa sull'altro PC serve comunque un commit. Interfaccia in `09_UI.md`, "Strumento di mappa".
 
 ---
 

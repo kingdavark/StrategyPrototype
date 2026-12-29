@@ -69,32 +69,38 @@
         const n = this.n = this.W * this.H;
         this.settings = Object.assign({}, Config.settings, o.settings);
         this.rules = Object.assign({}, Config.rules, o.rules);
-        // generated base (from the seed and the settings)
-        this.base = new Float32Array(n);                     // altitude (m)
-        this.rain = new Float32Array(n);
-        this.baseDepth = new Float32Array(n);                // how deep the natural hollows are (m)
+        // generated land (from the seed and the settings), never changed once made: Undo and the files keep the same object.
+        // { key, relief, reliefKey, fresh, base, rain, baseDepth, lakes, mask, numbers, down, order, fill, acc, rivers, ... }
+        this.gen = null;
+        // the parts of it that are used the most
+        this.base = null;                                    // altitude (m)
+        this.rain = null;
+        this.baseDepth = null;                               // how deep the natural hollows are (m)
         this.bornLakes = [];                                 // lakes chosen when the map is born
+        this._loaded = null;                                 // generated land read from a file: used again if the settings come back to it
         // hand edits, kept apart from the base
         this.dElev = new Float32Array(n);                    // altitude added or removed (m)
         this.soilSet = new Uint8Array(n).fill(SOIL.NONE);
         this.woodSet = new Float32Array(n).fill(-1);
         this.stoneSet = new Float32Array(n).fill(-1);
-        // Drawn or moved water, never changed after the gesture: { id, lake, depth (m), pts: [[x, y, half width, dig 0..1]] (km),
-        // moved, group, snap: retouches of the land near the line at that moment, z: { relief: water altitude of each point } }
+        // Drawn or moved water, never changed after the gesture: { id, lake, depth (m), pts: [[x, y, half width, dig 0..1, depth (m)]]
+        // (km), moved, group, snap: retouches of the land near the line at that moment, z: { relief: water altitude of each point } }
         this.drawnWater = [];
         this.pending = null;                                 // the line being drawn
         this.removed = [];                                   // water taken away: { lake, cells, course, group }
-        this.lakeStates = [];                                // lakes changed since they were born: { src, relief, level, bed, cells }
+        this.lakeStates = [];                                // lakes changed since they were born: { src, key, level, bed, cells }
+        this.grown = [];                                     // rivers born from a retouch, they stay where they were born: { key, cells, pts, snap }
         this.nextId = 1;
         // computed layers
         this.ground = new Float32Array(n);                   // altitude before rivers and lakes dig into it (m)
-        this.elev = new Float32Array(n);                     // final altitude, bottom of the water included (m)
+        this.elev = new Float32Array(n);                     // final altitude, bottom of the lakes and of the drawn rivers included (m)
         this.surf = new Float32Array(n);                     // the same, with the surface of the lakes (m)
         this.topM = 0;                                       // highest point of the map (m)
         this.bowl = new Float32Array(n); this.dig = new Float32Array(n);   // metres taken away by lakes and by drawn rivers
         this.lakeAt = new Int32Array(n);                     // number of the lake in the cell + 1, or 0
         this.level = new Float32Array(n); this.depth = new Float32Array(n);   // lakes: water altitude and depth (m)
-        this.riverDepth = new Float32Array(n);               // drawn and moved rivers (m)
+        this.riverDepth = new Float32Array(n);               // rivers: depth without the later retouches of the bed (m)
+        this.riverWas = new Float32Array(n);                 // and the retouches that were already there when the river was made (m)
         this.fill = new Float32Array(n); this.acc = new Float32Array(n);
         this.spill = new Float32Array(n);                    // altitude the water must reach to leave the cell (m)
         this.wet = new Float32Array(n);                      // like acc, without the water of the removed rivers
@@ -105,7 +111,7 @@
         this.soil = new Uint8Array(n); this.sand = new Float32Array(n); this.rock = new Float32Array(n);
         this.fert = new Float32Array(n); this.wood = new Float32Array(n); this.stone = new Float32Array(n);
         this.food = new Float32Array(n);
-        this.rivers = [];                                    // { line (null if generated), pts, cells, into (river or null), blocked }
+        this.rivers = [];                                    // { line (null if not drawn), grown (null if not born from a retouch), pts, cells, into (river or null), blocked }
         this.lakes = [];                                     // { src, line, born, level, bed: cells it has ever covered, cells, untouched }
         this.dryHollows = [];                                // hollows made by hand without enough water: lists of cells
         this.time = {};
@@ -114,7 +120,8 @@
         this._big = new Uint8Array(n); this._tmp = new Float32Array(n);
         this._land = new Float32Array(n); this._land2 = new Float32Array(n); this._trench = new Float32Array(n);
         this._owner = new Int32Array(n); this._from = new Int32Array(n); this._stamp = new Int32Array(n); this._mark = 0;
-        this._noRiver = new Uint8Array(n); this._noLake = new Uint8Array(n); this._shapes = new WeakMap();
+        this._noRiver = new Uint8Array(n); this._noLake = new Uint8Array(n); this._shapes = new WeakMap(); this._beds = new WeakMap();
+        this._cut = new Uint8Array(n); this._hold = new Int32Array(n); this._new = new Float32Array(n);
         this.generateBase();
         this.recompute();
     }
@@ -163,16 +170,48 @@
     // Relief and rain. The mountains are shaped by the water that runs down them (each point is higher
     // than the one it drains into, and less so where a lot of water passes): so valleys, ridges and
     // rivers match, and there are no random puddles.
+    // The result is a new object: the old one may still be in use by Undo.
+    const WATER_NUMBERS = ['runoffDry', 'runoffRain', 'riverThresholdMax', 'riverThresholdDrop', 'springAltitudeM', 'springMountainDrop', 'halfWidthBaseKm', 'halfWidthGrowthKm', 'halfWidthKm', 'pointStepKm', 'riverDepthM'];
+    const genKeys = s => ({ reliefKey: [s.seed, s.mountains, s.highestPeakM].join('/'), key: [s.seed, s.mountains, s.highestPeakM, s.rain, s.rivers].join('/') });
     World.prototype.generateBase = function () {
-        const f = this.seedFields(), s = this.settings, n = this.n;
-        const relief = [s.seed, s.mountains, s.highestPeakM].join('/');
-        if (this._reliefKey !== relief) { this.generateRelief(f); this._reliefKey = relief; }
-        const R = Config.generator.rain;
-        for (let k = 0; k < n; k++) this.rain[k] = clamp(R.base + R.perSetting * s.rain + R.noise * f.rainNoise[k] + R.mountain * f.mount[k] - R.dry * f.dry[k] * (R.dryBase - R.dryPerSetting * s.rain), R.limits[0], R.limits[1]);
-        this.chooseLakes();
+        const s = this.settings, n = this.n, { reliefKey, key } = genKeys(s), old = this.gen, loaded = this._loaded;
+        if (old && old.key === key) return;
+        if (loaded && loaded.key === key) { this.useGen(loaded); return; }        // back to the settings of the file: back to its land
+        const f = this.seedFields(), gen = { key, reliefKey, relief: reliefKey, fresh: true };
+        if (old && old.reliefKey === reliefKey && old.fresh) { gen.base = old.base; gen.relief = old.relief; }
+        else {
+            this.generateRelief(f, gen.base = new Float32Array(n));
+            if (loaded && loaded.reliefKey === reliefKey && loaded.base.every((v, k) => v === gen.base[k])) { gen.base = loaded.base; gen.relief = loaded.relief; }   // the generator has not changed since the file was saved
+        }
+        gen.numbers = {}; for (const name of WATER_NUMBERS) gen.numbers[name] = Config.water[name];
+        const R = Config.generator.rain; gen.rain = new Float32Array(n);
+        for (let k = 0; k < n; k++) gen.rain[k] = clamp(R.base + R.perSetting * s.rain + R.noise * f.rainNoise[k] + R.mountain * f.mount[k] - R.dry * f.dry[k] * (R.dryBase - R.dryPerSetting * s.rain), R.limits[0], R.limits[1]);
+        this.useGen(gen); this.chooseLakes(gen); this.useGen(gen);
+        const all = []; this.traceRivers(gen.numbers.springMountainDrop, this._owner.fill(-1), all);
+        gen.rivers = all.map(r => ({ cells: Int32Array.from(r.cells), pts: r.pts, into: all.indexOf(r.into) }));
+        this.linkRivers(gen);
     };
-    World.prototype.generateRelief = function (f) {
-        const G = Config.generator, E = G.erosion, U = G.lift, W = this.W, c = this.cell, n = this.n, h = this.base, mountains = this.settings.mountains;
+    World.prototype.useGen = function (gen) { this.gen = gen; this.base = gen.base; this.rain = gen.rain; this.baseDepth = gen.baseDepth; this.bornLakes = gen.lakes; this._born = gen.mask; };
+    // The water on the untouched land: it stays the same, whatever is retouched
+    World.prototype.measureGen = function (gen) {
+        this._noRiver.fill(0); this.gatherWater(gen.base); this.measureSpill(gen.base);
+        gen.baseDepth = new Float32Array(this.n); for (let k = 0; k < this.n; k++) gen.baseDepth[k] = this.spill[k] - gen.base[k];
+        for (const name of ['down', 'order', 'fill', 'acc']) gen[name] = this[name].slice();
+    };
+    // For each cell of a generated river: which river and where along it, the next cell, half width (km) and depth (m)
+    World.prototype.linkRivers = function (gen) {
+        const n = this.n; gen.riverAt = new Int32Array(n).fill(-1); gen.placeAt = new Int32Array(n); gen.next = new Int32Array(n).fill(-1); gen.widthAt = new Float32Array(n); gen.deepAt = new Float32Array(n);
+        gen.rivers.forEach((r, me) => {
+            const own = r.cells.length - (r.into >= 0 ? 1 : 0);
+            for (let i = 0; i < own; i++) { const k = r.cells[i]; gen.riverAt[k] = me; gen.placeAt[k] = i; gen.next[k] = i + 1 < r.cells.length ? r.cells[i + 1] : -1; gen.widthAt[k] = this.riverHalfWidth(gen.acc[k]); }
+            this.underLine(r.pts, (k, w, d) => { if (d > gen.deepAt[k]) gen.deepAt[k] = d; });
+        });
+        for (let k = 0; k < n; k++) if (gen.riverAt[k] >= 0 && !gen.deepAt[k]) gen.deepAt[k] = this.riverDepthOf(gen.widthAt[k]);   // corners cut by the smooth line
+        gen.springs = []; for (let k = 0; k < n; k++) if (gen.riverAt[k] >= 0) gen.springs.push(k);
+        gen.springs.sort((a, b) => gen.fill[b] - gen.fill[a]);                                        // cells where a river could start, from the highest
+    };
+    World.prototype.generateRelief = function (f, h) {
+        const G = Config.generator, E = G.erosion, U = G.lift, W = this.W, c = this.cell, n = this.n, mountains = this.settings.mountains;
         const lift = this._lift || (this._lift = new Float32Array(n)), area = this._area || (this._area = new Float32Array(n));
         const down = this.down, order = this.order;
         for (let k = 0; k < n; k++) {
@@ -201,12 +240,11 @@
     };
 
     // The lakes are chosen on the untouched land, from the seed and the settings only (not from the rules)
-    World.prototype.chooseLakes = function () {
+    World.prototype.chooseLakes = function (gen) {
         const L = Config.lakes, s = this.settings, base = this.base, n = this.n;
-        this._noRiver.fill(0); this.gatherWater(base); this.measureSpill(base);
-        for (let k = 0; k < n; k++) this.baseDepth[k] = this.spill[k] - base[k];
-        const all = []; this.traceRivers(L.riverMinLengthKm, 0, this._owner.fill(-1), all);
-        const lakes = [], spots = [];
+        this.measureGen(gen);
+        const traced = []; this.traceRivers(0, this._owner.fill(-1), traced);
+        const all = traced.filter(l => l.cells.length * this.cell >= L.riverMinLengthKm), lakes = [], spots = [];
         const r = rng(s.seed * 53 + 11), want = s.rivers < L.noLakeBelow ? 0 : s.rivers > L.twoLakesAbove ? 2 : 1;
         for (const l of all) for (let i = 8; i < l.pts.length - 8; i += 4) {
             const p = l.pts[i], k = this.idx(p[0], p[1]);
@@ -220,13 +258,16 @@
         }
         for (const cells of this.hollows(base)) lakes.push({ pts: [], cells: Int32Array.from(cells).sort() });
         // the water is as high as the lowest point of the shore; the bottom goes down towards the middle
-        const inside = new Uint8Array(n); for (const l of lakes) for (const k of l.cells) inside[k] = 1;
+        this.linkLakes(gen, lakes);
         for (const l of lakes) {
-            l.src = 'b' + l.cells[0]; l.own = new Set(l.cells); l.level = Infinity;
-            this.shore(l.cells, q => { if (!inside[q]) l.level = Math.min(l.level, base[q]); });
+            l.level = Infinity;
+            this.shore(l.cells, q => { if (!gen.mask[q]) l.level = Math.min(l.level, base[q]); });
             l.bowl = this.bowlOf(l.cells, l.level, L.depthM, base, false);
         }
-        this.bornLakes = lakes; this._born = inside;
+    };
+    World.prototype.linkLakes = function (gen, lakes) {
+        gen.lakes = lakes; gen.mask = new Uint8Array(this.n);
+        for (const l of lakes) { l.src = 'b' + l.cells[0]; l.own = new Set(l.cells); for (const k of l.cells) gen.mask[k] = 1; }
     };
 
     // ---- Shapes on the cells ------------------------------------------------------------------------
@@ -252,16 +293,16 @@
         }
         return Int32Array.from(out).sort();
     };
-    // Cells covered by a line with a width: fn(cell, half width)
+    // Cells covered by a line with a width: fn(cell, half width, depth)
     World.prototype.underLine = function (pts, fn) {
         const W = this.W, H = this.H, c = this.cell;
         for (let i = 0; i < pts.length; i++) {
             const a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
             const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(L / (c * 0.5)));
             for (let s = 0; s <= steps; s++) {
-                const t = s / steps, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, r = a[2] + (b[2] - a[2]) * t, reach = Math.max(r, c * 0.55);
+                const t = s / steps, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, r = a[2] + (b[2] - a[2]) * t, deep = a[4] + (b[4] - a[4]) * t, reach = Math.max(r, c * 0.55);
                 const x0 = Math.max(0, Math.floor((x - r) / c)), x1 = Math.min(W - 1, Math.floor((x + r) / c)), y0 = Math.max(0, Math.floor((y - r) / c)), y1 = Math.min(H - 1, Math.floor((y + r) / c));
-                for (let j = y0; j <= y1; j++) for (let k = x0; k <= x1; k++) if (Math.hypot((k + 0.5) * c - x, (j + 0.5) * c - y) <= reach) fn(j * W + k, r);
+                for (let j = y0; j <= y1; j++) for (let k = x0; k <= x1; k++) if (Math.hypot((k + 0.5) * c - x, (j + 0.5) * c - y) <= reach) fn(j * W + k, r, deep);
             }
         }
     };
@@ -314,7 +355,7 @@
         noRiver.fill(0); noLake.fill(0);
         for (const r of this.removed) { const m = r.lake ? noLake : noRiver; for (const k of r.cells) m[k] = 1; }
         for (let k = 0; k < n; k++) this.ground[k] = Math.max(0, this.base[k] + this.dElev[k]);
-        this.lakeAt.fill(0);
+        this.lakeAt.fill(0); this._grownNow = null;
         for (let pass = 0; pass < Config.lakes.maxPasses; pass++) {
             this.listLakes();
             const digs = this.digWater();
@@ -328,21 +369,26 @@
             this.gatherWater(land); const down = this.down;
             if (digs) {
                 this.down = this._down2 || (this._down2 = new Int32Array(n));
-                for (let k = 0; k < n; k++) land2[k] = this.lakeAt[k] ? land[k] : Math.max(0, this.ground[k] - Math.max(this.bowl[k], this.dig[k]));
+                for (let k = 0; k < n; k++) land2[k] = this.lakeAt[k] ? land[k] : Math.max(0, this.ground[k] - Math.max(this.bowl[k], this.dig[k], this._trench[k]));
                 this.gatherWater(land2);
             }
             const down2 = this.down; this.buildRivers(down, down2);
             const changed = this.settleLakes();
             if (digs) { this._down2 = down; this.down = down2; }     // keep the way the water really goes
-            if (!changed) return;
+            if (!changed) { this.keepGrown(); return; }
         }
-        this.listLakes();                                           // too many steps: the lakes keep the last shape
+        this.keepGrown(); this.listLakes();                         // too many steps: the lakes keep the last shape
+    };
+    // The rivers born from a retouch are remembered once the water has settled
+    World.prototype.keepGrown = function () {
+        const key = this.gen.key, now = this._grownNow || [], old = this.grown.filter(g => g.key === key);
+        if (now.length !== old.length || now.some((g, i) => g !== old[i])) this.grown = this.grown.filter(g => g.key !== key).concat(now);
     };
 
     // The lakes of this moment: born with the map, drawn, or hollows that filled up
     World.prototype.listLakes = function () {
-        const relief = this._reliefKey, states = new Map(), out = this.lakes = [], at = this.lakeAt;
-        for (const s of this.lakeStates) if (s.relief === relief) states.set(s.src, s);
+        const relief = this.gen.relief, states = new Map(), out = this.lakes = [], at = this.lakeAt;
+        for (const s of this.lakeStates) if (s.key === this.gen.key) states.set(s.src, s);
         const add = (src, line, born, first) => { const s = states.get(src), l = s || first; if (l) out.push({ src, line, born, level: l.level, bed: l.bed || l.cells, cells: l.cells, untouched: !s && !!born }); };
         for (const b of this.bornLakes) if (!b.cells.some(k => this._noLake[k])) add(b.src, null, b, b);
         for (const l of this.drawnWater) if (l.lake && l.z[relief]) { const s = this.shapeOf(l); add('d' + l.id, l, null, { level: l.z[relief][0], cells: s.cells }); }
@@ -351,12 +397,16 @@
         out.forEach((l, i) => { for (const k of l.cells) if (!at[k] || l.level < this.level[k]) { at[k] = i + 1; this.level[k] = l.level; } });
     };
 
-    // What the drawn and moved lines do to the land. _trench: only the part of a blocked river above the block, which holds water
+    // What the drawn and moved lines do to the land. _trench: only the part of a blocked river above the block, which holds water,
+    // and the passage a river keeps open where its bed was raised less than its depth
     World.prototype.digWater = function () {
-        const relief = this._reliefKey, bowl = this.bowl, dig = this.dig, trench = this._trench; let digs = false;
+        const relief = this.gen.relief, bowl = this.bowl, dig = this.dig, trench = this._trench; let digs = false;
+        const open = (k, raised, deep) => { if (raised > trench[k] && raised <= deep + 0.01) trench[k] = raised; };
         const deepen = (to, s) => { for (let i = 0; i < s.cells.length; i++) { const k = s.cells[i]; if (s.metres[i] > to[k]) to[k] = s.metres[i]; } };
         bowl.fill(0); dig.fill(0); trench.fill(0);
         for (const b of this.bornLakes) deepen(bowl, b.bowl);
+        for (const k of this.gen.springs) if (!this._noRiver[k]) open(k, this.dElev[k], this.gen.deepAt[k]);
+        for (const g of this.grown) if (g.key === this.gen.key) { const b = this.bedOf(g); g.cells.forEach((k, i) => open(k, this.dElev[k] - b.was(k), b.deep[i])); }
         for (const l of this.drawnWater) {
             if (!l.z[relief]) continue;
             const s = this.shapeOf(l); if (l.lake) { deepen(bowl, s.bowl); continue; }
@@ -368,12 +418,26 @@
     };
     // First point of a drawn river where the bed was raised more than its depth, or -1
     World.prototype.blockedAt = function (line, s) {
-        for (let i = 0; i < s.pts.length; i++) { const k = s.at[i]; if (this.dElev[k] - s.was[i] > line.depth + 0.01 && !this.lakeAt[k]) return i; }
+        for (let i = 0; i < s.pts.length; i++) { const k = s.at[i]; if (this.dElev[k] - s.was[i] > s.pts[i][4] + 0.01 && !this.lakeAt[k]) return i; }
         return -1;
+    };
+    // Retouches near a line when it was made. was(cell): metres already there
+    const snapOf = snap => { const m = new Map(); for (let i = 0; i < snap.cells.length; i++) m.set(snap.cells[i], snap.metres[i]); return k => m.get(k) || 0; };
+    World.prototype.snapNear = function (pts, reachKm) {
+        const near = new Set(), cells = [], metres = [];
+        for (const p of pts) this.brush(p[0], p[1], reachKm + p[2] + this.cell, k => { if (this.dElev[k]) near.add(k); });
+        for (const k of near) { cells.push(k); metres.push(this.dElev[k]); }
+        return { cells, metres };
+    };
+    // A river born from a retouch: depth of each of its cells, and the retouches that were already there
+    World.prototype.bedOf = function (g) {
+        let b = this._beds.get(g); if (b) return b;
+        const deep = new Map(); this.underLine(g.pts, (k, w, d) => { if (!(deep.get(k) >= d)) deep.set(k, d); });
+        this._beds.set(g, b = { was: snapOf(g.snap), deep: Array.from(g.cells, k => deep.get(k) || g.pts[0][4]) }); return b;
     };
     // Water altitude along the lines that do not have it yet for this relief. Returns true if there were any
     World.prototype.measureLines = function () {
-        const relief = this._reliefKey; let some = false;
+        const relief = this.gen.relief; let some = false;
         for (const l of this.drawnWater) {
             if (l.z[relief]) continue; some = true;
             if (!l.lake) { l.z[relief] = l.pts.map(p => this.spill[this.idx(p[0], p[1])]); continue; }
@@ -385,10 +449,9 @@
     };
     // Shape a line gives to the land around it: computed once, on the land as it was when the line was drawn
     World.prototype.shapeOf = function (line) {
-        const relief = this._reliefKey, old = this._shapes.get(line); if (old && old.relief === relief) return old;
-        const V = Config.water, W = this.W, H = this.H, c = this.cell, base = this.base, snap = new Map(), z = line.z[relief], s = { relief };
-        for (let i = 0; i < line.snap.cells.length; i++) snap.set(line.snap.cells[i], line.snap.metres[i]);
-        const was = k => snap.get(k) || 0, land = k => Math.max(0, base[k] + was(k));
+        const relief = this.gen.relief, old = this._shapes.get(line); if (old && old.relief === relief) return old;
+        const V = Config.water, W = this.W, H = this.H, c = this.cell, base = this.base, z = line.z[relief], was = snapOf(line.snap), s = { relief, wasAt: was };
+        const land = k => Math.max(0, base[k] + was(k));
         if (line.lake) {
             s.cells = this.cellsUnder(line.pts); const l = new Float32Array(this.n); for (let k = 0; k < this.n; k++) l[k] = land(k);
             s.bowl = this.bowlOf(s.cells, z[0], line.depth, l, true);
@@ -398,8 +461,8 @@
             s.at = pts.map(p => this.idx(p[0], p[1])); s.was = s.at.map(was);
             const found = new Map(); let bed = Infinity;
             pts.forEach((p, n) => {
-                bed = Math.min(bed, zs[n] - line.depth * p[3]);
-                const metres = zs[n] - bed, R = V.valleyRadiusKm * Math.min(1, metres / line.depth); if (metres < 0.5) return;
+                bed = Math.min(bed, zs[n] - p[4] * p[3]);
+                const metres = zs[n] - bed, R = V.valleyRadiusKm * Math.min(1, metres / p[4]); if (metres < 0.5) return;
                 const reach = R + p[2], x0 = Math.max(0, Math.floor((p[0] - reach) / c)), x1 = Math.min(W - 1, Math.floor((p[0] + reach) / c)), y0 = Math.max(0, Math.floor((p[1] - reach) / c)), y1 = Math.min(H - 1, Math.floor((p[1] + reach) / c));
                 for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
                     const k = j * W + i, d = k === s.at[n] ? 0 : Math.max(0, Math.hypot((i + 0.5) * c - p[0], (j + 0.5) * c - p[1]) - p[2]) / R;
@@ -474,34 +537,45 @@
     // Add up the rain that comes down: this.acc says how much water passes through each cell. this.wet leaves out
     // the water of the removed rivers: it widens the river it reaches, but gives birth to nothing
     World.prototype.gatherWater = function (e) {
-        const n = this.n, acc = this.acc, wet = this.wet, no = this._noRiver, area = this.cell * this.cell, V = Config.water;
+        const n = this.n, acc = this.acc, wet = this.wet, no = this._noRiver, own = this.ownWater();
         this.flow(e, 0.016); const down = this.down, order = this.order;
-        for (let k = 0; k < n; k++) { acc[k] = area * (V.runoffDry + V.runoffRain * this.rain[k] * this.rain[k]); wet[k] = no[k] ? 0 : acc[k]; }
+        for (let k = 0; k < n; k++) { acc[k] = own[k]; wet[k] = no[k] ? 0 : own[k]; }
         for (let i = n - 1; i >= 0; i--) { const k = order[i], q = down[k]; if (q >= 0) { acc[q] += acc[k]; wet[q] += wet[k]; } }
     };
-    // Is there enough water here for a river? In the mountains less is needed; springDrop 0 leaves that out
-    World.prototype.riverTest = function (springDrop) {
-        const V = Config.water, wet = this.wet, fill = this.fill, no = this._noRiver, min = V.riverThresholdMax * Math.pow(V.riverThresholdDrop, this.settings.rivers);
-        return k => !no[k] && (wet[k] >= min || (springDrop > 0 && wet[k] >= min * (1 - springDrop * ramp(V.springAltitudeM, fill[k]))));
+    // Rain that falls on each cell and runs off
+    World.prototype.ownWater = function () {
+        const g = this.gen; if (g.own) return g.own; const V = g.numbers, area = this.cell * this.cell, own = g.own = new Float64Array(this.n);
+        for (let k = 0; k < this.n; k++) own[k] = area * (V.runoffDry + V.runoffRain * g.rain[k] * g.rain[k]); return own;
     };
-    // The water that reaches a drawn river stays in it: no other river is born where the slope would take it out of the
-    // valley. It changes this.wet; only a river that ends in a lake gives its water back, to what comes out of the lake
-    World.prototype.keepInRivers = function (drawn, owner) {
-        const n = this.n, wet = this.wet, no = this._noRiver, down = this.down, order = this.order, area = this.cell * this.cell, V = Config.water, held = new Float64Array(drawn.length);
-        for (let k = 0; k < n; k++) wet[k] = no[k] ? 0 : area * (V.runoffDry + V.runoffRain * this.rain[k] * this.rain[k]);
-        for (let i = n - 1; i >= 0; i--) { const k = order[i], q = down[k]; if (owner[k] >= 0) held[owner[k]] += wet[k]; else if (q >= 0) wet[q] += wet[k]; }
+    // Water a spring needs at this altitude (m). In the mountains less is enough; springDrop 0 leaves that out
+    World.prototype.springNeed = function (springDrop) {
+        const V = this.gen.numbers, min = V.riverThresholdMax * Math.pow(V.riverThresholdDrop, this.settings.rivers);
+        return h => (springDrop > 0 ? min * (1 - springDrop * ramp(V.springAltitudeM, h)) : min);
+    };
+    // Is there enough water here for a river?
+    World.prototype.riverTest = function (springDrop, water, fill) {
+        const wet = water || this.wet, f = fill || this.fill, no = this._noRiver, min = this.springNeed(0)(), need = this.springNeed(springDrop);
+        return k => !no[k] && (wet[k] >= min || (springDrop > 0 && wet[k] >= need(f[k])));
+    };
+    // The water that reaches a river stays in it: no other river is born where the slope would take it out of its bed. wet: what
+    // passes through each cell, or arrives there if the cell is held. hold: river of each cell, or -1. cut: cells no water leaves.
+    // Only a river that ends in a lake gives its water back, to what comes out of the lake
+    World.prototype.holdWater = function (wet, down, order, hold, rivers, cut) {
+        const n = this.n, no = this._noRiver, own = this.ownWater(), held = new Float64Array(rivers.length);
+        for (let k = 0; k < n; k++) wet[k] = no[k] ? 0 : own[k];
+        for (let i = n - 1; i >= 0; i--) { const k = order[i], q = down[k]; if (hold[k] >= 0) held[hold[k]] += wet[k]; else if (q >= 0 && !(cut && cut[k])) wet[q] += wet[k]; }
         const give = (me, water, steps) => {
-            const r = drawn[me]; if (r.into) { if (steps < drawn.length) give(drawn.indexOf(r.into), water, steps + 1); return; }
+            const r = rivers[me]; if (r.into) { if (steps < rivers.length) give(rivers.indexOf(r.into), water, steps + 1); return; }
             const end = r.cells[r.cells.length - 1], lake = this.lakeAt[end]; if (!lake || r.blocked) return;
-            for (let k = end, m = 0; k >= 0 && m < n; k = down[k], m++) { if (owner[k] >= 0 && this.lakeAt[k] !== lake) { if (owner[k] !== me && steps < drawn.length) give(owner[k], water, steps + 1); return; } if (owner[k] < 0) wet[k] += water; }
+            for (let k = end, m = 0; k >= 0 && m < n; k = down[k], m++) { if (hold[k] >= 0 && this.lakeAt[k] !== lake) { if (hold[k] !== me && steps < rivers.length) give(hold[k], water, steps + 1); return; } if (hold[k] < 0) wet[k] += water; }
         };
-        held.forEach((water, me) => give(me, water, 0));
+        rivers.forEach((r, me) => { if (held[me]) give(me, held[me], 0); });
     };
 
-    // Generated rivers, from the springs down to another river or to the edge. owner says which river (index in all)
+    // Rivers from their springs down to another river or to the edge. owner says which river (index in all)
     // is in each cell, -1 if none: the rivers already there are where the new ones end
-    World.prototype.traceRivers = function (minLengthKm, springDrop, owner, all) {
-        const n = this.n, fill = this.fill, down = this.down, acc = this.acc, c = this.cell, hasUp = new Uint8Array(n), river = this.riverTest(springDrop), first = all.length;
+    World.prototype.traceRivers = function (springDrop, owner, all) {
+        const n = this.n, fill = this.fill, down = this.down, acc = this.acc, hasUp = new Uint8Array(n), river = this.riverTest(springDrop);
         for (let k = 0; k < n; k++) if (down[k] >= 0 && river(k)) hasUp[down[k]] = 1;
         const starts = []; for (let k = 0; k < n; k++) if (!hasUp[k] && river(k)) starts.push(k);
         starts.sort((a, b) => fill[b] - fill[a]);
@@ -509,45 +583,163 @@
             if (owner[s] >= 0) continue;
             const cells = [], me = all.length; let k = s, into = null;
             while (k >= 0) { cells.push(k); if (owner[k] >= 0) { into = all[owner[k]]; break; } owner[k] = me; k = down[k]; }
-            all.push({ line: null, cells, into, blocked: false, pts: this.smoothPath(cells, q => acc[q]).map(p => [p[0], p[1], this.riverHalfWidth(p[2]), 0]) });
+            all.push({ line: null, cells, into, blocked: false, pts: this.riverPts(cells, q => acc[q]) });
         }
-        if (minLengthKm > 0) { const keep = all.splice(first).filter(l => l.cells.length * c >= minLengthKm); for (const l of keep) all.push(l); }
     };
-    World.prototype.riverHalfWidth = function (water) { const V = Config.water; return clamp(V.halfWidthBaseKm + V.halfWidthGrowthKm * Math.sqrt(water), V.halfWidthKm[0], V.halfWidthKm[1]); };
-    // From a row of cells to a line without corners. value(cell) becomes the third number of the points
-    World.prototype.smoothPath = function (cells, value) {
-        const W = this.W, c = this.cell, step = Math.max(1, Math.round(Config.water.pointStepKm / c)); let pts = [];
-        const point = q => [(q % W + 0.5) * c, (Math.floor(q / W) + 0.5) * c, value(q)];
-        for (let i = 0; i < cells.length; i += step) pts.push(point(cells[i]));
-        pts.push(point(cells[cells.length - 1]));
+    World.prototype.riverHalfWidth = function (water) { const V = this.gen.numbers; return clamp(V.halfWidthBaseKm + V.halfWidthGrowthKm * Math.sqrt(water), V.halfWidthKm[0], V.halfWidthKm[1]); };
+    // The wider, the deeper (m)
+    World.prototype.riverDepthOf = function (halfWidthKm) { const V = this.gen.numbers, D = V.riverDepthM, w = V.halfWidthKm; return D[0] + (D[1] - D[0]) * (halfWidthKm - w[0]) / (w[1] - w[0]); };
+    World.prototype.riverPts = function (cells, water) { return this.smoothPath(cells, q => [water(q)]).map(p => { const w = this.riverHalfWidth(p[2]); return [p[0], p[1], w, 0, this.riverDepthOf(w)]; }); };
+    // Points of a row, taken every few places and rounded. Each one is a list of numbers
+    const rounded = (count, step, point) => {
+        let pts = []; for (let i = 0; i < count; i += step) pts.push(point(i)); pts.push(point(count - 1));
         for (let it = 0; it < 3; it++) {
-            const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25, a[2] * .75 + b[2] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75, a[2] * .25 + b[2] * .75]); }
+            const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push(a.map((v, m) => v * .75 + b[m] * .25), a.map((v, m) => v * .25 + b[m] * .75)); }
             o.push(pts[pts.length - 1]); pts = o;
         }
+        return pts;
+    };
+    World.prototype.pathStep = function () { return Math.max(1, Math.round(this.gen.numbers.pointStepKm / this.cell)); };
+    // From a row of cells to a line without corners. values(cell): list of numbers that follow x and y in each point
+    World.prototype.smoothPath = function (cells, values) { return rounded(cells.length, this.pathStep(), i => this.middle(cells[i]).concat(values(cells[i]))); };
+    World.prototype.middle = function (k) { return [(k % this.W + 0.5) * this.cell, (Math.floor(k / this.W) + 0.5) * this.cell]; };
+    // The points between two cells of a river (places in its row of cells), ends included. The whole river: its own points
+    World.prototype.stretch = function (river, from, to) {
+        const all = river.cells.length - 1; if (from <= 0 && to >= all) return river.pts;
+        let at = river.at; if (!at) { at = rounded(all + 1, this.pathStep(), i => [i]).map(p => p[0]); if (at.length !== river.pts.length) at = river.pts.map((p, i) => all * i / (river.pts.length - 1)); river.at = at; }
+        const pts = river.pts.filter((p, i) => at[i] >= from && at[i] <= to), near = i => river.pts[at.reduce((b, v, j) => (Math.abs(v - i) < Math.abs(at[b] - i) ? j : b), 0)];
+        if (from > 0) pts.unshift(this.middle(river.cells[from]).concat(near(from).slice(2)));
+        if (to < all && to > from) pts.push(this.middle(river.cells[to]).concat(near(to).slice(2)));
         return pts;
     };
 
     // Does the water of this river end up in that one?
     const drains = (river, into) => { for (let r = river, n = 0; r && n < 9999; r = r.into, n++) if (r === into) return true; return false; };
 
-    // All the rivers. The drawn ones stay where they are; the generated ones follow the land and stop where they meet
-    // them; then the drawn ones that end in the middle of the land, or are blocked, find the way down.
+    // The generated rivers, always along the course they have on the untouched land. They stop where they meet the drawn ones and
+    // where they are blocked, that is where the bed was raised more than their depth. Below that point only the rivers that
+    // still have enough water go on
+    World.prototype.layGenerated = function (owner, all, drawn) {
+        const g = this.gen, cut = this._cut, first = all.length, wet = this._new, rows = [];
+        const blocked = k => this.dElev[k] > g.deepAt[k] + 0.01 && !this.lakeAt[k];
+        let again = drawn.length > 0 || this.removed.some(r => !r.lake) || g.springs.some(blocked); cut.fill(0);
+        if (!again) g.rivers.forEach((r, i) => { r.cells.forEach((k, j) => { if (r.into < 0 || j < r.cells.length - 1) owner[k] = first + i; }); rows.push({ cells: Array.from(r.cells), into: r.into < 0 ? -1 : first + r.into, blocked: false, pts: r.pts }); });
+        while (again) {                                             // every new block changes the water below it
+            for (const r of rows) for (const k of r.cells) if (owner[k] >= first) owner[k] = -1;
+            rows.length = 0; again = false;
+            this.holdWater(wet, g.down, g.order, owner, drawn, cut);
+            const river = this.riverTest(g.numbers.springMountainDrop, wet, g.fill), hasUp = new Uint8Array(this.n), stop = k => { if (!cut[k]) { cut[k] = 1; again = true; } };
+            for (const k of g.springs) { const q = g.next[k]; if (q >= 0 && !cut[k] && river(k)) hasUp[q] = 1; }
+            for (const s of g.springs) {
+                if (hasUp[s] || owner[s] >= 0 || !river(s)) continue;
+                const r = { cells: [], into: -1, blocked: false }, me = first + rows.length; let k = s; if (blocked(s)) stop(s);
+                while (k >= 0) {
+                    r.cells.push(k); if (owner[k] >= 0) { r.into = owner[k]; break; } owner[k] = me;
+                    const q = g.next[k]; if (q >= 0 && owner[q] < 0 && blocked(q)) stop(k);
+                    if (cut[k]) { r.blocked = true; break; } k = q;
+                }
+                rows.push(r);
+            }
+        }
+        for (const r of rows) all.push({ line: null, grown: null, cells: r.cells, into: null, blocked: r.blocked, ended: !r.blocked, pts: r.pts || this.coursePts(r.cells) });
+        rows.forEach((r, i) => { if (r.into >= 0) all[first + i].into = all[r.into]; });
+    };
+    // Points of a course made of stretches of generated rivers
+    World.prototype.coursePts = function (cells) {
+        const g = this.gen; let pts = null;
+        for (let i = 0; i < cells.length;) {
+            const r = g.rivers[g.riverAt[cells[i]]], from = g.placeAt[cells[i]]; let j = 0; while (i + j < cells.length && r.cells[from + j] === cells[i + j]) j++;
+            const some = this.stretch(r, from, from + j - 1); pts = pts ? pts.concat(some) : some; i += j;
+        }
+        return pts;
+    };
+
+    // Cells within the gap from a river belong to it. Returns the river of each cell (or -1) and its place along the river
+    World.prototype.riverBanks = function (owner, rivers) {
+        const W = this.W, H = this.H, hold = this._hold, place = new Int32Array(this.n), reach = Math.floor(Config.water.newRiverGapKm / this.cell + 1e-6); hold.set(owner);
+        const steps = []; for (let j = -reach; j <= reach; j++) for (let i = -reach; i <= reach; i++) { const d = Math.hypot(i, j); if (d && d * this.cell <= Config.water.newRiverGapKm + 1e-6) steps.push([i, j, d]); }
+        steps.sort((a, b) => a[2] - b[2]);
+        const claim = (r, me) => { for (const [i, j] of steps) r.cells.forEach((k, m) => { const x = k % W + i, y = Math.floor(k / W) + j, q = y * W + x; if (x >= 0 && y >= 0 && x < W && y < H && hold[q] < 0) { hold[q] = me; place[q] = m; } }); };
+        rivers.forEach((r, me) => r.cells.forEach((k, m) => { if (hold[k] < 0) hold[k] = me; if (hold[k] === me) place[k] = m; }));
+        rivers.forEach(claim); return { hold, place, claim };
+    };
+    // Rivers born from an earlier retouch: they stay where they are while the water is enough near their spring, and what gave
+    // it to them is still there. Returns those that are left
+    World.prototype.livingRivers = function (owner, all, real) {
+        const key = this.gen.key, list = (this._grownNow || this.grown.filter(g => g.key === key)).filter(g => !this._noRiver[g.cells[0]]); if (!list.length) return list;
+        const n = this.n, wet = this._new, order = this.order, touched = new Uint8Array(n), first = all.length, reach = Math.round(Config.water.newRiverSpringKm / this.cell), spring = this.springNeed(this.gen.numbers.springMountainDrop), need = h => spring(h) * Config.water.newRiverKeep, base = this.gen.down;
+        const { hold, place } = this.riverBanks(owner, all.concat(list.map(g => ({ cells: g.cells })))); this.holdWater(wet, real, order, hold, all.concat(list.map(g => ({ cells: g.cells, into: null, blocked: true }))));
+        // touched: the land was changed here, or the water takes another way because of what was changed elsewhere
+        for (let k = 0; k < n; k++) if (this.dElev[k] || this.dig[k] || real[k] !== base[k] || (this.lakeAt[k] && !this.lakes[this.lakeAt[k] - 1].untouched)) touched[k] = 1;
+        for (let i = n - 1; i >= 0; i--) { const k = order[i], q = real[k]; if (touched[k] && q >= 0) touched[q] = 1; }
+        const water = list.map(() => new Float64Array(reach + 1)), cause = list.map(() => false);
+        for (let k = 0; k < n; k++) if (hold[k] >= first && place[k] <= reach) { water[hold[k] - first][place[k]] += wet[k]; if (touched[k]) cause[hold[k] - first] = true; }
+        for (let m = list.length - 1; m >= 0; m--) {                // a younger river that ends in an older one brings it its water
+            const end = list[m].cells[list[m].cells.length - 1], to = list.findIndex((g, i) => i !== m && g.cells.includes(end)), at = to < 0 ? 0 : list[to].cells.indexOf(end);
+            if (to >= 0 && to < m && at <= reach) { water[to][at] += water[m].reduce((a, b) => a + b, 0); if (cause[m]) cause[to] = true; }
+        }
+        return list.filter((g, m) => { let sum = 0; return cause[m] && water[m].some((w, i) => { sum += w; return i < g.cells.length && sum >= need(this.fill[g.cells[i]]); }); });
+    };
+    World.prototype.layGrown = function (owner, all, list) {
+        for (const g of list) {
+            const b = this.bedOf(g), me = all.length, r = { line: null, grown: g, cells: [], into: null, blocked: false, ended: false };
+            for (let i = 0; i < g.cells.length; i++) {
+                const k = g.cells[i]; if (owner[k] >= 0) { if (!i) break; r.cells.push(k); r.into = all[owner[k]]; r.ended = true; break; }
+                if (this.dElev[k] - b.was(k) > b.deep[i] + 0.01 && !this.lakeAt[k]) { r.blocked = true; if (i) break; }
+                r.cells.push(k); owner[k] = me; if (r.blocked) break;
+            }
+            if (!r.cells.length) continue; r.pts = this.stretch(g, 0, r.cells.length - 1); all.push(r);
+        }
+    };
+    // New rivers, where a retouch gathers enough water away from the rivers that are already there
+    World.prototype.bornRivers = function (owner, all, real) {
+        if (!this.dElev.some(v => v) && !this.drawnWater.length) return [];
+        const n = this.n, W = this.W, wet = this._new, { hold, claim } = this.riverBanks(owner, all), out = []; this.holdWater(wet, real, this.order, hold, all);
+        const river = this.riverTest(this.gen.numbers.springMountainDrop, wet), hasUp = new Uint8Array(n), starts = [];
+        for (let k = 0; k < n; k++) if (hold[k] < 0 && real[k] >= 0 && river(k)) hasUp[real[k]] = 1;
+        for (let k = 0; k < n; k++) if (hold[k] < 0 && !hasUp[k] && river(k)) starts.push(k);
+        starts.sort((a, b) => this.fill[b] - this.fill[a]);
+        for (const s of starts) {
+            if (hold[s] >= 0) continue;
+            const cells = [], me = all.length; let k = s, into = null;
+            while (k >= 0) {
+                cells.push(k); if (owner[k] >= 0) { into = all[owner[k]]; break; } owner[k] = me; let q = real[k];
+                if (hold[k] >= 0) {                                 // next to another river: straight into it
+                    let best = 1e9, to = -1; const x = k % W, y = Math.floor(k / W);
+                    for (const o of all[hold[k]].cells) { const d = Math.hypot(o % W - x, Math.floor(o / W) - y); if (d < best && owner[o] === hold[k]) { best = d; to = o; } }
+                    if (to >= 0) { q = best < 1.5 ? to : Math.round((y + Math.floor(to / W)) / 2) * W + Math.round((x + to % W) / 2); if (q === k || owner[q] === me) q = to; }
+                }
+                k = q;
+            }
+            if (cells.length < 2 || cells.every(q => this.lakeAt[q])) { for (const q of cells) if (owner[q] === me) owner[q] = -1; continue; }   // inside a lake there is nothing to see
+            let most = 0; const water = new Map(); for (const q of cells) { if (owner[q] === me) most = Math.max(most, wet[q]); water.set(q, most); }
+            const pts = this.riverPts(cells, q => water.get(q)), g = { key: this.gen.key, cells: Int32Array.from(cells), pts, snap: this.snapNear(pts, this.cell) };
+            const r = { line: null, grown: g, cells, into, blocked: false, ended: true, pts }; all.push(r); out.push(g); claim(r, me);
+        }
+        return out;
+    };
+
+    // All the rivers. The drawn ones stay where they are, then come the generated ones and those born from a retouch; the ones that
+    // end in the middle of the land, or are blocked, find the way down. Last, the new ones.
     // natural and real: where the water goes without and with the valleys of the drawn rivers
     World.prototype.buildRivers = function (natural, real) {
-        const V = Config.water, W = this.W, H = this.H, c = this.cell, owner = this._owner.fill(-1), all = [], drawn = [];
+        const V = Config.water, W = this.W, c = this.cell, owner = this._owner.fill(-1), all = [], drawn = [];
         for (let i = this.drawnWater.length - 1; i >= 0; i--) {         // the last one drawn wins: the older ones flow into it
             const line = this.drawnWater[i]; if (line.lake) continue;
             const s = this.shapeOf(line), stop = this.blockedAt(line, s), river = { line, into: null, blocked: stop >= 0, ended: false }, me = all.length;
             let pts = stop >= 0 ? s.pts.slice(0, Math.max(1, stop)) : s.pts; const { cells, at } = this.trail(pts);
             const met = cells.findIndex(k => owner[k] >= 0);
-            if (met >= 0) { const k = cells[met]; river.into = all[owner[k]]; river.ended = true; river.blocked = false; cells.length = met + 1; pts = pts.slice(0, at[met] + 1); const p = pts[pts.length - 1]; pts.push([(k % W + 0.5) * c, (Math.floor(k / W) + 0.5) * c, p[2], p[3]]); }
+            if (met >= 0) { const k = cells[met]; river.into = all[owner[k]]; river.ended = true; river.blocked = false; cells.length = met + 1; pts = pts.slice(0, at[met] + 1); const p = pts[pts.length - 1]; pts.push(this.middle(k).concat(p.slice(2))); }
             const free = river.ended || river.blocked ? 0 : Math.round(Math.min(V.mouthKm / c, cells.length / 4));   // near the mouth the other river goes on
             for (let j = 0; j < cells.length - free; j++) if (owner[cells[j]] < 0) owner[cells[j]] = me;
             river.pts = pts; river.cells = cells; all.push(river); drawn.push(river);
         }
-        if (drawn.length) this.keepInRivers(drawn, owner);
-        this.traceRivers(0, V.springMountainDrop, owner, all);
-        for (const r of drawn) if (!r.ended) this.finishRiver(r, all, owner, natural, real);
+        this.layGenerated(owner, all, drawn);
+        const finish = () => { for (const r of all.slice()) if (!r.ended) { this.finishRiver(r, all, owner, natural, real); r.ended = true; } };
+        finish(); const living = this.livingRivers(owner, all, real); this.layGrown(owner, all, living); finish();
+        const born = this.bornRivers(owner, all, real);
+        this.holdWater(this.wet, real, this.order, owner, all);     // what is left for the hollows
+        this._grownNow = living.concat(born);
         this.rivers = all.filter(r => r.line || r.cells.length > 1 || !r.into);
     };
     // A river is never left broken: from its end, or from the point where it is blocked, down to a river, a lake or the edge
@@ -560,7 +752,7 @@
             if (this.lakeAt[end]) return;
             if (Math.min(last[0], last[1], this.wKm - last[0], this.hKm - last[1]) < c * 1.2) return;
             for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(W - 1, x + 1); i++) { const k = j * W + i; if ((near < 0 || k === end) && (other(k) || this.lakeAt[k])) near = k; }
-            if (near >= 0) { r.into = other(near); if (near !== end) { r.cells.push(near); r.pts = r.pts.concat([[(near % W + 0.5) * c, (Math.floor(near / W) + 0.5) * c, last[2], 0]]); } return; }
+            if (near >= 0) { r.into = other(near); if (near !== end) { r.cells.push(near); r.pts = r.pts.concat([this.middle(near).concat([last[2], 0, last[4]])]); } return; }
         }
         const down = r.blocked ? real : natural, land = down === natural || natural === real ? this._land : this._land2;
         const goal = k => other(k) || (this.lakeAt[k] && !crossed.has(this.lakeAt[k])) || k % W === 0 || k % W === W - 1 || k < W || k >= this.n - W;
@@ -568,7 +760,10 @@
         if (!path) return;
         const stop = path[path.length - 1]; r.into = other(stop) || null;
         for (const k of path) { if (owner[k] < 0) owner[k] = me; if (k !== end) r.cells.push(k); }
-        r.pts = r.pts.concat(this.smoothPath(path, () => last[2]).slice(1).map(p => [p[0], p[1], p[2], 0]));
+        // back in its old bed, a generated river is as wide and deep as it was there
+        const g = this.gen, size = q => (!r.line && g.riverAt[q] >= 0 ? [Math.max(last[2], g.widthAt[q]), Math.max(last[4], g.deepAt[q])] : [last[2], last[4]]);
+        r.course = r.pts.length;                                    // from here on it follows the land of this moment
+        r.pts = r.pts.concat(this.smoothPath(path, size).slice(1).map(p => [p[0], p[1], p[2], 0, p[3]]));
     };
     // The lowest way out from a cell: climb as little as possible, then run down with the rest of the water (down)
     World.prototype.wayOut = function (start, e, down, goal, wall) {
@@ -593,13 +788,13 @@
     // Lakes follow the land. Returns true if any of them has changed. A lake remembers its bed, all the cells it has ever
     // covered: raising the bottom is not raising the shore, and a lake that has gone comes back if its bed is dug again
     World.prototype.settleLakes = function () {
-        const L = Config.lakes, n = this.n, at = this.lakeAt, lakes = this.lakes, relief = this._reliefKey, fed = new Uint8Array(lakes.length + 1), touched = new Uint8Array(n), beds = new Int32Array(n); let changed = false;
+        const L = Config.lakes, n = this.n, at = this.lakeAt, lakes = this.lakes, key = this.gen.key, fed = new Uint8Array(lakes.length + 1), touched = new Uint8Array(n), beds = new Int32Array(n); let changed = false;
         lakes.forEach((l, i) => { for (const k of l.bed) if (!beds[k] || at[k] === i + 1) beds[k] = i + 1; });
         for (const r of this.rivers) for (let i = 0; i < r.cells.length; i++) { const k = r.cells[i], l = beds[k]; touched[k] = 1; if (l && i && beds[r.cells[i - 1]] !== l) fed[l] = 1; }
         const bottom = k => Math.max(0, this.ground[k] - Math.max(this.bowl[k], this._trench[k]));
         // natural hollows too small for a lake stay dry, unless the water rises above them or they are dug
         const floods = (k, level) => { const b = bottom(k); return b < level && (this._born[k] || level > this.base[k] + this.baseDepth[k] + L.levelToleranceM || b < this.base[k] - L.dugM); };
-        const put = s => { this.lakeStates = this.lakeStates.filter(o => o.src !== s.src || o.relief !== relief).concat([s]); changed = true; };
+        const put = s => { this.lakeStates = this.lakeStates.filter(o => o.src !== s.src || o.key !== key).concat([s]); changed = true; };
         const equal = (a, b) => a.length === b.length && a.every((k, j) => k === b[j]);
         lakes.forEach((l, i) => {
             const apart = q => l.born && this._born[q] && !l.born.own.has(q);                       // two lakes born side by side stay two
@@ -608,17 +803,17 @@
             if (out < level - L.levelToleranceM) level = out;                                       // a gap in the shore: the water goes down to it
             else if (fed[i + 1] && low > level + L.levelToleranceM) level = out;                     // a higher shore: only a river can make the water rise
             const cells = this.spread(l.bed, k => floods(k, level) && !apart(k)); if (level === l.level && equal(cells, l.cells)) return;
-            put({ src: l.src, relief, level, cells, bed: Int32Array.from(new Set([...l.bed, ...cells])).sort() });
+            put({ src: l.src, key, level, cells, bed: Int32Array.from(new Set([...l.bed, ...cells])).sort() });
         });
         // hollows made by hand fill up if a river passes, or if the rain they gather would be enough for a river
-        const seen = new Uint8Array(n), enough = this.riverTest(Config.water.springMountainDrop); this.dryHollows = [];
+        const seen = new Uint8Array(n), enough = this.riverTest(this.gen.numbers.springMountainDrop); this.dryHollows = [];
         for (let k = 0; k < n; k++) {
             if (seen[k] || beds[k] || this._noLake[k]) continue;
             const d = this.spill[k] - bottom(k); if (d < L.madeHollowDepthM || d - this.baseDepth[k] < L.madeHollowDepthM) continue;
             const level = this.spill[k], cells = this.spread([k], q => floods(q, level)); let water = false, taken = false;
             for (const q of cells) { seen[q] = 1; if (beds[q] || this._noLake[q]) taken = true; if (touched[q] || enough(q)) water = true; }
             if (taken) continue;
-            if (water) put({ src: 'h' + cells[0], relief, level, cells, bed: cells }); else this.dryHollows.push(cells);
+            if (water) put({ src: 'h' + cells[0], key, level, cells, bed: cells }); else this.dryHollows.push(cells);
         }
         return changed;
     };
@@ -643,17 +838,21 @@
 
     // Water lines -> cells
     World.prototype.rasterizeWater = function () {
-        const w = this.water, big = this._big, wide = Config.water.bigRiverHalfWidthKm, deep = this.riverDepth; w.fill(0); big.fill(0); deep.fill(0);
+        const w = this.water, big = this._big, wide = Config.water.bigRiverHalfWidthKm, deep = this.riverDepth, before = this.riverWas; w.fill(0); big.fill(0); deep.fill(0); before.fill(0);
         for (const l of this.lakes) for (const k of l.cells) { w[k] = WATER.LAKE; big[k] = 1; }
-        const river = (pts, line) => this.underLine(pts, (k, r) => { if (!w[k]) w[k] = WATER.RIVER; if (line && w[k] === WATER.RIVER && line.depth > deep[k]) deep[k] = line.depth; if (r > wide) big[k] = 1; });
-        for (const r of this.rivers) river(r.pts, r.line);
-        const p = this.pending; if (p) { if (p.lake) this.underLine(p.pts, k => { w[k] = WATER.LAKE; big[k] = 1; }); else river(p.pts, p); }
+        const river = (pts, was) => this.underLine(pts, (k, r, d) => { if (!w[k]) w[k] = WATER.RIVER; if (w[k] === WATER.RIVER && d > deep[k]) { deep[k] = d; before[k] = was(k); } if (r > wide) big[k] = 1; });
+        // a river that looks for a new way takes the land as it is now
+        for (const r of this.rivers) { const was = r.line ? this.shapeOf(r.line).wasAt : r.grown ? this.bedOf(r.grown).was : () => 0; if (r.course) { river(r.pts.slice(0, r.course), was); river(r.pts.slice(r.course - 1), k => this.dElev[k]); } else river(r.pts, was); }
+        const p = this.pending; if (p) { if (p.lake) this.underLine(p.pts, k => { w[k] = WATER.LAKE; big[k] = 1; }); else river(p.pts, k => this.dElev[k]); }
         this.distance(w, this.dist);
         this.distance(big, this.distBig);
     };
     // Altitude of the water in a cell with water (m)
-    World.prototype.waterLevel = function (k) { return this.lakeAt[k] ? this.level[k] : this.elev[k] + Math.min(this.riverDepth[k], this.dig[k]); };
-    World.prototype.waterDepth = function (k) { return this.lakeAt[k] ? this.depth[k] : this.riverDepth[k]; };
+    // (a generated river does not change elev, which is its bank: the bed is as many metres below as it is deep)
+    World.prototype.waterLevel = function (k) { return this.lakeAt[k] ? this.level[k] : this.elev[k] - this.bedRaised(k) + Math.min(this.riverDepth[k], this.dig[k]); };
+    World.prototype.waterDepth = function (k) { return this.lakeAt[k] ? this.depth[k] : Math.max(0, this.riverDepth[k] - this.bedRaised(k)); };
+    // Metres added to the bed of a river since it is there, up to its depth. If the bed was lowered the water goes down with it
+    World.prototype.bedRaised = function (k) { return clamp(this.dElev[k] - this.riverWas[k], 0, this.riverDepth[k]); };
 
     // Exact distance (km) from the nearest marked cell, in two passes
     World.prototype.distance = function (marks, out) {
@@ -792,6 +991,7 @@
         this.removed = this.removed.filter(r => { const gone = hit(r.lake ? r.cells : r.course); if (gone && r.group) groups.add(r.group); return !gone; });
         if (groups.size) { this.removed = this.removed.filter(r => !groups.has(r.group)); this.drawnWater = this.drawnWater.filter(l => !groups.has(l.group)); }
         this.lakeStates = this.lakeStates.filter(s => !(hit(s.bed) || (born.has(s.src) && hit(born.get(s.src)))));
+        const grown = this.grown.filter(g => !hit(g.cells)); if (grown.length !== this.grown.length) this.grown = grown;   // if the water is still there, they are born again
         this.dropLakes();
     };
     // Forget the lakes of lines that are no longer there
@@ -799,20 +999,17 @@
 
     // Rivers and lakes are lines with a width. beginWater, extendWater while the mouse moves, then endWater.
     World.prototype.beginWater = function (x, y, lake, halfWidthKm, depthM) {
-        return this.pending = { id: this.nextId++, lake: !!lake, depth: depthM, moved: false, group: 0, pts: [[x, y, halfWidthKm, 1]] };
+        return this.pending = { id: this.nextId++, lake: !!lake, depth: depthM, moved: false, group: 0, pts: [[x, y, halfWidthKm, 1, depthM]] };
     };
     World.prototype.extendWater = function (line, x, y, last) {
         const B = Config.brushes, q = line.pts[line.pts.length - 1], d = Math.hypot(x - q[0], y - q[1]);
         if (d < (last ? 0.01 : B.pointStepKm)) return null;
-        const f = last ? 1 : B.follow, p = [q[0] + (x - q[0]) * f, q[1] + (y - q[1]) * f, q[2], 1]; line.pts.push(p);
+        const f = last ? 1 : B.follow, p = [q[0] + (x - q[0]) * f, q[1] + (y - q[1]) * f, q[2], 1, q[4]]; line.pts.push(p);
         return [q, p];
     };
     World.prototype.endWater = function () { const l = this.pending; this.pending = null; if (l) this.addLine(l); return l; };
     World.prototype.addLine = function (line) {
-        const reach = Config.water.valleyRadiusKm, near = new Set(), cells = [], metres = [];
-        for (const p of line.pts) this.brush(p[0], p[1], reach + p[2] + this.cell, k => { if (this.dElev[k]) near.add(k); });
-        for (const k of near) { cells.push(k); metres.push(this.dElev[k]); }
-        line.snap = { cells, metres }; line.z = {}; this.drawnWater = this.drawnWater.concat([line]);
+        line.snap = this.snapNear(line.pts, Config.water.valleyRadiusKm); line.z = {}; this.drawnWater = this.drawnWater.concat([line]);
     };
 
     // ---- Taking water away, moving rivers -------------------------------------------------------------
@@ -835,10 +1032,11 @@
         for (let i = 0; i < out.length; i++) for (const r of this.rivers) if (r.into === out[i] && !out.includes(r) && (r.line || !out[i].line || out[i].line.moved)) out.push(r);
         return out;
     };
-    // Cells whose water passes through the marked ones, without crossing the cells to stop at
+    // Cells whose water passes through the marked ones, without crossing the cells to stop at: on the land as it is and, for the
+    // generated rivers, on the untouched one, which is where their water comes from
     World.prototype.upstream = function (mark, stop) {
-        const down = this.down, order = this.order;
-        for (let i = 0; i < this.n; i++) { const k = order[i], q = down[k]; if (!mark[k] && q >= 0 && mark[q] && !(stop && stop[k])) mark[k] = 1; }
+        const first = mark.slice();
+        for (const { down, order } of [this, this.gen]) { const m = first.slice(); for (let i = 0; i < this.n; i++) { const k = order[i], q = down[k]; if (!m[k] && q >= 0 && m[q] && !(stop && stop[k])) m[k] = 1; if (m[k]) mark[k] = 1; } }
         const out = []; for (let k = 0; k < this.n; k++) if (mark[k]) out.push(k); return Int32Array.from(out);
     };
     // target: what waterNear gave. Returns { lake: true } or { tributaries }. It recomputes the map by itself
@@ -852,14 +1050,15 @@
             for (const o of this.lakes.slice()) if (!had.has(o.src) && o.cells.length && o.cells.some(k => all.has(k))) { this.lakeStates = this.lakeStates.filter(s => s.src !== o.src); dry(o.cells); this.recompute(); }   // the land was a hollow by itself
             return { lake: true };
         }
-        const gone = this.withTributaries(target.river), mark = new Uint8Array(this.n), stay = new Uint8Array(this.n), course = new Set(), lines = new Set(), groups = new Set(); let any = false;
+        const gone = this.withTributaries(target.river), mark = new Uint8Array(this.n), stay = new Uint8Array(this.n), course = new Set(), lines = new Set(), groups = new Set(), springs = new Set(); let any = false;
         for (const r of gone) {
             if (r.line) { lines.add(r.line); if (r.line.group) groups.add(r.line.group); }
             if (r.line && !r.line.moved) continue;
             const own = r.cells.length - (r.into ? 1 : 0); any = true;
-            for (let i = 0; i < Math.max(1, own); i++) course.add(r.cells[i]);
-            mark[r.cells[Math.max(0, own - 1)]] = 1;
+            for (let i = 0; i < Math.max(1, own); i++) { course.add(r.cells[i]); mark[r.cells[i]] = 1; }
+            if (r.grown) springs.add(r.grown);
         }
+        if (springs.size) this.grown = this.grown.filter(g => !springs.has(g));
         for (const r of this.rivers) if (!gone.includes(r)) for (const k of r.cells) stay[k] = 1;             // the other rivers keep their water
         this.drawnWater = this.drawnWater.filter(l => !lines.has(l));
         const left = new Set(this.drawnWater.map(l => l.group)), old = this.removed.filter(r => r.group && groups.has(r.group) && !left.has(r.group));   // the old bed of a moved river
@@ -923,15 +1122,15 @@
             const old = evenly(r.pts, D.stepKm), up = Math.min(reach, at), down = Math.min(reach, old.total - at);
             const share = s => { const L = s < at ? up : down, d = L > 1e-6 ? Math.abs(s - at) / L : Math.abs(s - at) < 1e-6 ? 0 : 1; return d < 1 ? (1 - d * d) * (1 - d * d) : 0; };
             const size = Math.hypot(vx, vy), limit = (v, max) => clamp(v, 0.01, max - 0.01);
-            let pts = old.points.map(({ s, p }) => { const f = share(s); return f ? [limit(p[0] + vx * f, this.wKm), limit(p[1] + vy * f, this.hKm), p[2], Math.max(p[3], Math.min(1, size * f / c)), s] : p.concat([s]); });
-            pts = withoutSpikes(withoutLoops(pts), c, p => share(p[4]) > 0); let end = old.total;       // fifth number of the points: km from the spring, before the drag
-            const { cells, at: point } = this.trail(pts), cutAt = i => { const k = cells[i], keep = pts.slice(0, point[i] + 1), p = keep[keep.length - 1]; pts = keep.concat([[(k % this.W + 0.5) * c, (Math.floor(k / this.W) + 0.5) * c, p[2], p[3]]]); cells.length = i + 1; };
+            let pts = old.points.map(({ s, p }) => { const f = share(s); return f ? [limit(p[0] + vx * f, this.wKm), limit(p[1] + vy * f, this.hKm), p[2], Math.max(p[3], Math.min(1, size * f / c)), p[4], s] : p.concat([s]); });
+            pts = withoutSpikes(withoutLoops(pts), c, p => share(p[5]) > 0); let end = old.total;       // sixth number of the points: km from the spring, before the drag
+            const { cells, at: point } = this.trail(pts), cutAt = i => { const k = cells[i], keep = pts.slice(0, point[i] + 1), p = keep[keep.length - 1]; pts = keep.concat([this.middle(k).concat(p.slice(2))]); cells.length = i + 1; };
             const kept = new Set(r.cells);
             if (main) {                                              // moved onto another river: it joins it
-                const hit = cells.findIndex((k, i) => i && owner.has(k) && owner.get(k) !== r && !kept.has(k) && !drains(owner.get(k), r)); if (hit > 0 && hit < cells.length - 2) { end = pts[point[hit]][4]; cutAt(hit); }
+                const hit = cells.findIndex((k, i) => i && owner.has(k) && owner.get(k) !== r && !kept.has(k) && !drains(owner.get(k), r)); if (hit > 0 && hit < cells.length - 2) { end = pts[point[hit]][5]; cutAt(hit); }
             } else { const hit = cells.findIndex((k, i) => i && plan[0].set.has(k)); if (hit > 0) cutAt(hit); }
             const spots = r.cells.map(k => { const x = (k % this.W + 0.5) * c, y = (Math.floor(k / this.W) + 0.5) * c; let b = 1e9, m = 0; for (const o of old.points) { const d = Math.hypot(o.p[0] - x, o.p[1] - y); if (d < b) { b = d; m = o.s; } } return m; });
-            const mine = { river: r, pts: pts.map(p => p.slice(0, 4)), set: new Set(cells), left: r.cells.filter((k, i) => size * share(spots[i]) > c / 2 || spots[i] > end) }; plan.push(mine);
+            const mine = { river: r, pts: pts.map(p => p.slice(0, 5)), set: new Set(cells), left: r.cells.filter((k, i) => size * share(spots[i]) > c / 2 || spots[i] > end) }; plan.push(mine);
             for (const t of this.rivers) {
                 if (t.into !== r || plan.some(o => o.river === t)) continue;
                 const e = t.pts[t.pts.length - 1]; let b = 1e9, s = 0; for (const o of old.points) { const d = Math.hypot(o.p[0] - e[0], o.p[1] - e[1]); if (d < b) { b = d; s = o.s; } }
@@ -952,60 +1151,106 @@
         for (const o of plan) if (generated(o.river)) for (const k of o.left) if (!plan.some(p => p !== o && p.river.cells.includes(k) && !p.left.includes(k))) { mark[k] = 1; course.push(k); any = true; }
         if (any) this.removed = this.removed.concat([{ lake: false, cells: this.upstream(mark, stop), course: Int32Array.from(new Set(course)).sort(), group }]);
         this.drawnWater = this.drawnWater.filter(l => !old.has(l));
+        if (plan.some(o => o.river.grown)) this.grown = this.grown.filter(g => !plan.some(o => o.river.grown === g));
         for (const o of plan.slice(1).concat([plan[0]])) {
-            const l = o.river.line, moved = generated(o.river);
-            this.addLine({ id: this.nextId++, lake: false, depth: l ? l.depth : Config.water.movedDepthM, moved, group: moved ? (l && l.group) || group : 0, pts: o.pts.map(p => p.slice()) });
+            const l = o.river.line, moved = generated(o.river);        // each point keeps its own depth
+            this.addLine({ id: this.nextId++, lake: false, depth: l ? l.depth : Math.max(...o.pts.map(p => p[4])), moved, group: moved ? (l && l.group) || group : 0, pts: o.pts.map(p => p.slice()) });
         }
     };
-    World.prototype.clearEdits = function () { this.dElev.fill(0); this.soilSet.fill(SOIL.NONE); this.woodSet.fill(-1); this.stoneSet.fill(-1); this.drawnWater = []; this.removed = []; this.lakeStates = []; this.pending = null; };
+    World.prototype.clearEdits = function () { this.dElev.fill(0); this.soilSet.fill(SOIL.NONE); this.woodSet.fill(-1); this.stoneSet.fill(-1); this.drawnWater = []; this.removed = []; this.lakeStates = []; this.grown = []; this.pending = null; };
 
     // ---- Saving -------------------------------------------------------------------------------------
-    const LAYERS = [['dElev', 0], ['soilSet', SOIL.NONE], ['woodSet', -1], ['stoneSet', -1]], LISTS = ['drawnWater', 'removed', 'lakeStates'];
+    const LAYERS = [['dElev', 0], ['soilSet', SOIL.NONE], ['woodSet', -1], ['stoneSet', -1]], LISTS = ['drawnWater', 'removed', 'lakeStates', 'grown'];
     // Quick copy for Undo
     World.prototype.saveState = function () {
-        const s = { settings: Object.assign({}, this.settings), rules: Object.assign({}, this.rules) };
+        const s = { gen: this.gen, settings: Object.assign({}, this.settings), rules: Object.assign({}, this.rules) };
         for (const name of LISTS) s[name] = this[name];      // these lists and what they hold are replaced, never changed
         for (const [name] of LAYERS) s[name] = this[name].slice();
         return s;
     };
     World.prototype.loadState = function (s) {
-        const regen = Object.keys(this.settings).some(k => this.settings[k] !== s.settings[k]);
         this.settings = Object.assign({}, s.settings); this.rules = Object.assign({}, s.rules); this.pending = null;
         for (const name of LISTS) this[name] = s[name];
         for (const [name] of LAYERS) this[name].set(s[name]);
-        if (regen) this.generateBase();
-        this.recompute();
+        this.useGen(s.gen); this.recompute();
     };
     World.prototype.sameState = function (s) {
         for (const [name] of LAYERS) { const a = this[name], b = s[name]; for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false; }
         for (const name of LISTS) if (this[name] !== s[name] && (this[name].length !== s[name].length || this[name].some((v, i) => v !== s[name][i]))) return false;
         return JSON.stringify([this.settings, this.rules]) === JSON.stringify([s.settings, s.rules]);
     };
-    // Plain object for storage: only the edited cells, with the exact values (9 digits are enough for a Float32)
-    // and the lists of cells as [first, how many, ...]
-    const VERSION = 2;
+    // Plain object for storage. Long rows of numbers are written byte by byte (base64), so they come back exactly the same;
+    // lists of cells in order are written as [first, how many, ...]
+    const VERSION = 3;
+    const write = a => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+    const read = (Type, text, length) => {
+        const s = atob(text), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+        const a = new Type(b.buffer); if ((length !== undefined && a.length !== length) || !a.every(Number.isFinite)) throw new Error('damaged numbers'); return a;
+    };
+    const writePts = pts => ({ size: pts.length ? pts[0].length : 0, data: write(Float64Array.from([].concat(...pts))) });
+    const readPts = o => { const a = read(Float64Array, o.data), pts = []; if (o.size ? a.length % o.size : a.length) throw new Error('damaged line'); for (let i = 0; i < a.length; i += o.size) pts.push(Array.from(a.subarray(i, i + o.size))); return pts; };
+    const writeSnap = s => ({ cells: write(Int32Array.from(s.cells)), metres: write(Float32Array.from(s.metres)) });
+    const readSnap = s => { const cells = read(Int32Array, s.cells); return { cells, metres: read(Float32Array, s.metres, cells.length) }; };
     const packCells = cells => { const o = []; for (const k of cells) { if (o.length && o[o.length - 2] + o[o.length - 1] === k) o[o.length - 1]++; else o.push(k, 1); } return o; };
     const readCells = o => { const r = []; for (let i = 0; i < o.length; i += 2) for (let j = 0; j < o[i + 1]; j++) r.push(o[i] + j); return Int32Array.from(r); };
     World.prototype.pack = function () {
-        const relief = this._reliefKey, o = { version: VERSION, settings: this.settings, rules: this.rules, nextId: this.nextId };
-        o.water = this.drawnWater.map(l => Object.assign({}, l, { z: l.z[relief] ? { [relief]: l.z[relief] } : {} }));
+        const g = this.gen, o = { version: VERSION, size: [this.W, this.H, this.cell], settings: Object.assign({}, this.settings), rules: {}, nextId: this.nextId };
+        for (const name of Object.keys(Config.rules)) if (this.rules[name] !== Config.rules[name]) o.rules[name] = this.rules[name];   // only what was changed by hand
+        // the generated land: altitude, rain, lakes and courses of the rivers, with the numbers that decided them
+        o.land = { numbers: g.numbers, base: write(g.base), rain: write(g.rain) };
+        o.land.lakes = g.lakes.map(l => ({ cells: packCells(l.cells), level: l.level, pts: writePts(l.pts), bowl: { cells: write(l.bowl.cells), metres: write(l.bowl.metres) } }));
+        o.land.rivers = g.rivers.map(r => ({ into: r.into, cells: write(r.cells), pts: writePts(r.pts) }));
+        // the retouches
+        for (const [name, none] of LAYERS) o[name] = this[name].some(v => v !== none) ? write(this[name]) : '';
+        o.water = this.drawnWater.map(l => ({ id: l.id, lake: l.lake, depth: l.depth, moved: l.moved, group: l.group, pts: writePts(l.pts), snap: writeSnap(l.snap), z: l.z[g.relief] ? write(Float64Array.from(l.z[g.relief])) : '' }));
         o.removed = this.removed.map(r => ({ lake: r.lake, group: r.group, cells: packCells(r.cells), course: packCells(r.course) }));
-        o.lakes = this.lakeStates.filter(s => s.relief === relief).map(s => Object.assign({}, s, { cells: packCells(s.cells), bed: packCells(s.bed) }));
-        for (const [name, none] of LAYERS) { const a = this[name], r = []; for (let k = 0; k < a.length; k++) if (a[k] !== none) r.push(k, +a[k].toPrecision(9)); o[name] = r; }
+        o.lakes = this.lakeStates.filter(s => s.key === g.key).map(s => ({ src: s.src, level: s.level, cells: packCells(s.cells), bed: packCells(s.bed) }));
+        o.grown = this.grown.filter(s => s.key === g.key).map(s => ({ cells: write(s.cells), pts: writePts(s.pts), snap: writeSnap(s.snap) }));
         return o;
     };
+    // Returns false, and changes nothing, if the object cannot be read
     World.prototype.unpack = function (o) {
-        if (!o || o.version !== VERSION) return false;
-        this.clearEdits();
-        const read = (target, from, limits) => { for (const k of Object.keys(target)) if (from && Number.isFinite(from[k])) target[k] = clamp(from[k], limits[k][0], limits[k][1]); };
-        read(this.settings, o.settings, Config.settingLimits); read(this.rules, o.rules, Config.ruleLimits);
-        for (const [name] of LAYERS) for (let i = 0; i < o[name].length; i += 2) this[name][o[name][i]] = o[name][i + 1];
-        this.drawnWater = o.water; this.nextId = o.nextId;
-        this.removed = o.removed.map(r => Object.assign({}, r, { cells: readCells(r.cells), course: readCells(r.course) }));
-        this.lakeStates = o.lakes.map(s => Object.assign({}, s, { cells: readCells(s.cells), bed: readCells(s.bed) }));
-        this.generateBase(); this.recompute();
-        return true;
+        if (!o || (o.version !== VERSION && o.version !== 2)) return false;
+        const before = this.saveState(), loaded = this._loaded, nextId = this.nextId;
+        try {
+            this.clearEdits(); this.settings = Object.assign({}, Config.settings); this.rules = Object.assign({}, Config.rules);
+            const copy = (target, from, limits) => { for (const k of Object.keys(target)) if (from && Number.isFinite(from[k])) target[k] = clamp(from[k], limits[k][0], limits[k][1]); };
+            copy(this.settings, o.settings, Config.settingLimits); copy(this.rules, o.rules, Config.ruleLimits);
+            if (o.version === 2) this.unpackOld(o); else this.unpackMap(o);
+            if (!Number.isFinite(o.nextId)) throw new Error('damaged list'); this.nextId = o.nextId;
+            this.recompute(); return true;
+        } catch (e) { console.warn('Map not readable', e); this._loaded = loaded; this.loadState(before); this.nextId = nextId; return false; }
     };
+    World.prototype.unpackMap = function (o) {
+        const n = this.n, L = o.land, gen = Object.assign(genKeys(this.settings), { fresh: false }); if (o.size[0] !== this.W || o.size[1] !== this.H || o.size[2] !== this.cell) throw new Error('another size');
+        const inMap = a => { for (const k of a) if (!(k >= 0 && k < n)) throw new Error('damaged cells'); return a; };
+        gen.relief = gen.reliefKey + '/file'; gen.base = read(Float32Array, L.base, n); gen.rain = read(Float32Array, L.rain, n);
+        gen.numbers = {}; for (const name of WATER_NUMBERS) gen.numbers[name] = L.numbers[name] === undefined ? Config.water[name] : L.numbers[name];
+        this.linkLakes(gen, L.lakes.map(l => ({ cells: inMap(readCells(l.cells)), level: l.level, pts: readPts(l.pts), bowl: { cells: inMap(read(Int32Array, l.bowl.cells)), metres: read(Float32Array, l.bowl.metres) } })));
+        gen.rivers = L.rivers.map(r => ({ into: r.into, cells: inMap(read(Int32Array, r.cells)), pts: readPts(r.pts) }));
+        this.useGen(gen); this.measureGen(gen); this.useGen(gen); this.linkRivers(gen); this._loaded = gen;
+        for (const [name] of LAYERS) if (o[name]) this[name].set(read(this[name].constructor, o[name], n));
+        this.drawnWater = o.water.map(l => ({ id: l.id, lake: l.lake, depth: l.depth, moved: l.moved, group: l.group, pts: readPts(l.pts), snap: readSnap(l.snap), z: l.z ? { [gen.relief]: Array.from(read(Float64Array, l.z)) } : {} }));
+        this.removed = o.removed.map(r => ({ lake: r.lake, group: r.group, cells: inMap(readCells(r.cells)), course: inMap(readCells(r.course)) }));
+        this.lakeStates = o.lakes.map(s => ({ src: s.src, key: gen.key, level: s.level, cells: inMap(readCells(s.cells)), bed: inMap(readCells(s.bed)) }));
+        this.grown = o.grown.map(s => ({ key: gen.key, cells: inMap(read(Int32Array, s.cells)), pts: readPts(s.pts), snap: readSnap(s.snap) }));
+    };
+    // The format of the first two batches: only settings, rules and retouches. The land is generated again
+    World.prototype.unpackOld = function (o) {
+        this.generateBase(); const { relief, key } = this.gen;
+        for (const [name] of LAYERS) for (let i = 0; i < o[name].length; i += 2) this[name][o[name][i]] = o[name][i + 1];
+        // drawn and moved rivers keep the depth they had, one for the whole river
+        this.drawnWater = o.water.map(l => { const z = Object.values(l.z)[0]; return Object.assign({}, l, { pts: l.pts.map(p => p.slice(0, 4).concat(l.depth)), z: z ? { [relief]: z } : {} }); });
+        this.removed = o.removed.map(r => Object.assign({}, r, { cells: readCells(r.cells), course: readCells(r.course) }));
+        this.lakeStates = o.lakes.map(s => ({ src: s.src, key, level: s.level, cells: readCells(s.cells), bed: readCells(s.bed) }));
+    };
+    // Short code of a text: two texts with the same code are the same, for all practical purposes
+    function hash(text) {
+        let a = 0xdeadbeef, b = 0x41c6ce57;
+        for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+        a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+        return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+    }
 
-    return { World, SOIL, WATER, clamp, smooth, rng };
+    return { World, SOIL, WATER, VERSION, clamp, smooth, rng, hash };
 });
