@@ -10,18 +10,7 @@ Creato il 19/12/2026 come elenco di meccaniche, riorganizzato per sistemi il 29/
 - Versioni: 117, di cui complete 1 (Tempo MVP)
 - Voci: 238, di cui ✅ fatte 26 e ⬜ da fare 212
 
-Quando arriva ogni versione (il numero accanto al nome è la versione; "dopo" vuol dire dopo la Release 7):
-
-| Release | Sistemi nuovi (MVP) | Sistemi che si approfondiscono |
-| --- | --- | --- |
-| 1 – La terra | Mappa, acqua e clima; Risorse naturali; Animali, caccia e pesca; Lavoro e siti produttivi; Squadre in viaggio; Attrezzi, lavorazione e scorte; Popolazione; Migrazioni; Insediamenti e città; Informazione; Tecniche e progresso; Partita e scenari; Tempo; Schermo e messaggi; Motore e prove | Risorse naturali 2; Lavoro e siti produttivi 2; Squadre in viaggio 2; Squadre in viaggio 3; Attrezzi, lavorazione e scorte 2; Partita e scenari 2; Schermo e messaggi 2; Motore e prove 2 |
-| 2 – Le famiglie | Famiglia e dinastia; Personaggi; Relazioni e dialoghi; Potere tra le famiglie; Deleghe e incarichi; Cultura e religione | Squadre in viaggio 4; Popolazione 2; Famiglia e dinastia 2; Informazione 2; Partita e scenari 3; Tempo 2 |
-| 3 – I vicini | Territorio e confini; Altre tribù e popoli; Diplomazia; Guerra | Migrazioni 2; Famiglia e dinastia 3; Informazione 3 |
-| 4 – Il colle | Agricoltura e allevamento | Mappa, acqua e clima 2; Risorse naturali 3; Animali, caccia e pesca 2; Agricoltura e allevamento 2; Lavoro e siti produttivi 3; Lavoro e siti produttivi 4; Attrezzi, lavorazione e scorte 3; Insediamenti e città 2; Tecniche e progresso 2; Partita e scenari 4 |
-| 5 – La parola data | Trasporti e strade; Commercio; Crisi ed eventi storici | Risorse naturali 4; Animali, caccia e pesca 3; Territorio e confini 2; Trasporti e strade 2; Relazioni e dialoghi 2; Tecniche e progresso 3 |
-| 6 – Le razzie | nessuno | Diplomazia 2; Guerra 2 |
-| 7 – Nasce Roma | Ceti e gruppi sociali | Potere tra le famiglie 2; Tecniche e progresso 4; Cultura e religione 2; Diplomazia 3 |
-| dopo | Malattie; Governo e leggi | Mappa, acqua e clima 3; Mappa, acqua e clima 4; Risorse naturali 5; Territorio e confini 3; Lavoro e siti produttivi 5; Squadre in viaggio 5; Squadre in viaggio 6; Attrezzi, lavorazione e scorte 4; Commercio 2; Commercio 3; Commercio 4; Popolazione 3; Migrazioni 3; Insediamenti e città 3; Ceti e gruppi sociali 2; Ceti e gruppi sociali 3; Personaggi 2; Personaggi 3; Relazioni e dialoghi 3; Relazioni e dialoghi 4; Potere tra le famiglie 3; Governo e leggi 2; Governo e leggi 3; Informazione 4; Informazione 5; Informazione 6; Informazione 7; Deleghe e incarichi 2; Tecniche e progresso 5; Tecniche e progresso 6; Cultura e religione 3; Cultura e religione 4; Diplomazia 4; Guerra 3; Guerra 4; Guerra 5; Crisi ed eventi storici 2; Crisi ed eventi storici 3; Crisi ed eventi storici 4; Partita e scenari 5; Partita e scenari 6; Tempo 3; Tempo 4; Schermo e messaggi 3; Motore e prove 3; Motore e prove 4 |
+Il piano, con i sistemi e le versioni di ogni release, è in `Docs/ROADMAP.md`, "Le release". Qui ogni versione indica la sua: "dopo" vuol dire dopo la Release 7.
 
 ## Come si usa
 

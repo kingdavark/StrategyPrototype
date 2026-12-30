@@ -15,7 +15,7 @@ Chi aggiorna cosa:
 - **Sprint in corso**: Sprint 0.0.1 – La mappa, sprint tecnico: cambiare la mappa da soli, con il gioco che ricalcola da sé cosa ci cresce e quanto rende. Serve la Release 1 – La terra. Lo Sprint 1 è chiuso.
 - **Batch in corso**: nessuno. Il Batch 0.0.0.3 – Profondità dei fiumi e salvataggio su file è chiuso (`Docs/_Archivio/MVP1_Storico.md`). `index.html` apre la mappa, `game.html` il gioco di oggi.
 - **Prossimo passo**: Step 0 del Batch 0.0.0.4 – I terreni, in un thread del Designer.
-- **Ultimo aggiornamento** (si tiene solo l'ultima voce: la storia sta in `DECISIONI.md`, nell'archivio e nei resoconti): 30/12/2026 – Ogni sprint completa versioni intere: versioni della Release 1 divise nel catalogo, contenuto degli sprint invariato.
+- **Ultimo aggiornamento** (si tiene solo l'ultima voce: la storia sta in `DECISIONI.md`, nell'archivio e nei resoconti): 30/12/2026 – Ogni sprint completa versioni intere: versioni della Release 1 divise nel catalogo, contenuto degli sprint invariato. I sistemi e le versioni di ogni release ora sono nella roadmap.
 
 ## Lavori a metà
 

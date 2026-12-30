@@ -84,8 +84,8 @@ Controlli a ogni planning:
 
 Esiti:
 
-- `ROADMAP.md`: release (se nuova o cambiata), sprint con i suoi batch, backlog.
-- `CATALOGO.md`: release di ogni versione riviste, con la tabella iniziale; sistemi e versioni nuovi, se servono.
+- `ROADMAP.md`: release (se nuova o cambiata) con i suoi sistemi e versioni, nella scheda e nella tabella "Sistemi e versioni di ogni release", sprint con i suoi batch, backlog.
+- `CATALOGO.md`: release di ogni versione riviste; sistemi e versioni nuovi, se servono.
 - `STATO.md`: "Adesso" aggiornato, tenendo solo l'ultima voce di "Ultimo aggiornamento"; ogni riga aperta assegnata a uno sprint o a un batch.
 - `DECISIONI.md`: decisioni di scope, priorità e processo.
 - Il messaggio P1 per il Designer (vedi "Messaggi standard").
