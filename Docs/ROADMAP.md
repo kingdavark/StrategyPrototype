@@ -6,7 +6,7 @@ Il lavoro segue un modello agile a tre livelli. Ogni livello ha un obiettivo chi
 
 - **Release**: un traguardo che si pubblica su un sito gratuito, dove altri giocatori possono provare il gioco e lasciare feedback. Ne discendono gli sprint.
 - **Sprint** (fino al 12/12/2026 chiamato "milestone"): un traguardo giocabile con un obiettivo da verificare, che serve l'obiettivo della release (può essere tecnico, come lo Sprint 0.0.1 "La mappa", se serve a quelli dopo). Si apre con il planning e si chiude con il playtest di Davide e la retrospettiva (revisione completa del progetto e planning dello sprint successivo). Ne discendono i batch.
-- **Da cosa sono fatte**: una release sceglie dal catalogo quali sistemi portare avanti e fino a quale versione, guardando le tecnologie da introdurre e ciò che ogni versione richiede. Le voci di quelle versioni si dividono poi in sprint, e gli sprint in batch: ogni batch realizza una o più voci. Una versione scelta per una release si completa in quella release; se non ci sta, si sposta o si divide.
+- **Da cosa sono fatte**: una release sceglie dal catalogo quali sistemi portare avanti e fino a quale versione, guardando le tecnologie da introdurre e ciò che ogni versione richiede. Ogni sprint completa una o più versioni intere, mai un pezzo: una versione troppo grande per uno sprint si divide in due versioni. All'inizio di ogni release e di ogni sprint si rivedono con Davide sistemi, versioni e voci: le voci non necessarie passano a una versione successiva. Dentro lo sprint, ogni batch realizza una o più voci. Una versione scelta per una release si completa in quella release; se non ci sta, si sposta o si divide.
 - **Batch**: un'unità di lavoro implementata in un thread del Programmatore (anche più funzionalità e correzioni), con un obiettivo che serve quello dello sprint. È descritta in `Docs/TASK_ATTUALE.md`, testata (test funzionali dal Programmatore, test di gameplay da Davide) e chiusa con un commit.
 - **Numeri**: release, sprint e batch hanno un numero di versione (vedi "Numerazione").
 - **Quanti batch e quanti sprint**: quelli che servono per dividere in modo sensato il lavoro. Cinque è il numero di riferimento, per i batch di uno sprint e per gli sprint di una release: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere. A tenere piccolo uno sprint è l'obiettivo: una frase, con una sola domanda.
@@ -166,6 +166,7 @@ Le ipotesi delle release 5, 6 e 7 si scrivono al loro planning.
 
 Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine sprint la mappa nuova si guarda e si modifica; ci si gioca dallo Sprint 0.0.2 "La raccolta per zone", e fino ad allora il gioco di oggi resta apribile a parte.
 
+- **Versioni completate**: Mappa, acqua e clima MVP (Il primo prototipo).
 - **Obiettivo**: cambiare la mappa da soli, con il gioco che ricalcola da sé cosa ci cresce e quanto rende.
 - **Cade se**: per avere una mappa che piace a Davide bisogna ancora chiedere modifiche al codice, o se dopo un ritocco la terra intorno non cambia.
 - **Dentro**:
@@ -201,10 +202,11 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ## Sprint 0.0.2 – La raccolta per zone
 
+- **Versioni completate**: Risorse naturali MVP (Il cibo che cresce); Lavoro e siti produttivi MVP (Le zone di raccolta); Squadre in viaggio MVP (Partire e tornare); Insediamenti e città MVP (Il campo che cresce); Partita e scenari MVP (Cominciare); Motore e prove MVP (Il nucleo).
 - **Obiettivo**: capire a colpo d'occhio dove conviene raccogliere, e perché.
 - **Cade se**: per scegliere servono i numeri, o si va a caso.
 - **Dentro**:
-  - RIS-12a – zone di raccolta al posto delle celle: si sceglie un posto e quante persone mandarci (cambiano RIS-03 raccolta locale, RIS-21 squadre in viaggio e le allerte, INT-14b);
+  - RIS-12a – zone di raccolta al posto delle celle: si sceglie un posto e quante persone mandarci (cambiano RIS-03 raccolta locale, RIS-21b squadre in viaggio e le allerte, INT-14b);
   - RIS-01b – esaurimento e ricrescita che si vedono: dove si raccoglie troppo il terreno peggiora un passo alla volta, poi si riprende;
   - RIS-10a – la ripresa è più facile se la terra vicina sta bene;
   - INT-04b – la zona cambia colore mentre si consuma e quando rinasce;
@@ -219,6 +221,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ## Sprint 0.0.3 – Gli attrezzi
 
+- **Versioni completate**: Risorse naturali 2 (Legna e pietra); Lavoro e siti produttivi 2 (Dividere le persone); Squadre in viaggio 2 (Squadre per ogni materiale); Attrezzi, lavorazione e scorte MVP (Gli attrezzi); Tecniche e progresso MVP (S'impara facendo); Schermo e messaggi MVP (La schermata di base).
 - **Obiettivo**: decidere quante persone togliere al cibo di oggi per produrre di più domani.
 - **Cade se**: farli conviene sempre, o mai.
 - **Dentro**:
@@ -237,6 +240,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ## Sprint 0.0.4 – Caccia e pesca
 
+- **Versioni completate**: Animali, caccia e pesca MVP (Selvaggina e pesci); Attrezzi, lavorazione e scorte 2 (Le armi).
 - **Obiettivo**: scegliere tra fonti di cibo diverse, ognuna legata al suo posto.
 - **Cade se**: una fonte è sempre la migliore.
 - **Dentro**:
@@ -252,6 +256,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ## Sprint 0.0.5 – Il campo si sposta
 
+- **Versioni completate**: Squadre in viaggio 3 (Le squadre automatiche); Popolazione MVP (Mangiare, crescere, morire); Migrazioni MVP (Il campo si sposta); Informazione MVP (Ciò che vedi e ciò che stimi).
 - **Obiettivo**: decidere quando partire e dove andare senza numeri certi.
 - **Cade se**: ci si sposta sempre nello stesso momento, o mai.
 - **Dentro**:
@@ -269,6 +274,7 @@ Sprint tecnico: dà lo strumento con cui si fanno le mappe del gioco. A fine spr
 
 ## Sprint 0.0.6 – Pronti per i tester
 
+- **Versioni completate**: Partita e scenari 2 (Imparare a giocare); Schermo e messaggi 2 (Messaggi e testi per i tester); Motore e prove 2 (Partite simulate).
 - **Obiettivo**: far giocare mezz'ora chi non conosce il gioco, senza spiegazioni a voce.
 - **Cade se**: qualcuno si blocca e deve chiedere.
 - **Dentro**:

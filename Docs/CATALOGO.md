@@ -7,21 +7,21 @@ Creato il 19/12/2026 come elenco di meccaniche, riorganizzato per sistemi il 29/
 ## A colpo d'occhio
 
 - Sistemi: 32
-- Versioni: 110, di cui complete 1 (Tempo MVP)
-- Voci: 237, di cui ✅ fatte 26 e ⬜ da fare 211
+- Versioni: 117, di cui complete 1 (Tempo MVP)
+- Voci: 238, di cui ✅ fatte 26 e ⬜ da fare 212
 
 Quando arriva ogni versione (il numero accanto al nome è la versione; "dopo" vuol dire dopo la Release 7):
 
 | Release | Sistemi nuovi (MVP) | Sistemi che si approfondiscono |
 | --- | --- | --- |
-| 1 – La terra | Mappa, acqua e clima; Risorse naturali; Animali, caccia e pesca; Lavoro e siti produttivi; Squadre in viaggio; Attrezzi, lavorazione e scorte; Popolazione; Migrazioni; Insediamenti e città; Informazione; Tecniche e progresso; Partita e scenari; Tempo; Schermo e messaggi; Motore e prove | Risorse naturali 2 |
-| 2 – Le famiglie | Famiglia e dinastia; Personaggi; Relazioni e dialoghi; Potere tra le famiglie; Deleghe e incarichi; Cultura e religione | Squadre in viaggio 2; Popolazione 2; Famiglia e dinastia 2; Informazione 2; Partita e scenari 2; Tempo 2 |
+| 1 – La terra | Mappa, acqua e clima; Risorse naturali; Animali, caccia e pesca; Lavoro e siti produttivi; Squadre in viaggio; Attrezzi, lavorazione e scorte; Popolazione; Migrazioni; Insediamenti e città; Informazione; Tecniche e progresso; Partita e scenari; Tempo; Schermo e messaggi; Motore e prove | Risorse naturali 2; Lavoro e siti produttivi 2; Squadre in viaggio 2; Squadre in viaggio 3; Attrezzi, lavorazione e scorte 2; Partita e scenari 2; Schermo e messaggi 2; Motore e prove 2 |
+| 2 – Le famiglie | Famiglia e dinastia; Personaggi; Relazioni e dialoghi; Potere tra le famiglie; Deleghe e incarichi; Cultura e religione | Squadre in viaggio 4; Popolazione 2; Famiglia e dinastia 2; Informazione 2; Partita e scenari 3; Tempo 2 |
 | 3 – I vicini | Territorio e confini; Altre tribù e popoli; Diplomazia; Guerra | Migrazioni 2; Famiglia e dinastia 3; Informazione 3 |
-| 4 – Il colle | Agricoltura e allevamento | Mappa, acqua e clima 2; Risorse naturali 3; Animali, caccia e pesca 2; Agricoltura e allevamento 2; Lavoro e siti produttivi 2; Lavoro e siti produttivi 3; Attrezzi, lavorazione e scorte 2; Insediamenti e città 2; Tecniche e progresso 2; Partita e scenari 3 |
+| 4 – Il colle | Agricoltura e allevamento | Mappa, acqua e clima 2; Risorse naturali 3; Animali, caccia e pesca 2; Agricoltura e allevamento 2; Lavoro e siti produttivi 3; Lavoro e siti produttivi 4; Attrezzi, lavorazione e scorte 3; Insediamenti e città 2; Tecniche e progresso 2; Partita e scenari 4 |
 | 5 – La parola data | Trasporti e strade; Commercio; Crisi ed eventi storici | Risorse naturali 4; Animali, caccia e pesca 3; Territorio e confini 2; Trasporti e strade 2; Relazioni e dialoghi 2; Tecniche e progresso 3 |
 | 6 – Le razzie | nessuno | Diplomazia 2; Guerra 2 |
 | 7 – Nasce Roma | Ceti e gruppi sociali | Potere tra le famiglie 2; Tecniche e progresso 4; Cultura e religione 2; Diplomazia 3 |
-| dopo | Malattie; Governo e leggi | Mappa, acqua e clima 3; Mappa, acqua e clima 4; Risorse naturali 5; Territorio e confini 3; Lavoro e siti produttivi 4; Squadre in viaggio 3; Squadre in viaggio 4; Attrezzi, lavorazione e scorte 3; Commercio 2; Commercio 3; Commercio 4; Popolazione 3; Migrazioni 3; Insediamenti e città 3; Ceti e gruppi sociali 2; Ceti e gruppi sociali 3; Personaggi 2; Personaggi 3; Relazioni e dialoghi 3; Relazioni e dialoghi 4; Potere tra le famiglie 3; Governo e leggi 2; Governo e leggi 3; Informazione 4; Informazione 5; Informazione 6; Informazione 7; Deleghe e incarichi 2; Tecniche e progresso 5; Tecniche e progresso 6; Cultura e religione 3; Cultura e religione 4; Diplomazia 4; Guerra 3; Guerra 4; Guerra 5; Crisi ed eventi storici 2; Crisi ed eventi storici 3; Crisi ed eventi storici 4; Partita e scenari 4; Partita e scenari 5; Tempo 3; Tempo 4; Schermo e messaggi 2; Motore e prove 2; Motore e prove 3 |
+| dopo | Malattie; Governo e leggi | Mappa, acqua e clima 3; Mappa, acqua e clima 4; Risorse naturali 5; Territorio e confini 3; Lavoro e siti produttivi 5; Squadre in viaggio 5; Squadre in viaggio 6; Attrezzi, lavorazione e scorte 4; Commercio 2; Commercio 3; Commercio 4; Popolazione 3; Migrazioni 3; Insediamenti e città 3; Ceti e gruppi sociali 2; Ceti e gruppi sociali 3; Personaggi 2; Personaggi 3; Relazioni e dialoghi 3; Relazioni e dialoghi 4; Potere tra le famiglie 3; Governo e leggi 2; Governo e leggi 3; Informazione 4; Informazione 5; Informazione 6; Informazione 7; Deleghe e incarichi 2; Tecniche e progresso 5; Tecniche e progresso 6; Cultura e religione 3; Cultura e religione 4; Diplomazia 4; Guerra 3; Guerra 4; Guerra 5; Crisi ed eventi storici 2; Crisi ed eventi storici 3; Crisi ed eventi storici 4; Partita e scenari 5; Partita e scenari 6; Tempo 3; Tempo 4; Schermo e messaggi 3; Motore e prove 3; Motore e prove 4 |
 
 ## Come si usa
 
@@ -32,7 +32,7 @@ Quando arriva ogni versione (il numero accanto al nome è la versione; "dopo" vu
 - Un'interazione con regole proprie sta nella versione del sistema che ne subisce l'effetto.
 - La pianificazione sceglie, per ogni release, quali sistemi portare avanti e fino a quale versione (`Docs/ROADMAP.md`).
 - I codici non cambiano mai e non si riusano. Una voce divisa tiene il codice con una lettera: MON-17 diventa MON-17a e MON-17b. Un documento che cita MON-17 intende tutte le sue parti. Le lettere del codice indicano l'area del vecchio catalogo, non il sistema.
-- Prima di ogni release e di ogni sprint il catalogo si rilegge con Davide: le voci hanno tutte senso, ne servono altre, ce ne sono da scartare?
+- Prima di ogni release e di ogni sprint il catalogo si rilegge con Davide: quali sistemi e versioni servono, e quali voci sono davvero necessarie? Una versione si può semplificare: le voci non necessarie passano a una versione successiva.
 - Non si cancella niente: ciò che oggi non serve resta in una versione con release "dopo".
 - Le idee nuove le registra il thread in cui nascono, del Producer o del Designer, dopo aver controllato che non ci siano già: ognuna entra in un sistema e in una versione. Le idee doppie diventano una voce sola, con tutte le origini.
 - Chi lo aggiorna: il Producer decide sistemi, versioni e release; il Designer aggiunge e aggiorna le voci (descrizione, stato, complessità, rischio, dipendenze) e a fine batch segna le voci fatte, con i conteggi della versione e quelli qui sopra.
@@ -74,7 +74,7 @@ Per ogni voce:
 
 ### Mappa, acqua e clima MVP – Il primo prototipo
 
-- **Release**: 1. **Voci fatte**: 8 su 13
+- **Release**: 1. **Voci fatte**: 8 su 14
 - **Obiettivo**: Terreno generato da regole e ritoccabile a mano; pioggia e temperatura uguali su tutta la mappa.
 - **Richiede**: niente
 - **Interagisce con**: Risorse naturali: suolo e acqua decidono cosa cresce e quanto rende.
@@ -93,6 +93,7 @@ Per ogni voce:
 | ⬜ | MON-02b | Tipi di terreno: prateria, pianura, tundra, deserto, roccia e palude, con sopra bosco o macchia (elenco completo in `Docs/Fonti/Terreni_Realism_Invictus.md`). Da definire: affioramenti di roccia anche in pianura, palude dove è troppo umido. | 2, 4 | progettata | M | — | MON-02a | CHAT, APP, SLI, GD02, SP2 |
 | ⬜ | MON-02c | Temperatura unica per tutta la mappa, che cala con la quota. | 2, 4 | progettata | S | — | MON-02a | CHAT, APP, SLI, GD02, SP2 |
 | ⬜ | MON-02d | Regole tra i terreni: cosa può stare dove, e come un terreno peggiora o migliora un passo alla volta. Il bosco diventa macchia, poi pianura con sola erba, e deserto solo se manca l'acqua. Da definire: niente bosco sulla roccia piena, e se tagliare un bosco impoverisce il suolo. | 2, 4 | progettata | M | — | MON-02b | CHAT, APP, SLI, GD02, SP2 |
+| ⬜ | RIS-11a | Tetto e velocità di ricrescita che dipendono dal terreno e dalla vicinanza dell'acqua. | 2, 6 | progettata | M | — | MON-02a | BL5, GD02, SP2 |
 | ⬜ | STR-07b | Il pennello rispetta le regole dei terreni; se rifiuta qualcosa, dice perché. | — | progettata | S | — | STR-07a, MON-02d | SP2, DEC, GD02 |
 
 ### Mappa, acqua e clima 2 – Le stagioni e la Terra reale
@@ -136,7 +137,7 @@ Per ogni voce:
 
 ### Risorse naturali MVP – Il cibo che cresce
 
-- **Release**: 1. **Voci fatte**: 4 su 9
+- **Release**: 1. **Voci fatte**: 4 su 8
 - **Obiettivo**: Dove si raccoglie troppo la terra si impoverisce, poi si riprende, meglio se la terra vicina sta bene.
 - **Richiede**: Mappa, acqua e clima MVP, Lavoro e siti produttivi MVP
 - **Interagisce con**: Lavoro: più persone, consumo più rapido. Popolazione: meno cibo, fame.
@@ -151,7 +152,6 @@ Per ogni voce:
 | ⬜ | INT-14b | Allerte adattate alle zone (RIS-12a); da valutare soglie relative al tetto, con i terreni. | 2 | progettata | S | — | INT-14a, RIS-12a | GD03, GD09, PAR3.11 |
 | ⬜ | RIS-01b | Dove si raccoglie troppo peggiora anche il terreno, un passo alla volta (MON-02d), poi si riprende. | 2, 6 | progettata | M | routine (basso) | RIS-01a, MON-02d | APP, SLI, EP2, GD02, GD03 |
 | ⬜ | RIS-10a | Una zona esaurita si riprende più facilmente se la terra vicina sta bene. | 2, 6 | idea | S | casualità (medio) | RIS-01a | PAR3.10, GD02 |
-| ⬜ | RIS-11a | Tetto e velocità di ricrescita che dipendono dal terreno e dalla vicinanza dell'acqua. | 2, 6 | progettata | M | — | RIS-01a, MON-02a | BL5, GD02, SP2 |
 
 ### Risorse naturali 2 – Legna e pietra
 
@@ -180,7 +180,7 @@ Per ogni voce:
 
 - **Release**: 5. **Voci fatte**: 0 su 1
 - **Obiettivo**: Cave e miniere con una quantità limitata, che rendono secondo tecnica e lavoratori.
-- **Richiede**: Lavoro e siti produttivi 2, Tecniche e progresso 2
+- **Richiede**: Lavoro e siti produttivi 3, Tecniche e progresso 2
 - **Interagisce con**: Tecniche: senza metallurgia servono a poco. Lavoro: sono siti di qualcuno.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -219,7 +219,7 @@ Per ogni voce:
 
 - **Release**: 4. **Voci fatte**: 0 su 1
 - **Obiettivo**: Branchi che si spostano, da inseguire: rendono di più, sono rischiosi e possono estinguersi.
-- **Richiede**: Mappa, acqua e clima 2, Risorse naturali MVP, Attrezzi, lavorazione e scorte MVP
+- **Richiede**: Mappa, acqua e clima 2, Risorse naturali MVP, Attrezzi, lavorazione e scorte 2
 - **Interagisce con**: Mappa: le stagioni li muovono. Squadre: la caccia può costare vite.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -243,7 +243,7 @@ Per ogni voce:
 
 - **Release**: 4. **Voci fatte**: 0 su 1
 - **Obiettivo**: I campi consumano la fertilità, il riposo la rigenera.
-- **Richiede**: Mappa, acqua e clima 2, Lavoro e siti produttivi 2, Tecniche e progresso 2
+- **Richiede**: Mappa, acqua e clima 2, Lavoro e siti produttivi 3, Tecniche e progresso 2
 - **Interagisce con**: Mappa: il raccolto segue le stagioni. Insediamenti: chi semina si ferma.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -254,7 +254,7 @@ Per ogni voce:
 
 - **Release**: 4. **Voci fatte**: 0 su 1
 - **Obiettivo**: Mandrie e greggi di qualcuno, che mangiano la terra intorno e si spostano con le stagioni.
-- **Richiede**: Mappa, acqua e clima 2, Lavoro e siti produttivi 3
+- **Richiede**: Mappa, acqua e clima 2, Lavoro e siti produttivi 4
 - **Interagisce con**: Territorio: i pascoli si contendono. Lavoro: gli animali hanno un proprietario.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -302,8 +302,8 @@ Per ogni voce:
 
 ### Lavoro e siti produttivi MVP – Le zone di raccolta
 
-- **Release**: 1. **Voci fatte**: 2 su 6
-- **Obiettivo**: Si sceglie un posto e quante persone mandarci, con un pannello per dividerle tra i lavori.
+- **Release**: 1. **Voci fatte**: 2 su 4
+- **Obiettivo**: Si sceglie un posto e quante persone mandarci, sulla mappa nuova.
 - **Richiede**: Mappa, acqua e clima MVP, Insediamenti e città MVP, Motore e prove MVP
 - **Interagisce con**: Risorse naturali: chi lavora consuma la zona. Popolazione: le braccia sono quelle.
 
@@ -311,12 +311,21 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ✅ | MON-07 | Raggio locale: l'area raggiungibile in un'ora e mezza di cammino dal bordo dell'insediamento, dove si lavora senza spedizioni. | 2 | fatta (Batch 6.6.7) | — | — | MON-06a | GD01, GD03, DEC |
 | ✅ | RIS-03 | Raccolta locale del cibo vegetale con lavoratori assegnati alle celle del raggio locale; dalla Release 1 alle zone (RIS-12). | 2 | fatta | — | routine (medio) | MON-07 | GD03, GD05 |
-| ⬜ | INT-12 | Persone e lavori: un pannello per decidere quante persone vanno a ciascun lavoro (cibo, legna, pietra, attrezzi, caccia, pesca), con passi da 1 o da 5. Comprende l'assegnazione rapida dei lavoratori locali. | 2 | idea | S | routine (medio) | RIS-03, RIS-12a | BL10 |
-| ⬜ | INT-13 | Riga "Needed for balance" nel riepilogo dell'insediamento: quanto produrre per tornare in pari. Dalla Release 1 solo nel debug. | 2 | idea | S | — | RIS-03 | BL11 |
-| ⬜ | MON-01b | Si gioca sulla mappa nuova: persone e squadre lasciano la vecchia griglia a esagoni e lavorano per zone (RIS-12a). | 4 | progettata | M | confusione (basso) | MON-01a, STR-03b, MON-06b | EP6, APP, SLI, CHAT |
+| ⬜ | MON-01b | Si gioca sulla mappa nuova: le persone lasciano la vecchia griglia a esagoni e lavorano per zone (RIS-12a). | 4 | progettata | M | confusione (basso) | MON-01a, STR-03b, MON-06b | EP6, APP, SLI, CHAT |
 | ⬜ | RIS-12a | Zone di raccolta: si sceglie un posto e quante persone mandarci. Le scelte economiche riguardano le zone, non le celle. | 2, 4 | idea | L | routine (medio) | MON-02a | CHAT, APP, SLI |
 
-### Lavoro e siti produttivi 2 – I siti produttivi
+### Lavoro e siti produttivi 2 – Dividere le persone
+
+- **Release**: 1. **Voci fatte**: 0 su 1
+- **Obiettivo**: Un pannello decide quante persone vanno a ciascun lavoro.
+- **Richiede**: niente altro
+- **Interagisce con**: Attrezzi e Risorse naturali: chi fa attrezzi o taglia legna non raccoglie cibo.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ⬜ | INT-12 | Persone e lavori: un pannello per decidere quante persone vanno a ciascun lavoro (cibo, legna, pietra, attrezzi, caccia, pesca), con passi da 1 o da 5. Comprende l'assegnazione rapida dei lavoratori locali. | 2 | idea | S | routine (medio) | RIS-03, RIS-12a | BL10 |
+
+### Lavoro e siti produttivi 3 – I siti produttivi
 
 - **Release**: 4. **Voci fatte**: 0 su 1
 - **Obiettivo**: Un campo, una miniera o una bottega sono luoghi precisi, con la loro area.
@@ -327,11 +336,11 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | RIS-12b | Siti produttivi: un campo, una miniera, un taglio di bosco, un villaggio, ciascuno con la sua area, che attingono dagli strati del territorio. | 2, 4 | idea | M | routine (medio) | RIS-12a | CHAT, APP, SLI |
 
-### Lavoro e siti produttivi 3 – Proprietà e mestieri
+### Lavoro e siti produttivi 4 – Proprietà e mestieri
 
 - **Release**: 4. **Voci fatte**: 0 su 2
 - **Obiettivo**: Ogni campo o bottega è di qualcuno, che ne difende gli interessi; le persone si specializzano.
-- **Richiede**: Attrezzi, lavorazione e scorte 2, Potere tra le famiglie MVP
+- **Richiede**: Attrezzi, lavorazione e scorte 3, Potere tra le famiglie MVP
 - **Interagisce con**: Potere tra le famiglie: chi possiede spinge per ciò che gli conviene.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -339,7 +348,7 @@ Per ogni voce:
 | ⬜ | RIS-36a | Proprietà dei centri produttivi: ogni campo, miniera, bottega o officina è di una famiglia. Da ciò che possiede nascono i suoi interessi: sostiene ciò che lo fa guadagnare e contrasta ciò che lo danneggia. | 1, 2 | idea | M | impotenza (basso) | RIS-12b, SOC-02 | APP, SLI |
 | ⬜ | SOC-16 | Specializzazione dei mestieri (raccoglitori, taglialegna, artigiani, contadini). | 2 | idea | M | — | RIS-13 | MVP3, GD06, OLTRE |
 
-### Lavoro e siti produttivi 4 – Il lavoro che pesa
+### Lavoro e siti produttivi 5 – Il lavoro che pesa
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Cambiare mestiere può scontentare chi lo ritiene indegno.
@@ -354,25 +363,46 @@ Per ogni voce:
 
 ### Squadre in viaggio MVP – Partire e tornare
 
-- **Release**: 1. **Voci fatte**: 3 su 10
-- **Obiettivo**: Squadre con provviste e carichi separati, anche automatiche, che dicono perché sono ferme.
-- **Richiede**: Risorse naturali 2, Informazione MVP, Schermo e messaggi MVP
-- **Interagisce con**: Informazione: scelgono solo tra i posti già visti. Popolazione: chi è fuori mangia le sue provviste.
+- **Release**: 1. **Voci fatte**: 3 su 4
+- **Obiettivo**: Le squadre partono con le provviste, lavorano lontano e riportano il cibo.
+- **Richiede**: Lavoro e siti produttivi MVP
+- **Interagisce con**: Risorse naturali: raggiungono la terra lontana. Popolazione: chi è fuori mangia le sue provviste.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ | RIS-15a | Le squadre portano fisicamente al campo il cibo raccolto, con tempi di viaggio e capacità. | 2 | fatta | — | — | RIS-21 | EP2, APP, SLI, GD04 |
-| ✅ | RIS-21 | Squadre in viaggio con provviste (spedizioni): partono solo se le provviste coprono andata e ritorno, consumano in viaggio, rientrano. Base per carovane ed eserciti. | 2, 3 | fatta | — | routine (medio) | — | GD03, GD04, GD05 |
-| ✅ | RIS-22a | Spedizioni automatiche di raccolta: scelgono da sole dove andare con un punteggio economico e passano da una tappa all'altra. | 2 | fatta | — | — | RIS-21 | GD04 |
-| ⬜ | INT-10 | Avvisi ed elenco delle spedizioni ferme, con il motivo e i ripieghi. | 2 | idea | S | routine (medio) | INT-09a, RIS-22a | BL9, GD04, GD09 |
-| ⬜ | RIS-22b | Le spedizioni automatiche scelgono solo tra i posti già visti, secondo l'ultima notizia, ed entro una distanza massima dal campo (D2 in STATO). | 2 | progettata | S | gioco da solo (medio) | RIS-22a, INF-06 | GD04 |
-| ⬜ | RIS-23 | Riassegnare i lavoratori delle spedizioni (al gruppo o alla raccolta locale). | 2 | idea | S | routine (medio) | RIS-21 | BL2 |
-| ⬜ | RIS-24 | Scegliere quanti lavoratori mandare in spedizione, anche con tasti rapidi. | 2 | idea | S | routine (medio) | RIS-21 | BL3 |
-| ⬜ | RIS-26 | Ripartenza delle spedizioni automatiche dall'ultimo posto valido, invece che dall'insediamento. | 2 | idea | S | — | RIS-22a | BL12 |
-| ⬜ | RIS-30 | Provviste per i giorni di lavoro quando si raccolgono risorse non commestibili. | 2 | idea | S | — | RIS-21, RIS-04 | PAR2.7 |
-| ⬜ | RIS-31 | Inventari differenziati: le squadre trasportano risorse diverse (legna, pietra, carne, pesce), registrate separatamente. | 2 | progettata | S | — | RIS-21 | GD04, MVP2 |
+| ✅ | RIS-15a | Le squadre portano fisicamente al campo il cibo raccolto, con tempi di viaggio e capacità. | 2 | fatta | — | — | RIS-21a | EP2, APP, SLI, GD04 |
+| ✅ | RIS-21a | Squadre in viaggio con provviste (spedizioni): partono solo se le provviste coprono andata e ritorno, consumano in viaggio, rientrano. Base per carovane ed eserciti. | 2, 3 | fatta | — | — | — | GD03, GD04, GD05 |
+| ✅ | RIS-22a | Spedizioni automatiche di raccolta: scelgono da sole dove andare con un punteggio economico e passano da una tappa all'altra. | 2 | fatta | — | — | RIS-21a | GD04 |
+| ⬜ | RIS-21b | Le squadre viaggiano sulla mappa nuova, avanti e indietro con la zona scelta. | 2, 3 | progettata | S | routine (medio) | RIS-21a, RIS-12a, MON-01b | GD03, GD04, GD05 |
 
-### Squadre in viaggio 2 – Il rischio
+### Squadre in viaggio 2 – Squadre per ogni materiale
+
+- **Release**: 1. **Voci fatte**: 0 su 5
+- **Obiettivo**: Si decide quanti mandarne e cosa riportano: cibo, legna o pietra.
+- **Richiede**: Risorse naturali 2, Motore e prove MVP
+- **Interagisce con**: Risorse naturali: legna e pietra arrivano al campo. Lavoro: ogni persona in viaggio manca altrove.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ⬜ | RIS-23 | Riassegnare i lavoratori delle spedizioni (al gruppo o alla raccolta locale). | 2 | idea | S | routine (medio) | RIS-21a | BL2 |
+| ⬜ | RIS-24 | Scegliere quanti lavoratori mandare in spedizione, anche con tasti rapidi. | 2 | idea | S | routine (medio) | RIS-21a | BL3 |
+| ⬜ | RIS-30 | Provviste per i giorni di lavoro quando si raccolgono risorse non commestibili. | 2 | idea | S | — | RIS-21a, RIS-04 | PAR2.7 |
+| ⬜ | RIS-31 | Inventari differenziati: le squadre trasportano risorse diverse (legna, pietra, carne, pesce), registrate separatamente. | 2 | progettata | S | — | RIS-21a | GD04, MVP2 |
+| ⬜ | STR-02 | Protezione dei parametri non validi (per esempio un minimo per safetyMultiplier, B12 in STATO). | — | idea | S | — | STR-01 | BL13 |
+
+### Squadre in viaggio 3 – Le squadre automatiche
+
+- **Release**: 1. **Voci fatte**: 0 su 2
+- **Obiettivo**: Scelgono da sole tra i posti già visti, entro una distanza massima.
+- **Richiede**: Informazione MVP
+- **Interagisce con**: Informazione: contano solo le ultime notizie. Migrazioni: ripartono da dove sta il campo.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ⬜ | RIS-22b | Le spedizioni automatiche scelgono solo tra i posti già visti, secondo l'ultima notizia, ed entro una distanza massima dal campo (D2 in STATO). | 2 | progettata | S | gioco da solo (medio) | RIS-22a, INF-06 | GD04 |
+| ⬜ | RIS-26 | Ripartenza delle spedizioni automatiche dall'ultimo posto valido, invece che dall'insediamento. | 2 | idea | S | — | RIS-22a | BL12 |
+
+### Squadre in viaggio 4 – Il rischio
 
 - **Release**: 2. **Voci fatte**: 0 su 1
 - **Obiettivo**: Qualcuno può morire, secondo il lavoro: la caccia è più pericolosa.
@@ -383,7 +413,7 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | RIS-32 | Rischio e morti nelle spedizioni secondo il tipo di lavoro (la caccia è più pericolosa). | 2 | idea | S | casualità (medio) | RIS-05 | MVP2 |
 
-### Squadre in viaggio 3 – Più comandi
+### Squadre in viaggio 5 – Più comandi
 
 - **Release**: dopo. **Voci fatte**: 0 su 3
 - **Obiettivo**: Provviste regolabili, partenze dirette, riposo che si vede.
@@ -392,11 +422,11 @@ Per ogni voce:
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ⬜ | INT-11 | Conto alla rovescia del riposo delle spedizioni. | 2 | idea | S | — | RIS-21 | BL4 |
+| ⬜ | INT-11 | Conto alla rovescia del riposo delle spedizioni. | 2 | idea | S | — | RIS-21a | BL4 |
 | ⬜ | RIS-25 | Creare una spedizione automatica direttamente dall'insediamento, senza assegnare prima un'area. | 2 | idea | S | — | RIS-22a | BL8 |
-| ⬜ | RIS-27 | Provviste regolabili per le spedizioni (moltiplicatore). | 2 | idea | S | routine (basso) | RIS-21 | PAR2.1 |
+| ⬜ | RIS-27 | Provviste regolabili per le spedizioni (moltiplicatore). | 2 | idea | S | routine (basso) | RIS-21a | PAR2.1 |
 
-### Squadre in viaggio 4 – Il carattere delle squadre
+### Squadre in viaggio 6 – Il carattere delle squadre
 
 - **Release**: dopo. **Voci fatte**: 0 su 2
 - **Obiettivo**: Contano chi le compone, la stanchezza e l'umore.
@@ -405,28 +435,38 @@ Per ogni voce:
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ⬜ | RIS-28 | Consumo, velocità ed efficacia delle squadre secondo chi le compone (uomini, donne, età). | 2 | idea | M | — | RIS-21, SOC-13 | PAR2.2 |
-| ⬜ | RIS-29 | Stanchezza e felicità delle squadre, che restano anche quando la squadra si scioglie. | 2 | idea | M | routine (medio) | RIS-21 | PAR2.3 |
+| ⬜ | RIS-28 | Consumo, velocità ed efficacia delle squadre secondo chi le compone (uomini, donne, età). | 2 | idea | M | — | RIS-21a, SOC-13 | PAR2.2 |
+| ⬜ | RIS-29 | Stanchezza e felicità delle squadre, che restano anche quando la squadra si scioglie. | 2 | idea | M | routine (medio) | RIS-21a | PAR2.3 |
 
 ## 8. Attrezzi, lavorazione e scorte
 
 ### Attrezzi, lavorazione e scorte MVP – Gli attrezzi
 
-- **Release**: 1. **Voci fatte**: 0 su 2
-- **Obiettivo**: Attrezzi, armi e ceste, prima di legno poi di pietra: chi li fa non raccoglie cibo.
+- **Release**: 1. **Voci fatte**: 0 su 1
+- **Obiettivo**: Attrezzi e ceste, prima di legno poi di pietra: chi li fa non raccoglie cibo.
 - **Richiede**: Risorse naturali 2
-- **Interagisce con**: Lavoro, Animali e Squadre: si produce e si porta di più.
+- **Interagisce con**: Lavoro e Squadre: si produce e si porta di più.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | RIS-14a | Attrezzi da raccolta e ceste per portare più cibo e materiali, prima di legno, poi di pietra. Il costo sono le persone: chi fa attrezzi o ne raccoglie i materiali non raccoglie cibo. Legno prima della pietra: plausibile ma non dimostrabile, perché il legno marcisce (verificato il 23/12/2026). | 2, 5 | progettata | M | — | RIS-04, RIS-02a | MVP3, GD06, APP |
+
+### Attrezzi, lavorazione e scorte 2 – Le armi
+
+- **Release**: 1. **Voci fatte**: 0 su 1
+- **Obiettivo**: Armi semplici fino all'arco, e attrezzi da pesca.
+- **Richiede**: niente altro
+- **Interagisce con**: Animali: caccia e pesca rendono di più.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | RIS-14b | Armi semplici per la caccia, che si evolvono fino all'arco, e attrezzi da pesca: migliorano efficienza, capacità e rischio. | 2, 5 | progettata | M | — | RIS-14a | MVP3, GD06, APP |
 
-### Attrezzi, lavorazione e scorte 2 – Lavorare e conservare
+### Attrezzi, lavorazione e scorte 3 – Lavorare e conservare
 
 - **Release**: 4. **Voci fatte**: 0 su 2
 - **Obiettivo**: Le materie prime diventano beni; le scorte stanno in magazzini e si deteriorano.
-- **Richiede**: Risorse naturali 2, Lavoro e siti produttivi 2, Insediamenti e città 2, Tecniche e progresso 2
+- **Richiede**: Risorse naturali 2, Lavoro e siti produttivi 3, Insediamenti e città 2, Tecniche e progresso 2
 - **Interagisce con**: Lavoro: servono mestieri. Insediamenti: servono edifici. Commercio: ci sono beni da scambiare.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -434,7 +474,7 @@ Per ogni voce:
 | ⬜ | RIS-13 | Lavorazione e catene produttive: le materie prime diventano beni (per esempio legna → assi e strumenti) se ci sono tecnica, strutture e persone. | 2, 5 | progettata | L | routine (alto) | RIS-12b, RIS-04, PRO-01b, MON-11a | APP, SLI, EP2, MVP3, GD06 |
 | ⬜ | RIS-20 | Scorte, magazzini e deterioramento dei beni. | 2 | idea | M | routine (medio) | RIS-13, MON-11a | EP2, MVP5, OLTRE, GD05 |
 
-### Attrezzi, lavorazione e scorte 3 – L'industria
+### Attrezzi, lavorazione e scorte 4 – L'industria
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Fabbriche e catene complesse.
@@ -451,7 +491,7 @@ Per ogni voce:
 
 - **Release**: 5. **Voci fatte**: 0 su 1
 - **Obiettivo**: Ciò che si compra o si produce va portato, con tempi, mezzi e capacità.
-- **Richiede**: Lavoro e siti produttivi 2, Squadre in viaggio MVP
+- **Richiede**: Lavoro e siti produttivi 3, Squadre in viaggio MVP
 - **Interagisce con**: Commercio: la distanza costa. Squadre: chi trasporta parte con le provviste.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -462,7 +502,7 @@ Per ogni voce:
 
 - **Release**: 5. **Voci fatte**: 0 su 2
 - **Obiettivo**: Le comunità costruiscono strade, e si viaggia anche sull'acqua: i viaggi si accorciano.
-- **Richiede**: Mappa, acqua e clima MVP, Attrezzi, lavorazione e scorte 2
+- **Richiede**: Mappa, acqua e clima MVP, Attrezzi, lavorazione e scorte 3
 - **Interagisce con**: Commercio, Tecniche e Informazione: merci, idee e notizie vanno più veloci.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -621,7 +661,7 @@ Per ogni voce:
 
 - **Release**: dopo. **Voci fatte**: 0 su 3
 - **Obiettivo**: Cresce plasmata da terreno e strade, con una mappa locale propria.
-- **Richiede**: Mappa, acqua e clima MVP, Trasporti e strade 2, Motore e prove 3
+- **Richiede**: Mappa, acqua e clima MVP, Trasporti e strade 2, Motore e prove 4
 - **Interagisce con**: Trasporti: le strade ne guidano la forma. Ceti: i gruppi si concentrano lì.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -860,7 +900,7 @@ Per ogni voce:
 
 - **Release**: dopo. **Voci fatte**: 0 su 4
 - **Obiettivo**: Si sbloccano con la società; contano la presenza e la stima di chi governa.
-- **Richiede**: Lavoro e siti produttivi 3, Personaggi MVP
+- **Richiede**: Lavoro e siti produttivi 4, Personaggi MVP
 - **Interagisce con**: Tecniche e Cultura: decidono cosa è possibile.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -886,7 +926,7 @@ Per ogni voce:
 
 ### Informazione MVP – Ciò che vedi e ciò che stimi
 
-- **Release**: 1. **Voci fatte**: 0 su 4
+- **Release**: 1. **Voci fatte**: 0 su 5
 - **Obiettivo**: Zone viste, ricordate e ignote; scorte e previsioni come intervalli.
 - **Richiede**: Risorse naturali MVP, Lavoro e siti produttivi MVP
 - **Interagisce con**: Migrazioni e Squadre: si decide senza numeri certi.
@@ -896,6 +936,7 @@ Per ogni voce:
 | ⬜ | INF-04a | Dati come range: scorte, popolazione e produzione mostrati come intervalli più o meno stretti, con colori e icone, non con testi, che dicono quanto sono recenti e precisi. Le scorte del proprio campo si contano e restano esatte. | 3 | progettata | M | casualità (medio) | — | APP, SLI, GD09, MVP4, CHAT |
 | ⬜ | INF-06 | Raggio visivo: dove hai persone vedi, il resto è buio o sfocato. Le zone si distinguono in viste, ricordate (con l'ultima notizia e un colore che dice quanto è recente) e ignote. | 3 | progettata | M | confusione (medio) | MON-01b | GD09, MVP4 |
 | ⬜ | INF-14a | Stime incerte: quanti giorni dureranno le scorte, quante persone può reggere la terra intorno, giorni al deficit. Si possono intuire ma non sapere con precisione, quindi compaiono come intervalli; i valori esatti stanno nel debug. | 3, 5 | idea | M | — | INF-04a, INT-15a | PAR3.9, GD09, APP |
+| ⬜ | INT-13 | Riga "Needed for balance" nel riepilogo dell'insediamento: quanto produrre per tornare in pari. Dalla Release 1 solo nel debug. | 2 | idea | S | — | RIS-03 | BL11 |
 | ⬜ | INT-15b | I valori esatti restano nel debug: il giocatore vede stime (INF-14a). | 2, 3 | progettata | S | — | INT-15a, INF-14a | GD03, GD09 |
 
 ### Informazione 2 – Chi te lo dice
@@ -1203,7 +1244,7 @@ Per ogni voce:
 
 - **Release**: 6. **Voci fatte**: 0 su 1
 - **Obiettivo**: Persone arruolate, che intanto non producono.
-- **Richiede**: Attrezzi, lavorazione e scorte MVP
+- **Richiede**: Attrezzi, lavorazione e scorte 2
 - **Interagisce con**: Lavoro: mancano braccia. Attrezzi: servono armi.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -1220,7 +1261,7 @@ Per ogni voce:
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | GUE-03b | Eserciti composti per ceti e persone scelte, con struttura e organizzazione personalizzabili. | 1, 2 | progettata | L | — | GUE-03a, SOC-07b | EP5, APP, SLI, GD08 |
-| ⬜ | GUE-04 | Logistica militare: gli eserciti consumano più delle spedizioni e hanno bisogno di rifornimenti, che il nemico può interrompere; senza, arrivano fame e malattie. | 2 | progettata | L | routine (alto) | RIS-21, GUE-03a | APP, SLI, GD08 |
+| ⬜ | GUE-04 | Logistica militare: gli eserciti consumano più delle spedizioni e hanno bisogno di rifornimenti, che il nemico può interrompere; senza, arrivano fame e malattie. | 2 | progettata | L | routine (alto) | RIS-21a, GUE-03a | APP, SLI, GD08 |
 | ⬜ | GUE-05 | Eserciti con un ingombro reale sulla mappa: più sono grandi più spazio occupano (avanguardia, retroguardia) e possono essere colpiti ai fianchi o alle spalle. | 2, 3 | idea | L | — | GUE-03a | APP, SLI |
 | ⬜ | GUE-06 | Campagne con esploratori e notizie in ritardo: un esercito nemico può comparire all'improvviso se l'area non è esplorata; se l'esercito lo guida un generale, sai solo ciò che ti riferisce. | 3 | idea | M | casualità (alto) | INF-02, GUE-03a | APP, SLI |
 | ⬜ | GUE-07 | Lealtà degli eserciti: secondo composizione e lealtà possono appoggiare rivolte o nuovi governi, dividersi o tradire; i mercenari cambiano lato se altri li pagano. | 1 | progettata | L | — | GUE-03a, SOC-27 | EP5, APP, SLI, GD08 |
@@ -1242,7 +1283,7 @@ Per ogni voce:
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Potenza di fuoco, armi di distruzione di massa.
-- **Richiede**: Attrezzi, lavorazione e scorte 3, Tecniche e progresso 6
+- **Richiede**: Attrezzi, lavorazione e scorte 4, Tecniche e progresso 6
 - **Interagisce con**: Tecniche: è l'industria a decidere.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -1279,7 +1320,7 @@ Per ogni voce:
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Gli eventi storici arrivano in anni diversi e per strade diverse.
-- **Richiede**: Partita e scenari 3
+- **Richiede**: Partita e scenari 4
 - **Interagisce con**: Partita: dipende da luogo ed epoca.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
@@ -1301,18 +1342,28 @@ Per ogni voce:
 
 ### Partita e scenari MVP – Cominciare
 
-- **Release**: 1. **Voci fatte**: 1 su 3
-- **Obiettivo**: Una piccola tribù in un mondo inventato, con una guida iniziale.
-- **Richiede**: Lavoro e siti produttivi MVP, Schermo e messaggi MVP
-- **Interagisce con**: Tutti i sistemi: li presenta uno alla volta.
+- **Release**: 1. **Voci fatte**: 1 su 2
+- **Obiettivo**: Una piccola tribù in un mondo inventato.
+- **Richiede**: Lavoro e siti produttivi MVP
+- **Interagisce con**: Mappa: dà il mondo in cui si parte.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ✅ | STO-09a | Partenza dalle origini: una piccola tribù che sa soltanto raccogliere. | 1, 6 | fatta | — | — | — | APP, PAR3.1, GD06 |
-| ⬜ | INT-21 | Guida iniziale: il gioco insegna le prime azioni mentre si gioca, senza spiegazioni a voce. | — | idea | S | — | INT-03a | CHAT |
 | ⬜ | STO-09b | La tribù è la famiglia del giocatore e parte in un mondo inventato, sulla mappa nuova. | 1, 6 | progettata | S | — | STO-09a, MON-01b | APP, PAR3.1, GD06 |
 
-### Partita e scenari 2 – Salvare
+### Partita e scenari 2 – Imparare a giocare
+
+- **Release**: 1. **Voci fatte**: 0 su 1
+- **Obiettivo**: Una guida insegna le prime azioni mentre si gioca.
+- **Richiede**: Schermo e messaggi MVP
+- **Interagisce con**: Tutti i sistemi: li presenta uno alla volta.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ⬜ | INT-21 | Guida iniziale: il gioco insegna le prime azioni mentre si gioca, senza spiegazioni a voce. | — | idea | S | — | INT-03b | CHAT |
+
+### Partita e scenari 3 – Salvare
 
 - **Release**: 2. **Voci fatte**: 0 su 1
 - **Obiettivo**: Si continua la partita un'altra volta.
@@ -1323,7 +1374,7 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | INT-22 | Salvataggio della partita, per continuarla in un'altra sessione. | — | idea | M | — | STR-03b | CHAT |
 
-### Partita e scenari 3 – Luogo ed epoca
+### Partita e scenari 4 – Luogo ed epoca
 
 - **Release**: 4. **Voci fatte**: 0 su 1
 - **Obiettivo**: La tribù si ferma e il mondo diventa quello di Roma.
@@ -1334,7 +1385,7 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | STO-08a | Scenario di Roma: la partita si svolge in un luogo e in un'epoca precisi quando la tribù si ferma; prima il mondo è inventato. | 1, 6 | idea | M | — | STR-04, MON-09 | CHAT, PAR3.1 |
 
-### Partita e scenari 4 – Tutta la storia
+### Partita e scenari 5 – Tutta la storia
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Una sola partita, con la stessa famiglia, attraversa le ere.
@@ -1345,7 +1396,7 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | STO-11 | Una partita su tutta la storia, con la stessa famiglia, anche quando gestisce una città o dei traffici invece di regnare. | 1, 6 | idea | XL | — | STO-08a, INT-02a, PRO-08, INT-02b | APP, CHAT |
 
-### Partita e scenari 5 – Altri modi di cominciare
+### Partita e scenari 6 – Altri modi di cominciare
 
 - **Release**: dopo. **Voci fatte**: 0 su 3
 - **Obiettivo**: Altri luoghi ed epoche, i superstiti del diluvio, il minigioco sulle origini.
@@ -1408,20 +1459,31 @@ Per ogni voce:
 
 ### Schermo e messaggi MVP – La schermata di base
 
-- **Release**: 1. **Voci fatte**: 2 su 5
-- **Obiettivo**: Mappa al centro, pannelli essenziali, elenco degli ultimi messaggi.
+- **Release**: 1. **Voci fatte**: 2 su 3
+- **Obiettivo**: Mappa al centro e pannelli essenziali, con legna, pietra e attrezzi.
 - **Richiede**: Lavoro e siti produttivi MVP
-- **Interagisce con**: Tutti i sistemi: ognuno manda qui i suoi avvisi.
+- **Interagisce con**: Tutti i sistemi: ognuno ha qui il suo pannello.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ✅ | INT-03a | Interfaccia minimale ma informativa: mappa al centro, pannelli essenziali per persone, cibo e tempo. | 3 | fatta | — | — | — | GD00 |
 | ✅ | INT-09a | Messaggi temporanei a schermo. | 3 | fatta | — | — | — | BL7, STATO, GD09 |
 | ⬜ | INT-03b | La stessa schermata sulla mappa nuova, con legna, pietra e attrezzi. | 3 | progettata | M | confusione (medio) | INT-03a, MON-01b | GD00 |
+
+### Schermo e messaggi 2 – Messaggi e testi per i tester
+
+- **Release**: 1. **Voci fatte**: 0 su 3
+- **Obiettivo**: Un elenco degli ultimi messaggi, anche sulle squadre ferme, e testi in inglese.
+- **Richiede**: Squadre in viaggio MVP
+- **Interagisce con**: Squadre: si capisce perché sono ferme.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | INT-09b | Elenco degli ultimi messaggi. | 3 | progettata | S | confusione (medio) | INT-09a | BL7, STATO, GD09 |
+| ⬜ | INT-10 | Avvisi ed elenco delle spedizioni ferme, con il motivo e i ripieghi. | 2 | idea | S | routine (medio) | INT-09b, RIS-22a | BL9, GD04, GD09 |
 | ⬜ | INT-23 | Testi del gioco in inglese, per i tester. | — | idea | S | — | INT-03b | CHAT |
 
-### Schermo e messaggi 2 – Gli avvisi in colonna
+### Schermo e messaggi 3 – Gli avvisi in colonna
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Avvisi che restano a schermo finché non li si chiude.
@@ -1436,20 +1498,29 @@ Per ogni voce:
 
 ### Motore e prove MVP – Il nucleo
 
-- **Release**: 1. **Voci fatte**: 2 su 5
-- **Obiettivo**: Simulazione separata dalla grafica, debug, partite simulate per bilanciare.
+- **Release**: 1. **Voci fatte**: 2 su 3
+- **Obiettivo**: La simulazione è separata dalla grafica e comprende persone, fame e squadre; debug.
 - **Richiede**: niente
-- **Interagisce con**: Tutti i sistemi: li fa girare e li prova.
+- **Interagisce con**: Tutti i sistemi: li fa girare.
 
 |  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ✅ | STR-01 | Pannello debug: ogni parametro di GameConfig modificabile in tempo reale, con la sua unità di misura. | — | fatta | — | — | — | GD09, DEC |
 | ✅ | STR-03a | Nucleo di simulazione separato dalla grafica, per il mondo: gira anche senza browser. Base per test automatici e per un eventuale cambio di motore grafico (oggi Phaser: vedi `DECISIONI.md`, 24/12/2026). | — | fatta (Batch 0.0.0.1) | — | — | — | CHAT |
-| ⬜ | STR-02 | Protezione dei parametri non validi (per esempio un minimo per safetyMultiplier, B12 in STATO). | — | idea | S | — | STR-01 | BL13 |
 | ⬜ | STR-03b | Nel nucleo entrano persone, fame e squadre, con ogni persona legata a una famiglia; avanza a passi fissi. | — | progettata | M | — | STR-03a | CHAT |
+
+### Motore e prove 2 – Partite simulate
+
+- **Release**: 1. **Voci fatte**: 0 su 1
+- **Obiettivo**: Il gioco gira da solo per anni, per bilanciare i numeri.
+- **Richiede**: niente altro
+- **Interagisce con**: Popolazione e Risorse naturali: mostra se la crescita regge.
+
+|  | ID | Voce | Pil. | Stato | Compl. | Rischio | Dipende da | Origine |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | STR-05 | Simulazioni automatiche per il bilanciamento: far girare anni di partita e confrontare scenari, anche con il metodo Monte Carlo (molte partite con piccole variazioni casuali), per esempio su provviste e scelta delle celle. | — | idea | M | — | STR-03b | PAR3.8, CHAT |
 
-### Motore e prove 2 – Parametri da file
+### Motore e prove 3 – Parametri da file
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: I valori si preparano in Excel e si caricano da file.
@@ -1460,7 +1531,7 @@ Per ogni voce:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ⬜ | STR-06 | Parametri caricati da file (JSON preparato da Excel). | — | idea | S | — | STR-01 | PAR3.7 |
 
-### Motore e prove 3 – Un mondo grande
+### Motore e prove 4 – Un mondo grande
 
 - **Release**: dopo. **Voci fatte**: 0 su 1
 - **Obiettivo**: Si simula nel dettaglio solo vicino al giocatore.

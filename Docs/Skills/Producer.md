@@ -49,9 +49,10 @@ Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (
 
 - **Obiettivo**: la domanda da verificare, in una frase, al servizio della release.
 - **Cade se**: il risultato che smentisce l'ipotesi.
-- **Dentro e fuori**: le voci del catalogo che entrano, con ID e nome, e ciò che resta fuori o spento.
+- **Versioni completate**: una o più versioni di sistemi, sempre intere. Se una versione non sta in uno sprint, si divide in due versioni nel catalogo.
+- **Dentro e fuori**: le voci di quelle versioni, con ID e nome, e ciò che resta fuori o spento.
 - **Pilastri** serviti.
-- **Batch**: titolo, voci del catalogo servite, costo indicativo (S una sessione, M due o tre, L di più). Sono quelli che servono per dividere in modo sensato il lavoro, con cinque come numero di riferimento: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere lo sprint.
+- **Batch**: titolo, voci del catalogo realizzate (una o più), costo indicativo (S una sessione, M due o tre, L di più). Sono quelli che servono per dividere in modo sensato il lavoro, con cinque come numero di riferimento: se sono molti di meno (per esempio due) forse si può aggiungere qualcosa, se sono molti di più (per esempio dieci) forse conviene dividere lo sprint.
 - **Playtest di fine sprint**: cosa controllare, con il risultato che conferma il design.
 
 ## Regole di scope
@@ -68,7 +69,7 @@ Il Producer assegna i numeri a release, sprint e batch con lo schema `X.R.S.B` (
 
 Si fa nel thread di retrospettiva e planning, con Opus al massimo: si definisce lo sprint successivo e, quando serve, la release.
 
-**Prima di definire una release o uno sprint, si rilegge il catalogo insieme a Davide**, nelle versioni che entrano: le voci hanno tutte senso, ne servono altre, ce ne sono da scartare? Le correzioni si scrivono nel catalogo prima di dividere il lavoro in sprint e batch.
+**Prima di definire una release o uno sprint, si rilegge il catalogo insieme a Davide**, nei sistemi e nelle versioni che si vogliono portare avanti. Per ogni versione: l'obiettivo è ancora giusto, quali voci sono davvero necessarie per raggiungerlo, ne servono altre, ce ne sono da scartare? Le voci scritte nel catalogo sono una proposta, non un obbligo: una versione si può semplificare, purché resti completa rispetto al suo obiettivo. Le voci non necessarie passano a una versione successiva. Le correzioni si scrivono nel catalogo prima di dividere il lavoro in sprint e batch.
 
 Controlli a ogni planning:
 

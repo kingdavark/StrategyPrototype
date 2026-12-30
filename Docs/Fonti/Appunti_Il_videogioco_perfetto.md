@@ -225,3 +225,12 @@ Dalla chat del progetto, con le parole di Davide.
 * Voci: "Una versione del sistema è completato quando ha poi implementato tutte le voci che lo portano al suo obiettivo minimo"
 * Release: "quello che andiamo a decidere d'ora in poi è quali sistemi e fino a che livello introduciamo (anche in base alle tecnologie da introdurre e alle dipendenze), poi li suddividiamo in sprint e batch per l'implementazione di ciascuna voce"
 * Revisione: "ogni volta prima di una release, sprint [...] andiamo a vedere insieme cosa dice il catalogo e se effettivamente le voci hanno tutte senso o ne servono altre o ve ne sono da scartare"
+
+---
+
+## Aggiunte del 30/12/2026
+
+Dal thread "Producer - 0.0.1 (catalogo per sistemi)", con le parole di Davide.
+
+* Sprint e batch: "i batch effettivamente possono essere l'implementazione di una o più voci singole, ma gli sprint devono essere l'implementazione di una (o più) versioni di un sistema completate"
+* Voci di una versione: "non è detto che tutte le voci vanno messe, magari in realtà la versione del sistema può essere semplificato, per questo all'inizio di ogni sprint e release dobbiamo rivedere i sistemi e le versioni che vogliamo integrare e quali voci sono effettivamente necessarie o meno"
